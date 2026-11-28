@@ -55,3 +55,10 @@ it('times out, aborts the client request, and does not retry automatically',asyn
 it('treats a request still in flight as unconfirmed even if user undoes the text',async()=>{
  const d=deferred(),{session}=setup(vi.fn().mockReturnValue(d.promise));text='sent';const pending=session.save('manual');text='initial';expect(session.dirty()).toBe(true);d.resolve({snapshot:'sent',revision:2});await pending;expect(session.dirty()).toBe(true)
 })
+it('distinguishes a missing creation prerequisite from a missing saved record',async()=>{
+ id=undefined;reason='first create';const {session}=setup(vi.fn().mockRejectedValue(Object.assign(new Error('内容类型不存在'),{status:404})))
+ text='new unsaved body';await session.save('manual')
+ expect(session.state.message).toContain('尚未创建文章记录');expect(session.state.message).toContain('内容类型不存在');expect(session.state.message).not.toContain('已进入回收站')
+ expect(session.state.revision).toBe(1);expect(text).toBe('new unsaved body');expect(id).toBeUndefined()
+ session.stop()
+})

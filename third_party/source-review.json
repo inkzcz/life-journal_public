@@ -2,7 +2,7 @@
   "format": "life-journal-source-review-v1",
   "review_started_from": "895ca0e6b714f9fed1466e69e7763c15c99fef4b",
   "current_preview_continued_from": "b105f82022141892933e7f4c6f2028c4760c2042",
-  "current_delta": "v5.1.12 original life-card experience, explicit insertion, reading projections, scoped dependency recovery, reference lifecycle, AI service/model protocols and authorized release preparation; no imported third-party implementation or changed third-party grant.",
+  "current_delta": "v5.1.13 staged original source checkpoint; exact delivered scope is the enumerated file list. No imported third-party implementation or altered grants.",
   "reviewed_on": "2026-11-28",
   "date_timezone": "Asia/Shanghai",
   "scope": "Current enumerated maintained public source; initial snapshot identity preserved separately",
@@ -251,6 +251,19 @@
       "source": "Original v5.1.12 implementation, synthetic tests, public official protocol reference documentation and version-scoped delivery preparation under owner task. No third-party implementation, private source or user data copied.",
       "license": "GPL-3.0-or-later for owner-controlled original increments only; all existing third-party grants and 410 legal texts preserved.",
       "decision": "Register only actual staged source bytes, preserve original public snapshot receipt and prior owner records; require current CI, source, secret, binary and release gates before any publication."
+    },
+    {
+      "id": "V513001",
+      "paths": [
+        "frontend/src/",
+        "backend/",
+        "scripts/",
+        "tests/",
+        "docs/"
+      ],
+      "source": "Original v5.1.13 maintenance and implementation under the existing owner declaration; no newly copied external implementation. Each checkpoint registers only its staged source.",
+      "license": "GPL-3.0-or-later for protectable owner-controlled original increments; existing third-party grants retained",
+      "decision": "Preserve all historical upstream attribution/legal texts and initial public snapshot receipt. Test data is synthetic. No new owner signature or expanded third-party grant."
     }
   ],
   "files": [
@@ -1790,6 +1803,22 @@
       "sha256_canonical": "14060143708435adde74aec987d6e11e09a0909ee989fc78fd3158c993d4ddeb"
     },
     {
+      "path": "docs/development/v5.1.13-article.md",
+      "classification": "owner-declared-project-material",
+      "evidence": [
+        "V513001"
+      ],
+      "sha256_canonical": "2cd1728b8b61839ffc7949d260ee16173315067a4eedcd5c772e74b0d94c6bc6"
+    },
+    {
+      "path": "docs/development/v5.1.13-progress.md",
+      "classification": "owner-declared-project-material",
+      "evidence": [
+        "V513001"
+      ],
+      "sha256_canonical": "d581b0378f053a857defb81d2262a8642da4a5fa37ae938ab0c75731288dba64"
+    },
+    {
       "path": "docs/initial-source-snapshot.json",
       "classification": "owner-declared-project-material",
       "evidence": [
@@ -2351,17 +2380,19 @@
       "path": "frontend/src/admin/saveSession.test.ts",
       "classification": "project-synthetic-tests-or-examples",
       "evidence": [
-        "J005"
+        "J005",
+        "V513001"
       ],
-      "sha256_canonical": "b26ed7b3f11bedeab9a322d9cf9e2325624f26a6e9967c77381d3f08f23596d9"
+      "sha256_canonical": "1f255ca3f019a6f641723128ebc0913e1d1ae4ca310891ba2549108de3114c4a"
     },
     {
       "path": "frontend/src/admin/saveSession.ts",
       "classification": "owner-declared-project-material",
       "evidence": [
-        "J001"
+        "J001",
+        "V513001"
       ],
-      "sha256_canonical": "34ef0340c641b372af1797202a11b9d78a9474d8876d29af24a5c4f142ef5756"
+      "sha256_canonical": "1ab3c79867577a86177671ee2dfe68c895f692bfcc065660490784481303de44"
     },
     {
       "path": "frontend/src/admin/types.ts",

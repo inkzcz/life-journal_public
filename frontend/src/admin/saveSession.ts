@@ -67,7 +67,9 @@ export function createSaveSession<T>(options: Options<T>) {
       state.message = state.code === 409 ? '发生编辑冲突。已暂停自动保存，本页输入保留；请比较并重新读取服务器版本。'
         : state.code === 401 ? '登录已过期。本页输入保留，请在新标签页登录后手动重试。'
         : state.code === 403 ? '没有保存权限或安全令牌失效。本页输入保留，请核对权限后重试。'
-        : state.code === 404 ? '记录不存在或已进入回收站。本页输入保留，请检查记录状态。'
+        : state.code === 404 ? isNew
+          ? '尚未创建文章记录。新建请求未完成：' + String(error?.message || '请求目标不存在') + '。本页输入保留，请核对内容类型和服务状态后手动重试。'
+          : '记录不存在或已进入回收站。本页输入保留，请检查记录状态。'
         : state.code === 422 ? '字段验证未通过：' + String(error.message)
         : String(error?.message || error)
       if (state.uncertainCreation) state.message += '首次创建的结果不确定，已禁止重复创建；请先返回列表核对。'
