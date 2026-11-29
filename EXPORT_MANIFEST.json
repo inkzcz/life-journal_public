@@ -480,7 +480,7 @@
     },
     {
       "path": "backend/app/routers/food.py",
-      "sha256": "a60eabfc1cb6454aa7d07d081668ffc37b184761d6d542f0215e47ebc2428748"
+      "sha256": "7be2228fb67aef9caf312cb60157c67918b9b90ba632d6dfd95824d6354bb41d"
     },
     {
       "path": "backend/app/routers/itinerary.py",
@@ -644,7 +644,7 @@
     },
     {
       "path": "backend/app/services/place_aggregation.py",
-      "sha256": "741ea64409906db6f6b0dac213af1ab38bcafe9f4fc18f86e8e75625196a56ef"
+      "sha256": "2a28040e11bd319a252b83b80d2f2e03724a55e0526e495392c1fde60b4a4384"
     },
     {
       "path": "backend/app/services/places.py",
@@ -788,7 +788,7 @@
     },
     {
       "path": "docs/development/v5.1.14-progress.md",
-      "sha256": "c197efbbb37c244a3fb6fb8a472be6e1e6b918561b22f979db77f6bf484aa95b"
+      "sha256": "5c7d03730c41ab7c94a480eb744e24bb28bbbb358b2f54d4473e881466aa681f"
     },
     {
       "path": "docs/development/v5.1.14-requirements.md",
@@ -800,7 +800,7 @@
     },
     {
       "path": "docs/development/v5.1.14-validation.md",
-      "sha256": "6bfc5b44e45cb1e51415bcf3b234213988295e0f95e26339268b94ff01cce0d5"
+      "sha256": "ee0f32a1629e342ceb3852139ad387bcc8e0d0991c47400af6f428beb6c9c351"
     },
     {
       "path": "docs/development/v5.1.14/resource-migration-qualification.json",
@@ -2688,7 +2688,7 @@
     },
     {
       "path": "tests/test_place_aggregation_v514.py",
-      "sha256": "a96a26797309aeb868ac07939c82f2ebca9073208d76022928f1e2646f851a21"
+      "sha256": "50aad22b49cbc1c3539349b8f8b666620f7bf911a40342d2d7fbf13e0c582cbd"
     },
     {
       "path": "tests/test_place_branches_v514.py",
@@ -4560,7 +4560,7 @@
     },
     {
       "path": "third_party/source-review.json",
-      "sha256": "ff7928d9a5a9707a4a2cedccb078656b462874f21adb4cb46cb1c2e2dcb324c3"
+      "sha256": "e6419a557e25506462a4fee44dfc69dbea1e592615d9e735fdc9ec21c989bd72"
     },
     {
       "path": "third_party/source-scope.json",

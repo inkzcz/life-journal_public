@@ -59,11 +59,22 @@ def test_food_full_filtered_groups_and_stale_derived_cards_excluded(client):
     assert branch['total']==2 and branch['summary']['experience_count']==27
     detail=client.get('/api/food',params={'q':name,'group_key':group['key'],'group_by':'names','page_size':50}).json()
     assert detail['total']==27 and len(detail['items'])==27
+    pages=[client.get('/api/food',params={'q':name,'page':page}).json() for page in (1,2)]
+    identifiers=[item['id'] for page in pages for item in page['items']]
+    assert all(page['total']==27 and page['summary']['experience_count']==27 for page in pages)
+    assert len(identifiers)==len(set(identifiers))==27 and identifiers==sorted(identifiers)
+    assert set(identifiers)=={item['id'] for item in detail['items']}
     with SessionLocal() as db:
         record=db.get(ContentRecord,response.json()['id']);before=record.body;record.body='合成索引失效边界';db.commit()
     try:
         stale=client.get('/api/food',params={'q':name,'view':'names'}).json()
         assert stale['total']==0 and stale['summary']['experience_count']==0
+        listed=client.get('/api/food',params={'q':name}).json()
+        assert listed['total']==0 and listed['items']==[], 'Default experience view must also reject stale source indexes'
+        from sqlalchemy import select,func
+        from app.v5_models import FoodOccurrence
+        with SessionLocal() as db:
+            assert db.scalar(select(func.count()).select_from(FoodOccurrence).where(FoodOccurrence.record_id==response.json()['id'],FoodOccurrence.active.is_(True)))==27  # GET never rewrites source or indexes
     finally:
         with SessionLocal() as db:db.get(ContentRecord,response.json()['id']).body=before;db.commit()
 

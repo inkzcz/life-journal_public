@@ -80,12 +80,12 @@ def place_facts(db,ids):
     return {identity:rows.get(target) for identity,target in result.items()}
 
 
-def source_entries(db,record_ids):
+def source_entries(db,record_ids,*,include_fields=True):
     from sqlalchemy import select
     from ..content_models import ContentRecord
     from .experiences import entries
     result={};identities=sorted(record_ids)
     for at in range(0,len(identities),250):
         for identity,body,fmt in db.execute(select(ContentRecord.id,ContentRecord.body,ContentRecord.body_format).where(ContentRecord.id.in_(identities[at:at+250]))):
-            result[identity]={entry['id']:entry for entry in entries(body)} if fmt==2 else {}
+            result[identity]={entry['id']:entry if include_fields else {'id':entry['id'],'kind':entry['kind'],'fields':{}} for entry in entries(body)} if fmt==2 else {}
     return result

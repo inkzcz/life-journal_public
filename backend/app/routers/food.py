@@ -73,30 +73,25 @@ def listing(q:str=Query('',max_length=200),city:str=Query('',max_length=100),cat
     if category:stmt=stmt.where(FoodOccurrence.category==category)
     if place_id:stmt=stmt.where(FoodOccurrence.place_id==str(place_id))
     if year:stmt=stmt.where(func.extract('year',func.coalesce(FoodOccurrence.day,ContentRecord.display_date))==year)
-    if view!='experiences' or group_key:
-        from ..services.place_aggregation import place_facts,source_entries,summarize,group_key as identity_key
-        all_rows=db.execute(stmt).all();places=place_facts(db,{f.place_id for f,r in all_rows if f.place_id});sources=source_entries(db,{r.id for f,r in all_rows if f.source_key.startswith('entry:')});facts=[]
-        for f,r in all_rows:
-            entry=sources.get(r.id,{}).get(f.source_key[6:]) if f.source_key.startswith('entry:') else None
-            if f.source_key.startswith('entry:') and (not entry or entry['kind']!='f'):continue
-            fields=entry['fields'] if entry else {};place=places.get(f.place_id)
-            facts.append({'id':f.id,'record_id':r.id,'kind':'f','name':f.name,'place':place,'city':f.city_override if f.city_override is not None else f.city,'fields':fields,'day':f.day.isoformat() if f.day else None,'_row':(f,r)})
-        if group_key:facts=[f for f in facts if identity_key(f,group_by)==group_key]
-        summary={'experience_count':len(facts),'place_count':len({f['place']['id'] for f in facts if f['place']})}
-        if view!='experiences':
-            groups=summarize(facts,view,sort)
-            return {'items':[],'groups':groups[(page-1)*page_size:page*page_size],'total':len(groups),'page':page,'page_size':page_size,'summary':summary,'view':view}
-        if sort=='name':facts.sort(key=lambda f:(f['name'],f['id']))
-        else:facts.sort(key=lambda f:(f['day'] or f['_row'][1].display_date.isoformat(),f['id']),reverse=sort!='oldest')
-        rows=[f['_row'] for f in facts[(page-1)*page_size:page*page_size]];context=food_context(db,rows)
-        return {'items':[item(db,f,r,None,context) for f,r in rows],'total':len(facts),'page':page,'page_size':page_size,'summary':summary,'view':view}
-    total=db.scalar(select(func.count()).select_from(stmt.subquery()))
+    from ..services.place_aggregation import place_facts,source_entries,summarize,group_key as identity_key
     order=[FoodOccurrence.name,FoodOccurrence.id] if sort=='name' else [func.coalesce(FoodOccurrence.day,ContentRecord.display_date).asc() if sort=='oldest' else func.coalesce(FoodOccurrence.day,ContentRecord.display_date).desc(),FoodOccurrence.id]
-    rows=db.execute(stmt.order_by(*order).offset((page-1)*page_size).limit(page_size)).all()
-    ids=[r.id for f,r in rows];pids={f.place_id for f,r in rows if f.place_id}
-    places={p.id:p for p in db.scalars(select(Place).where(Place.id.in_(pids)))} if pids else {}
-    context=food_context(db,rows)
-    return {'items':[item(db,f,r,places,context) for f,r in rows],'total':total,'page':page,'page_size':page_size,'note':'文章与出现记录分开；餐厅图片只使用明确关联，无图不继承旅行封面'}
+    all_rows=db.execute(stmt.order_by(*order)).all();places=place_facts(db,{f.place_id for f,r in all_rows if f.place_id});sources=source_entries(db,{r.id for f,r in all_rows if f.source_key.startswith('entry:')},include_fields=view!='experiences');facts=[]
+    for f,r in all_rows:
+        entry=sources.get(r.id,{}).get(f.source_key[6:]) if f.source_key.startswith('entry:') else None
+        if f.source_key.startswith('entry:') and (not entry or entry['kind']!='f'):continue
+        fields=entry['fields'] if entry else {};place=places.get(f.place_id)
+        facts.append({'id':f.id,'record_id':r.id,'kind':'f','name':f.name,'place':place,'city':f.city_override if f.city_override is not None else f.city,'fields':fields,'day':f.day.isoformat() if f.day else None,'_row':(f,r)})
+    if group_key:facts=[f for f in facts if identity_key(f,group_by)==group_key]
+    summary={'experience_count':len(facts),'place_count':len({f['place']['id'] for f in facts if f['place']})}
+    if view!='experiences':
+        groups=summarize(facts,view,sort)
+        return {'items':[],'groups':groups[(page-1)*page_size:page*page_size],'total':len(groups),'page':page,'page_size':page_size,'summary':summary,'view':view}
+    # SQL preserves the existing database collation/date order and UUID tie-break;
+    # source validation only removes proven stale rows before count/pagination.
+    rows=[f['_row'] for f in facts[(page-1)*page_size:page*page_size]];context=food_context(db,rows)
+    from types import SimpleNamespace
+    page_places={identity:SimpleNamespace(**place) for identity,place in places.items() if place}
+    return {'items':[item(db,f,r,page_places,context) for f,r in rows],'total':len(facts),'page':page,'page_size':page_size,'summary':summary,'view':view,'note':'文章与出现记录分开；餐厅图片只使用明确关联，无图不继承旅行封面'}
 @router.get('/{id}')
 def detail(id:UUID,db=Depends(db_dep)):
     row=db.execute(query().where(FoodOccurrence.id==str(id))).first()
