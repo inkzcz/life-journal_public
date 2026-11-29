@@ -3,6 +3,7 @@ from copy import deepcopy
 import json,re
 from fastapi import HTTPException
 from ..archive_models import MediaAsset,Place
+from ..tag_models import Tag
 from .resource_usage import snapshot_media_ids
 from .places import snapshot_places,canonical
 from .experiences import entries
@@ -29,6 +30,13 @@ def missing(db,snapshot,scope='content'):
             result.append({'kind':'place','id':identity,'name':row.name if row else '历史地点',
                            'reason':'deleted' if row is None or row.deleted_at else 'inactive','actions':['skip','replace'],
                            'note':'解除关联保留卡片/经历文字；不复活已删除或停用地点。'})
+    from .tags import resolve as resolve_tag
+    for identity in sorted(set(selected.get('tag_ids',[]))):
+        original=db.get(Tag,identity)
+        row=resolve_tag(db,identity) if original else None
+        if row is None or row.deleted_at:
+            name=next((t['name'] for t in selected.get('tags',[]) if t.get('id')==identity),original.name if original else '历史标签')
+            result.append({'kind':'tag','id':identity,'name':name,'reason':'deleted','actions':['skip','replace'],'note':'标签已删除；明确跳过或选择可用标签，不自动复活原身份。'})
     return result
 
 
@@ -92,13 +100,14 @@ def resolve(db,snapshot,scope,choices):
         if key in selected or key not in wanted:raise HTTPException(422,'恢复资源选择重复或不属于本次缺失清单，请重新读取')
         target=str(item.target_id) if item.target_id else None
         if target:
-            row=db.get(MediaAsset if item.kind=='media' else Place,target)
-            if row is None or row.deleted_at or (item.kind=='place' and not row.active):raise HTTPException(409,'替换资源已不可用，请重新选择；原文与历史未修改')
+            row=db.get({'media':MediaAsset,'place':Place,'tag':Tag}[item.kind],target)
+            if row is None or row.deleted_at or (item.kind=='place' and not row.active) or (item.kind=='tag' and row.merged_into):raise HTTPException(409,'替换资源已不可用，请重新选择；原文与历史未修改')
         selected[key]=target
     if set(selected)!=set(wanted):raise HTTPException(409,{'code':'history-resource-resolution','message':'请逐项选择跳过/解除关联或替换；不会静默丢弃或复活资源','missing_resources':required})
     if not required:return deepcopy(snapshot),[]
     result=deepcopy(snapshot);medias={key[1]:target for key,target in selected.items() if key[0]=='media'};places={key[1]:target for key,target in selected.items() if key[0]=='place'}
     notes=['已按本次明确选择处理不可用资源，原始历史修订保持不变。']
+    if 'tag_ids' in result:result['tag_ids']=list(dict.fromkeys(target for identity in result['tag_ids'] if (target:=selected.get(('tag',identity),identity)) is not None))
     result['body']=rewrite_place_marks(result.get('body',''),result.get('marked_places',[]),places)
     def media_ids(values):return list(dict.fromkeys(target for identity in values if (target:=medias.get(identity,identity)) is not None))
     if result.get('body_format',1)==2:

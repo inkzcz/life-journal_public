@@ -1228,7 +1228,7 @@
         "J001",
         "V514001"
       ],
-      "sha256_canonical": "d9e7138cf5d5481efabf6701bce4c1e1e6556ee9c274580bf49e290444be7180"
+      "sha256_canonical": "8061719071959b12cca3c82bbfedf741d81901a6477dc8af39a596fa1143391b"
     },
     {
       "path": "backend/app/release_notes.json",
@@ -1544,7 +1544,7 @@
       "evidence": [
         "V514001"
       ],
-      "sha256_canonical": "0409d84cc43fbc1519e75e5e04201a07662b10c632e92cd44c476185cf2af733"
+      "sha256_canonical": "64d044aa4d20435be7974a08bf1a2b020875094c1b092f9ad4cad2f9e32c767c"
     },
     {
       "path": "backend/app/services/image_colour.py",
@@ -1999,7 +1999,7 @@
       "evidence": [
         "V514001"
       ],
-      "sha256_canonical": "71064eecc4f0345f3967bf4f19a3dbe9405755133db39ee09f84c8ce5563ec71"
+      "sha256_canonical": "7018f0182fa323bb964b067e92f5e9d03ca517a935544bcc4341f16fe9b17264"
     },
     {
       "path": "docs/development/v5.1.14-requirements.md",
@@ -2190,7 +2190,7 @@
       "evidence": [
         "V514001"
       ],
-      "sha256_canonical": "61758ee61de7a5a1e7a371195e29a154bac7389a98d0138e66850bddaf929767"
+      "sha256_canonical": "3db1a303c83273907e779d5e6483b12cfaa77c137fe674344f93e33344d466d3"
     },
     {
       "path": "docs/upgrade-001.md",
@@ -3606,7 +3606,7 @@
       "evidence": [
         "V514001"
       ],
-      "sha256_canonical": "05efac9b609ae9888282fd87b58a1ba73251a07c37490dc0dc5b378fd40243ec"
+      "sha256_canonical": "18b42f13bf469a3c5e56be32c4b7f268ac33676efee56c8d3817c67b51c676cb"
     },
     {
       "path": "frontend/src/recovery/HistoryResourceChoices.vue",
@@ -3614,7 +3614,7 @@
       "evidence": [
         "V514001"
       ],
-      "sha256_canonical": "ebc600d08b8838ad3daeb3888cef32cdce96eb8de425995727c158e1d690eace"
+      "sha256_canonical": "ea07b920f9e5f4a79c8bf994e41bf95832669b5b2c233c6e91738f6869185945"
     },
     {
       "path": "frontend/src/recovery/HistoryView.vue",
@@ -5845,6 +5845,14 @@
         "V514001"
       ],
       "sha256_canonical": "368f2fbd3fdac05fde6470d1337ec46929d56dcd65b2a66dc02fa77054e27ded"
+    },
+    {
+      "path": "tests/test_history_tag_restore_v514.py",
+      "classification": "owner-declared-project-material",
+      "evidence": [
+        "V514001"
+      ],
+      "sha256_canonical": "bb23d556c9cb78e056122770e9469dd4815f260259822142bdc79c5e84a5586f"
     },
     {
       "path": "tests/test_image_private_keys.py",

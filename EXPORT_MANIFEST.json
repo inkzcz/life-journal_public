@@ -432,7 +432,7 @@
     },
     {
       "path": "backend/app/recovery_schemas.py",
-      "sha256": "d9e7138cf5d5481efabf6701bce4c1e1e6556ee9c274580bf49e290444be7180"
+      "sha256": "8061719071959b12cca3c82bbfedf741d81901a6477dc8af39a596fa1143391b"
     },
     {
       "path": "backend/app/release_notes.json",
@@ -568,7 +568,7 @@
     },
     {
       "path": "backend/app/services/history_resources.py",
-      "sha256": "0409d84cc43fbc1519e75e5e04201a07662b10c632e92cd44c476185cf2af733"
+      "sha256": "64d044aa4d20435be7974a08bf1a2b020875094c1b092f9ad4cad2f9e32c767c"
     },
     {
       "path": "backend/app/services/image_colour.py",
@@ -776,7 +776,7 @@
     },
     {
       "path": "docs/development/v5.1.14-progress.md",
-      "sha256": "f3603882f3e679cae671425a32a8291578ea59a4e85beb50aefedb54b6b08dd0"
+      "sha256": "ab58425b9b6768bb900659ecc332d9fdab71b02eb9dd078dd863277aedd87eaa"
     },
     {
       "path": "docs/development/v5.1.14-requirements.md",
@@ -860,7 +860,7 @@
     },
     {
       "path": "docs/resource-lifecycle.md",
-      "sha256": "61758ee61de7a5a1e7a371195e29a154bac7389a98d0138e66850bddaf929767"
+      "sha256": "3db1a303c83273907e779d5e6483b12cfaa77c137fe674344f93e33344d466d3"
     },
     {
       "path": "docs/upgrade-001.md",
@@ -1520,11 +1520,11 @@
     },
     {
       "path": "frontend/src/recovery/HistoryResourceChoices.test.ts",
-      "sha256": "05efac9b609ae9888282fd87b58a1ba73251a07c37490dc0dc5b378fd40243ec"
+      "sha256": "18b42f13bf469a3c5e56be32c4b7f268ac33676efee56c8d3817c67b51c676cb"
     },
     {
       "path": "frontend/src/recovery/HistoryResourceChoices.vue",
-      "sha256": "ebc600d08b8838ad3daeb3888cef32cdce96eb8de425995727c158e1d690eace"
+      "sha256": "ea07b920f9e5f4a79c8bf994e41bf95832669b5b2c233c6e91738f6869185945"
     },
     {
       "path": "frontend/src/recovery/HistoryView.vue",
@@ -2553,6 +2553,10 @@
     {
       "path": "tests/test_history_resource_text_scope_v514.py",
       "sha256": "368f2fbd3fdac05fde6470d1337ec46929d56dcd65b2a66dc02fa77054e27ded"
+    },
+    {
+      "path": "tests/test_history_tag_restore_v514.py",
+      "sha256": "bb23d556c9cb78e056122770e9469dd4815f260259822142bdc79c5e84a5586f"
     },
     {
       "path": "tests/test_image_private_keys.py",
@@ -4488,7 +4492,7 @@
     },
     {
       "path": "third_party/source-review.json",
-      "sha256": "3b4766b80bf74d8e6888a94e4e69b1eddb2f04685ad435d52d0dd774972323a0"
+      "sha256": "f3491ad0eed9de96d29a975d8141d06a31e8b074024b452d05c777ef7a9f8c48"
     },
     {
       "path": "third_party/source-scope.json",

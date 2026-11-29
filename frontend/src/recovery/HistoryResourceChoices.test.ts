@@ -27,3 +27,11 @@ it('aborts and invalidates a pending search when the missing-resource scope chan
  const signal=api.request.mock.calls[0]![1].signal as AbortSignal;items.value=[{...missing[1],id:'different-place'}];await nextTick();expect(signal.aborted).toBe(true);
  resolve({items:[{id:'stale-result',name:'旧搜索结果'}]});await flush();expect(values.value).toEqual([]);expect(root!.textContent).not.toContain('旧搜索结果');expect(root!.querySelector<HTMLInputElement>('input[type=checkbox]')).toBeNull()
 })
+
+it('labels deleted tags correctly and searches the canonical tag directory without writes',async()=>{
+ const {items,values}=mount();items.value=[{kind:'tag',id:'old-tag',name:'合成旧标签',reason:'deleted',note:'标签不自动复活'}];await nextTick();
+ expect(root!.textContent).toContain('标签 · 合成旧标签');const action=root!.querySelector<HTMLSelectElement>('select')!;action.value='replace';action.dispatchEvent(new Event('change',{bubbles:true}));await nextTick();
+ api.request.mockResolvedValueOnce({items:[{id:'new-tag',name:'合成新标签'}]});root!.querySelector('button')!.click();await flush();
+ expect(api.request.mock.calls[0]![0]).toBe('/admin/tags?q=&page=1');const target=root!.querySelectorAll<HTMLSelectElement>('select')[1]!;target.value='new-tag';target.dispatchEvent(new Event('change',{bubbles:true}));await nextTick();
+ expect(values.value).toEqual([{kind:'tag',id:'old-tag',action:'replace',target_id:'new-tag'}]);expect(api.request.mock.calls.every(([,options])=>!options?.method)).toBe(true)
+})

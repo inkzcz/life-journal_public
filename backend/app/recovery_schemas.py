@@ -15,7 +15,7 @@ class TrashBatch(StrictModel):
         if len({x.id for x in self.items})!=len(self.items):raise ValueError('记录重复')
         return self
 class ResourceResolution(StrictModel):
-    kind:Literal['media','place']
+    kind:Literal['media','place','tag']
     id:UUID
     action:Literal['skip','replace']
     target_id:UUID|None=None
