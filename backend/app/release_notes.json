@@ -46,9 +46,5 @@
   {
     "title": "v5.1.4 — 美食、正文媒体与写作工具栏修复",
     "body": "- 餐厅卡片不再继承旅行首图，只使用当前美食标记内嵌图片或活动明确关联；无图显示占位，主动共享支持，历史媒体关联不自动改写。\n- 统一可读摘要：清除完整、连续及异常私有媒体标记后再计算长度，保留正常正文，不修改Markdown原文。\n- 美食模板复用可选动态字段及不可变版本，支持独立店名、用餐日期、城市、地址与评价；历史模板明确启用，旧记录需用户保存才升级，不伪造日期或店名。\n- 连续正文图片支持自动紧凑网格、单图排列和显式参与网格；保留尺寸/对齐，图文分隔不跨段合并，私有灯箱按原顺序浏览，原图下载仍需管理员。\n- 桌面及手机正文工具栏Sticky吸顶，动态避让顶部保存栏，保留图片上传、媒体选择、中文输入和保存屏障。\n- 无数据库迁移，Head仍0017；不操作NAS、不发布镜像。发布状态以GitHub Release为准，开发及云端测试不是实机验收。"
-  },
-  {
-    "title": "v5.1.3 — Windows 本地镜像构建体验修复",
-    "body": "- 正式源码ZIP包含无需手填Commit SHA的CMD/PowerShell入口；从VERSION读取产品版本，在线解析官方Annotated Tag并验证全部源码Git Tree。\n- 私有仓库在线验证需要现有GH_TOKEN/GITHUB_TOKEN或GitHub CLI只读认证。新版本不预填尚未产生的Tag、Commit、Tree或离线锁；无网络/认证且无可信锁时安全停止，不把手填SHA当作证明。\n- 自动检查本机Docker Desktop、Linux Containers和linux/amd64 Buildx；构建Web/API/Maintenance，导出三个单标签TAR、SHA256、images.json和manifest.json并重复docker load验证。\n- 保留镜像冲突拒绝、完整包复核、partial保护、原有数据与备份保护；不推送GHCR，不上传大型Artifact，不修改业务、Compose或数据库迁移。\n- 版本文字及构建指纹不是正式发布或NAS验收证明；发布状态以GitHub Release为准。Windows10/11真实Explorer双击、Docker Desktop及Z4S仍需人工验收。"
   }
 ]

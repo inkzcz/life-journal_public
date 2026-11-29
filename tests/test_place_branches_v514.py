@@ -46,6 +46,10 @@ def test_old_bound_card_does_not_gain_or_lose_branch_when_shared_metadata_change
     changed=write(client,'/records/'+record['id'],update_payload(record,body=serialize(bound)),'put');assert changed.status_code==200,changed.text
     assert 'branch_name' not in entries(changed.json()['body'])[0]['fields']
     assert details(client,pid)['branch_name']=='管理员明确补充分店'
+    listing=client.get('/api/experiences',params={'kind':'h','search':value['name']}).json()
+    shown=next(item for item in listing['items'] if item['record_id']==record['id'])
+    assert shown['place']['branch_name']=='管理员明确补充分店'
+    assert 'branch_name' not in shown['fields']
 
 
 def test_removing_explicit_branch_requires_reselection_and_preserves_draft(client):

@@ -31,8 +31,8 @@
   "technically_reviewed_workflows": {
     ".github/workflows/ci.yml": {
       "scope": "candidate-artifacts",
-      "sha256": "83acaa18ca92bc5f8c55d591e230001d9460101d8307c704681501b5e288bf15",
-      "review": "Operator technical review of exact bytes for authorized normal v5.1.14 delivery. Preserves pinned actions/read-only builds, exact PR13/main/annotated source binding, single business image, actual historical v5.1.13 TAR pin and qualified schema22-to23 migration, all-layer/private-key/source/GPL/LGPL replacement gates, ten assets, draft redownload and anonymous verification; artifact uploads restricted to the formal workflow. No owner per-byte signature or tag-repair grant."
+      "sha256": "d2db408febfb1e55c67b4ad22f8dd3dba5208bc3e3e652336cf71646f1019a88",
+      "review": "Operator technical review of exact bytes for authorized normal v5.1.14 delivery. Preserves pinned actions/read-only builds, exact PR13/main/annotated source binding, single business image, actual historical v5.1.13 TAR pin and qualified schema22-to23 migration, all-layer/private-key/source/GPL/LGPL replacement gates, ten assets, draft redownload and anonymous verification; artifact uploads restricted to the formal workflow. No owner per-byte signature or tag-repair grant. Visual evidence is a finite exact PNG/JSON allowlist, no wildcard, database, media or private logs; PR-only seven-day retention. Full source regression budget is bounded at60 minutes for sequential PG/SQLite/frontend and all baseline/new real-browser drills; no test timeout/skip or assertion is relaxed."
     },
     ".github/workflows/release.yml": {
       "scope": "v5.1.14-release",

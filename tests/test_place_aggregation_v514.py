@@ -66,3 +66,14 @@ def test_food_full_filtered_groups_and_stale_derived_cards_excluded(client):
         assert stale['total']==0 and stale['summary']['experience_count']==0
     finally:
         with SessionLocal() as db:db.get(ContentRecord,response.json()['id']).body=before;db.commit()
+
+
+def test_lodging_navigation_is_a_valid_local_target_without_opening_external_pages(client):
+    from app.blog_schemas import NavItem
+    from pydantic import ValidationError
+    nav=NavItem(id=uuid.uuid4(),name='住宿记录',kind='page',page='lodging')
+    assert nav.page=='lodging'
+    for wrong in ('https://example.invalid','javascript:alert(1)','lodging/../../admin'):
+        try:NavItem(id=uuid.uuid4(),name='无效页面',kind='page',page=wrong)
+        except ValidationError:pass
+        else:raise AssertionError('Arbitrary page target was accepted')

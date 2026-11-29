@@ -156,4 +156,6 @@ def test_tag_alias_is_a_real_identity_dependency_not_disposable_owned_metadata(c
     assert info['usage_counts']['system']==1 and not info['actions']['delete']
     assert act(client,'tag',target_id,info,allow_history=True).status_code==409
     assert client.delete('/api/admin/tags/'+target_id,headers=csrf(client)).status_code==409
+    usage=client.get('/api/admin/tags/'+target_id+'/usage').json();assert usage['can_delete_everywhere'] is False
+    response=client.post('/api/admin/tags/'+target_id+'/delete-everywhere',headers=csrf(client),json={'name':'合成目标标签','confirmation_token':usage['confirmation_token'],'allow_history':True});assert response.status_code==409
     with SessionLocal() as db:assert db.get(Tag,alias_id).merged_into==target_id and db.get(Tag,target_id).deleted_at is None

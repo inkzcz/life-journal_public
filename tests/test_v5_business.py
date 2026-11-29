@@ -87,7 +87,10 @@ def test_global_tag_delete_keeps_article_and_blocks_stale_resurrection(client):
     tag=client.post('/api/admin/tags',headers=csrf(client),json={'name':name}).json()
     t=make_type(client);r=write(client,'/records',payload(t,tag_ids=[tag['id']])).json()
     usage=client.get('/api/admin/tags/'+tag['id']+'/usage').json();assert usage['count']==1
-    result=client.post('/api/admin/tags/'+tag['id']+'/delete-everywhere',headers=csrf(client),json={'name':name,'confirmation_token':usage['confirmation_token']})
+    assert usage['usage_counts']['history'] and usage['can_delete_everywhere']
+    denied=client.post('/api/admin/tags/'+tag['id']+'/delete-everywhere',headers=csrf(client),json={'name':name,'confirmation_token':usage['confirmation_token']});assert denied.status_code==409
+    assert client.get('/api/admin/content/records/'+r['id']).json()['tags']==r['tags']
+    result=client.post('/api/admin/tags/'+tag['id']+'/delete-everywhere',headers=csrf(client),json={'name':name,'confirmation_token':usage['confirmation_token'],'allow_history':True})
     assert result.status_code==200,result.text
     kept=client.get('/api/admin/content/records/'+r['id']).json();assert kept['title']==r['title'] and kept['tags']==[]
     assert kept['revision']>r['revision']

@@ -343,7 +343,7 @@
         "V513001",
         "V514001"
       ],
-      "sha256_canonical": "8dc569d0a5c35ad75a7481df2b6ba05ac4b1ef51898f2cef4968fc64bfea8c7c"
+      "sha256_canonical": "a5fd2bfae991628dba1f8604836b68b8707f04b88e239d4d14f3395b18b860e0"
     },
     {
       "path": ".github/workflows/release.yml",
@@ -388,9 +388,10 @@
         "P007",
         "P011",
         "P017",
-        "V513001"
+        "V513001",
+        "V514001"
       ],
-      "sha256_canonical": "5311e43e6c36ae1cf2b31dfce2dc038a48bffe0613d43db073076c8923b518f4"
+      "sha256_canonical": "89a7457117b1a3796d15beb76e6275b1c9f5b2f7fde8e7ab54b2517e62201051"
     },
     {
       "path": "CONTRIBUTING.md",
@@ -826,9 +827,10 @@
         "J001",
         "P008",
         "P017",
-        "V513001"
+        "V513001",
+        "V514001"
       ],
-      "sha256_canonical": "b0fd6372af8511fa54971c4c291fe2137ce2193728c4f26b0e2338f433ed8917"
+      "sha256_canonical": "55dc0767cb2188d71c4fd841f8b994f338653c8ef0472642d831d894accc21af"
     },
     {
       "path": "backend/app/build_info.py",
@@ -1248,7 +1250,7 @@
         "V513001",
         "V514001"
       ],
-      "sha256_canonical": "188cc539d7401adea30f1974108c47846ec5010e607bff2d0fcab647148a1fdf"
+      "sha256_canonical": "7ba19307df3b728b6d20247c06769e2f6bc5929841a1c20335129a68ceba335f"
     },
     {
       "path": "backend/app/routers/__init__.py",
@@ -1336,7 +1338,7 @@
         "V513001",
         "V514001"
       ],
-      "sha256_canonical": "2a8951410336b6dba63b093ca6030178255f7575e10f4a3a2d6bea7b316ee6b6"
+      "sha256_canonical": "bf4e470a1d6e0df829f4f9298d78ed84f3ff30a023d354d80f5bfcc8cab7b09f"
     },
     {
       "path": "backend/app/routers/folders.py",
@@ -1443,7 +1445,7 @@
         "J001",
         "V514001"
       ],
-      "sha256_canonical": "6f8ea6cebec4de49dd35b7b474982dca88f97fec8cba189c3bbfd5879313eebd"
+      "sha256_canonical": "6d6207743d446012a4c709f84c96d038d9d25fb1e1d09972eb9adb4bd931d6fd"
     },
     {
       "path": "backend/app/routers/templates.py",
@@ -2033,7 +2035,7 @@
       "evidence": [
         "V514001"
       ],
-      "sha256_canonical": "a0665de72ef3783136216e2f3393394fb8e7db39d873cfd378f7093af7e47be5"
+      "sha256_canonical": "6eeae0173a3ce400c1bb51923e32eadb2e829f232aa2dda2ed992ace6dacf2f0"
     },
     {
       "path": "docs/development/v5.1.14-requirements.md",
@@ -2041,7 +2043,15 @@
       "evidence": [
         "V514001"
       ],
-      "sha256_canonical": "b85b734c00fd48375eae6166ed0b154560750a25e24751936287d2ab634ed582"
+      "sha256_canonical": "1660aa22de0a0b95d91976713e648d8af1af962a4dcba0b86a0fa9d67bc92c4e"
+    },
+    {
+      "path": "docs/development/v5.1.14-review.md",
+      "classification": "owner-declared-project-material",
+      "evidence": [
+        "V514001"
+      ],
+      "sha256_canonical": "f4019e60f00cf2e4d54bf3bf6a39940c931e7d49fe2cc251aebdda02c55d8c2a"
     },
     {
       "path": "docs/development/v5.1.14-validation.md",
@@ -2049,7 +2059,7 @@
       "evidence": [
         "V514001"
       ],
-      "sha256_canonical": "304439621fa445450989c90049c0a57d34de0d6161f841f45b5caf62d2fa3aa4"
+      "sha256_canonical": "8aeaecc8a6cac6b38b9df2b6a97db1441491844d39619992510a19650f770dfb"
     },
     {
       "path": "docs/development/v5.1.14/resource-migration-qualification.json",
@@ -2137,9 +2147,10 @@
       "path": "docs/lodging-cards.md",
       "classification": "owner-declared-project-material",
       "evidence": [
-        "V513001"
+        "V513001",
+        "V514001"
       ],
-      "sha256_canonical": "837d5636e079c57ea8d8ee98fb887a6e360d5f3cf9fedc807cbbde011a67394f"
+      "sha256_canonical": "4d095653d46bd0b3e7d1cfc9e8fb5fd9d98d1d674f02933eb9020addcf83ae8c"
     },
     {
       "path": "docs/open-source.md",
@@ -2242,7 +2253,7 @@
       "evidence": [
         "V514001"
       ],
-      "sha256_canonical": "3db1a303c83273907e779d5e6483b12cfaa77c137fe674344f93e33344d466d3"
+      "sha256_canonical": "dc0f53da9a571ff9cea82765b417c249173b8b2020920dd487ea2ad22efd26ed"
     },
     {
       "path": "docs/upgrade-001.md",
@@ -2825,9 +2836,10 @@
       "path": "frontend/src/blog/Blog.test.ts",
       "classification": "project-synthetic-tests-or-examples",
       "evidence": [
-        "J005"
+        "J005",
+        "V514001"
       ],
-      "sha256_canonical": "dc1a59b503e10421425ddc7060cc7813b3aec08cc18f5d86255829eaa3ba7ddd"
+      "sha256_canonical": "cadad5eda9ad81d48980ca6f5717b4266e4119a325923c61c8c2debf2b7a79ad"
     },
     {
       "path": "frontend/src/blog/BlogView.vue",
@@ -2837,7 +2849,7 @@
         "P008",
         "V514001"
       ],
-      "sha256_canonical": "f45fb5929996b8435d0e320a08fe6b9eaa2190e50648603d60d9ea824456255b"
+      "sha256_canonical": "e5e46d58d49dd4a36f2f1ecb2c7db717a38a6517ab7edee3b78318a05d63eb27"
     },
     {
       "path": "frontend/src/blog/BotanicalIllustration.test.ts",
@@ -2883,9 +2895,10 @@
       "path": "frontend/src/blog/ReaderShell.vue",
       "classification": "owner-declared-project-material",
       "evidence": [
-        "J001"
+        "J001",
+        "V514001"
       ],
-      "sha256_canonical": "c3fd22a1cb22ad549fd481e95f1b23e44e7b8886d9f5b2b220eb8e9a53b6d7aa"
+      "sha256_canonical": "0359da3d0d81f245d6e17e2763525a386554adbf56ea7a98dee7dcef1d30e9a8"
     },
     {
       "path": "frontend/src/blog/Shell.vue",
@@ -2904,7 +2917,7 @@
         "P017",
         "V514001"
       ],
-      "sha256_canonical": "5f0cd17d5918ce8ca1df04705e580ae29348b039da818fe3a097181f4bfa9e82"
+      "sha256_canonical": "186854b744ba9894de1ec2932f37fbdcf46a3dbb372f93fc6259a10d677749c3"
     },
     {
       "path": "frontend/src/blog/TemplateRenderer.vue",
@@ -3013,7 +3026,7 @@
         "P008",
         "V514001"
       ],
-      "sha256_canonical": "ba8c326f320a4010a8bf9e39551401f6a57e63a44198192d40c64ac3aa5d3eb0"
+      "sha256_canonical": "50188a6a31fdcc35ec11850c25f932d2580d0973ce4f9f94a74dbd4696b3086c"
     },
     {
       "path": "frontend/src/buildInfo.ts",
@@ -3112,9 +3125,10 @@
       "path": "frontend/src/discovery/Discovery.test.ts",
       "classification": "project-synthetic-tests-or-examples",
       "evidence": [
-        "J005"
+        "J005",
+        "V514001"
       ],
-      "sha256_canonical": "fef014467a786f51a6e9bdf7a2259276c8440e24298deab39b9099829e71aee8"
+      "sha256_canonical": "f63eb3f058e65db5f8de7a8c2ba62ebd7303ba5cb3d2c4d84998adbc50ceefea"
     },
     {
       "path": "frontend/src/discovery/TagAdmin.vue",
@@ -3123,7 +3137,7 @@
         "J001",
         "V514001"
       ],
-      "sha256_canonical": "81194e15fd0fbd42ee46879e12aa07a99dd91afaee2daa0f95014f990c84fdf4"
+      "sha256_canonical": "f36595595a9fbb2fdfa7fc3188bec32c39c6047054e3229d31d5cb6bf6937c64"
     },
     {
       "path": "frontend/src/discovery/TagLifecycle.test.ts",
@@ -3131,7 +3145,7 @@
       "evidence": [
         "V514001"
       ],
-      "sha256_canonical": "ba72f8799cad1efd71a5a7495b1958478f4f61d9ad41ae699ecb0e0bfe353ace"
+      "sha256_canonical": "e4ff010b29cbaa193cd608dd26372f3c0a951a4b17f11bf1fb7f2bfd9cededae"
     },
     {
       "path": "frontend/src/discovery/TagPicker.vue",
@@ -3366,7 +3380,7 @@
         "P010",
         "V514001"
       ],
-      "sha256_canonical": "f871da78d7f5dfa62d6a8193ad2bdbee20be1ef68e624a983f5e3ac2bbc3b4f3"
+      "sha256_canonical": "704e669cfea3caf1fb03d824f1738ffd56297df617c2c8bd8e7ea53216963aed"
     },
     {
       "path": "frontend/src/life/FoodPage.vue",
@@ -4879,7 +4893,7 @@
       "evidence": [
         "V514001"
       ],
-      "sha256_canonical": "4d721a46b5b0c53b2092bf79ff12adcc2a9263c037a44a001e2514108965b209"
+      "sha256_canonical": "8ebeccec383dde2664456ad0812d0c658711929566f747f8e775530f7147bf94"
     },
     {
       "path": "licensing/GPL-3.0.txt",
@@ -5392,7 +5406,7 @@
         "V513001",
         "V514001"
       ],
-      "sha256_canonical": "a5ab8b437698a8223197001465d5f05f5e0fd6244a589a069ad202e8223a665b"
+      "sha256_canonical": "4d21120e2a936ddc455962d261cfa883e7fe0b80c51f70f6db094163a3935a8b"
     },
     {
       "path": "tests/exchange_process_probe.py",
@@ -6129,9 +6143,10 @@
         "P013",
         "P016",
         "P017",
-        "V513001"
+        "V513001",
+        "V514001"
       ],
-      "sha256_canonical": "5292b0f0709596ba8d9b06975c654f7881219a4b0cd0ade5e91e35bb2a1a2338"
+      "sha256_canonical": "ba15cd3335cef8b674beb521f912999821dfeb67e62aaf007e1d8fa380dd46e0"
     },
     {
       "path": "tests/test_performance_readiness.py",
@@ -6163,7 +6178,7 @@
       "evidence": [
         "V514001"
       ],
-      "sha256_canonical": "02530419a37851cb942e49982f8f3e28f170a675be35e2b1a1f5046147fb7f50"
+      "sha256_canonical": "a96a26797309aeb868ac07939c82f2ebca9073208d76022928f1e2646f851a21"
     },
     {
       "path": "tests/test_place_branches_v514.py",
@@ -6171,7 +6186,7 @@
       "evidence": [
         "V514001"
       ],
-      "sha256_canonical": "c0564063c16010cd30d982aa476f2aac2f23fb73bd2c0d20fd4f1e5da2f0d83f"
+      "sha256_canonical": "3b9536f2d67a1b10c1abc01c3c34020f4ae305041ee2f680b7c8384783d1a80e"
     },
     {
       "path": "tests/test_places_management.py",
@@ -6219,9 +6234,10 @@
         "P012",
         "P016",
         "P017",
-        "V513001"
+        "V513001",
+        "V514001"
       ],
-      "sha256_canonical": "b3da15fe63c6922ae53dfa5586485b4dff02d86cc09f8f19b532488b7c47ea8f"
+      "sha256_canonical": "5ce5ab10c908feba233f7eb0b2f69bdb0a249c489e3bbfaf6b897fcc6978e64d"
     },
     {
       "path": "tests/test_publication_gate.py",
@@ -6371,7 +6387,7 @@
       "evidence": [
         "V514001"
       ],
-      "sha256_canonical": "a9296adcb31099245269d496ca1124242dddfa363369e8c7c252149c344ecd47"
+      "sha256_canonical": "1ce4cc952d2fc2b858781e9b88d2a2e1b07e3c082502a3545b0cd6f7cd26621f"
     },
     {
       "path": "tests/test_same_schema_upgrade_harness.py",
@@ -6380,7 +6396,7 @@
         "P006",
         "V514001"
       ],
-      "sha256_canonical": "9d1d1e14d6e98d86a9736f9c80c7ed4dcb134f11a3a93e81000f3dc6ac92b744"
+      "sha256_canonical": "c2bc4e28db4c3d895d74dc357d7fea36dfc66c971d71e8abe26bd5255de552a5"
     },
     {
       "path": "tests/test_source_gpl_contract.py",
@@ -6471,7 +6487,7 @@
         "J005",
         "V514001"
       ],
-      "sha256_canonical": "276e945b60e76b665cbeee2d3e3b2eea654ea935a32547626387de4cbef85b4c"
+      "sha256_canonical": "f7e7d4895e40afd967565ffe1aae353fb6f67bfa12620de41507efb477d8f638"
     },
     {
       "path": "tests/test_windows_launchers.py",

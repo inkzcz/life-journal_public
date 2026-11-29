@@ -36,7 +36,7 @@ def listing(kind:Literal['l','f','m','s','g','t','h'], page:int=Query(1,ge=1,le=
             return {'items':[],'groups':groups[(page-1)*24:page*24],'total':len(groups),'page':page,'page_size':24,'summary':summary,'view':view}
         if sort=='name':facts.sort(key=lambda f:(f['name'],f['record_id'],f['id']))
         else:facts.sort(key=lambda f:(f['day'] or f['_row'][1].display_date.isoformat(),f['record_id'],f['id']),reverse=sort!='oldest')
-        return {'items':[{'id':e.id,'kind':e.kind,'name':entry['name'],'fields':entry['fields'],'media_ids':entry['media_ids'],'record_id':r.id,'record_title':r.title,'display_date':r.display_date.isoformat(),'anchor':'entry-'+e.id} for f in facts[(page-1)*24:page*24] for e,r,entry in [f['_row']]],'total':len(facts),'page':page,'page_size':24,'summary':summary,'view':view}
+        return {'items':[{'id':e.id,'kind':e.kind,'name':entry['name'],'fields':entry['fields'],'media_ids':entry['media_ids'],'place':f['place'],'record_id':r.id,'record_title':r.title,'display_date':r.display_date.isoformat(),'anchor':'entry-'+e.id} for f in facts[(page-1)*24:page*24] for e,r,entry in [f['_row']]],'total':len(facts),'page':page,'page_size':24,'summary':summary,'view':view}
     total=db.scalar(select(func.count()).select_from(q.subquery()))
     # ISO calendar date projection is portable between PostgreSQL and SQLite.
     day=func.coalesce(func.nullif(Experience.fields['check_in'].as_string(),''),func.nullif(Experience.fields['date'].as_string(),''),func.nullif(func.substr(Experience.fields['departure_at'].as_string(),1,10),''),cast(ContentRecord.display_date,String))

@@ -29,6 +29,18 @@ OLD_SOURCE='5eca0e2d8c4bd20ac9d20fbabebf44eeef7bb1fe'
 OLD_TAR_SHA256='9dc412d52bfafeb982eee6427350eee84e2207bf27757f4c9ab019dc3812917a'
 
 
+
+def assert_connections_preserved(before,after):
+    assert set(after)==set(before)
+    for key in before:
+        if key!='places':assert after[key]==before[key],key
+    assert len(after['places'])==len(before['places'])
+    for old,new in zip(before['places'],after['places']):
+        assert {key:new[key] for key in old}==old
+        assert set(new)==set(old)|{'branch_name'}
+        assert new['branch_name'] is None  # never infer old names during migration
+
+
 def assert_history_preserved(before,after):
     assert {key:after[key] for key in before}==before
     assert set(after)==set(before)|{'missing_resources'}
@@ -255,7 +267,8 @@ def main():
         for key in ('id','type_id','template','body','article'):assert bound_after[key]==bound[key],key
 
         for key in ('id','type_id','schema_version','body','values','life','article','connections'):
-            assert upgraded[key]==original[key],key
+            if key=='connections':assert_connections_preserved(original[key],upgraded[key])
+            else:assert upgraded[key]==original[key],key
         assert request('/api/library-media/'+media['id']+'/original')==synthetic_png()
         assert request('/api/library-media/'+media_items[1]['id']+'/original')==synthetic_png((88,121,180))
         assert request('/api/admin/content/records/'+shared['id'])==shared
