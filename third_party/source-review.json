@@ -1962,7 +1962,7 @@
       "evidence": [
         "V514001"
       ],
-      "sha256_canonical": "90e75825dc380488e639857b6556d3d90990f1d0bd41a129046ba0f1bfcdd3d2"
+      "sha256_canonical": "efd1c5afdb61da543ee754a3788690df7e781346eb0428f7e3a99cfc9af54d4c"
     },
     {
       "path": "docs/development/v5.1.14-requirements.md",
@@ -5133,9 +5133,10 @@
       "classification": "project-synthetic-tests-or-examples",
       "evidence": [
         "J005",
-        "P001"
+        "P001",
+        "V514001"
       ],
-      "sha256_canonical": "c09131b441a168c779dfc91ed4880796a882689718e9e80d1523e1279590a909"
+      "sha256_canonical": "6e3df2557654f92552d7bad4b9fa0551010569bd0fbfcd532a86082fd0ae7e16"
     },
     {
       "path": "tests/debian_image_probe.py",
@@ -5357,7 +5358,7 @@
       "evidence": [
         "V514001"
       ],
-      "sha256_canonical": "bb6f8b8e08c7922150976e3d831eb4f24f93acd6606cd26a6fb20ac293e32463"
+      "sha256_canonical": "acf03a09e51e99a3efad630a52a8db1ee7161ce76657c38852ce15a9018c7296"
     },
     {
       "path": "tests/test_auto_migrate.py",

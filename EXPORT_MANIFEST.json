@@ -764,7 +764,7 @@
     },
     {
       "path": "docs/development/v5.1.14-progress.md",
-      "sha256": "d07121e728ddeb3ad2da411d587b009092f20b1661f1b6b63d75d79ce92ddec9"
+      "sha256": "cf46fa41e823f37e8db7bd806bfe5db44a61f7d96b75c2889a06491b43b7a06e"
     },
     {
       "path": "docs/development/v5.1.14-requirements.md",
@@ -2224,7 +2224,7 @@
     },
     {
       "path": "tests/conftest.py",
-      "sha256": "c09131b441a168c779dfc91ed4880796a882689718e9e80d1523e1279590a909"
+      "sha256": "6e3df2557654f92552d7bad4b9fa0551010569bd0fbfcd532a86082fd0ae7e16"
     },
     {
       "path": "tests/debian_image_probe.py",
@@ -2328,7 +2328,7 @@
     },
     {
       "path": "tests/test_article_times_v514.py",
-      "sha256": "bb6f8b8e08c7922150976e3d831eb4f24f93acd6606cd26a6fb20ac293e32463"
+      "sha256": "acf03a09e51e99a3efad630a52a8db1ee7161ce76657c38852ce15a9018c7296"
     },
     {
       "path": "tests/test_auto_migrate.py",
@@ -4424,7 +4424,7 @@
     },
     {
       "path": "third_party/source-review.json",
-      "sha256": "c9c47e7e052ddf2e54649b254fb9f2b7c6a24c54123035161499e594050b05ef"
+      "sha256": "85596e6b23e6095b8ad58908fa4682ddc15c415bceaa88f034d8cf4c70a47ec0"
     },
     {
       "path": "third_party/source-scope.json",

@@ -1,6 +1,8 @@
 """Synthetic immutable timestamps; reader DTO exposes no notification credentials."""
 from datetime import datetime,timezone
 import uuid
+from copy import deepcopy
+from sqlalchemy import select
 from test_blog import client
 from test_archive import create_record
 from test_content import make_type,write,update_payload
@@ -31,9 +33,28 @@ def test_display_date_edit_never_overwrites_created_instant_and_normal_save_upda
 
 
 def test_reader_site_timezone_does_not_expose_calendar_request_configuration(client):
+    # The full shared regression may already have a calendar config. Preserve its
+    # identity and content instead of inserting a second unique key or leaking
+    # this test's synthetic request configuration into subsequent tests.
     with SessionLocal() as db:
-        db.add(SiteConfig(id=str(uuid.uuid4()),key=KEY,value={'enabled':False,'url_template':'https://example.invalid/synthetic-private-notification','timezone':'America/New_York','time':'09:00','headers':[{'name':'X-Synthetic','value':'public-fixture-only'}]},revision=1));db.commit()
-    response=client.get('/api/blog/site');assert response.status_code==200,response.text
-    data=response.json();assert data['timezone']=='America/New_York'
-    assert 'url_template' not in data and 'headers' not in data
-    assert 'synthetic-private-notification' not in response.text and 'X-Synthetic' not in response.text
+        row=db.scalar(select(SiteConfig).where(SiteConfig.key==KEY))
+        previous=(row.id,deepcopy(row.value),row.revision) if row else None
+        if row is None:
+            row=SiteConfig(id=str(uuid.uuid4()),key=KEY,value={},revision=1);db.add(row)
+        fixture_id=row.id
+        row.value={'enabled':False,'url_template':'https://example.invalid/synthetic-private-notification','timezone':'America/New_York','time':'09:00','headers':[{'name':'X-Synthetic','value':'public-fixture-only'}]}
+        db.commit()
+    try:
+        response=client.get('/api/blog/site');assert response.status_code==200,response.text
+        data=response.json();assert data['timezone']=='America/New_York'
+        assert 'url_template' not in data and 'headers' not in data
+        assert 'synthetic-private-notification' not in response.text and 'X-Synthetic' not in response.text
+    finally:
+        with SessionLocal() as db:
+            row=db.get(SiteConfig,fixture_id)
+            if previous:row.value=previous[1];row.revision=previous[2]
+            else:db.delete(row)
+            db.commit()
+    with SessionLocal() as db:
+        restored=db.scalar(select(SiteConfig).where(SiteConfig.key==KEY))
+        assert (restored.id,restored.value,restored.revision) == previous if previous else restored is None
