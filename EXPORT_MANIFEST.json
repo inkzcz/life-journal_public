@@ -452,7 +452,7 @@
     },
     {
       "path": "backend/app/routers/blog.py",
-      "sha256": "1636750d52a7e7d366b292d20a636d0c2020f5b4f1c543dc50ef4d9a55310e21"
+      "sha256": "e95fce91e8540f55a8f60f7287420f69c5ccaede1e98268ea7fb26b23a0d9422"
     },
     {
       "path": "backend/app/routers/content.py",
@@ -532,7 +532,7 @@
     },
     {
       "path": "backend/app/services/blog.py",
-      "sha256": "4caf98cee390e34cd8065af721ce1bfeee6981f0677263316bf68be8dca3a0b4"
+      "sha256": "0ac0ab21d28cdcb34775a3718438ba6b7a574fe09598606462ed7407d8e96c3a"
     },
     {
       "path": "backend/app/services/body_media.py",
@@ -764,11 +764,11 @@
     },
     {
       "path": "docs/development/v5.1.14-progress.md",
-      "sha256": "d7686803d05f494c3decc20b713a80cb97612b7be48c4772f5bf3d78eb8f0fc3"
+      "sha256": "e75d9225c4c85cf38db09c2ddf368d00636c8596865316f2488dcc131ca00a42"
     },
     {
       "path": "docs/development/v5.1.14-requirements.md",
-      "sha256": "fed394591bc22466ad2745272f3fef9f6e29e00aca0bfff49ec4bd8d0c34bc5f"
+      "sha256": "05d94b7f284632083d614337462e20179707fbae91a883bb69f6c88b1ca0f974"
     },
     {
       "path": "docs/editor-v5.1.13.md",
@@ -776,7 +776,7 @@
     },
     {
       "path": "docs/heic-upload.md",
-      "sha256": "9493e59a2778ac304bb6c5b61962f281f406410fa6313a51501c41e23da524d4"
+      "sha256": "99486202bd1607219195987c16ebacd149e69e1c1f2c96ab8a62401169ff8727"
     },
     {
       "path": "docs/initial-source-snapshot.json",
@@ -940,7 +940,7 @@
     },
     {
       "path": "frontend/src/admin/AdminContent.vue",
-      "sha256": "de1459fdf6c611580696472bf11c08aa521d26b78e797b10ba4e713c3beb1482"
+      "sha256": "5f333a6a979c117abda4ecb5c060ffb8e797f21c70babbd3371307ff95b3a9e9"
     },
     {
       "path": "frontend/src/admin/Archive.test.ts",
@@ -1064,7 +1064,7 @@
     },
     {
       "path": "frontend/src/admin/types.ts",
-      "sha256": "30b724f1513cdb18b73506f0770cfb94bcf98ed41e181cded0a44424e401035f"
+      "sha256": "a4745cff94a9635b6f0b10a815711362c247ae4a76d322449b773ceb8990c842"
     },
     {
       "path": "frontend/src/api.test.ts",
@@ -1092,7 +1092,7 @@
     },
     {
       "path": "frontend/src/blog/BlogView.vue",
-      "sha256": "dcdced89280030b058d2870b39e9092abb1930041d869c301ea253acac802861"
+      "sha256": "f45fb5929996b8435d0e320a08fe6b9eaa2190e50648603d60d9ea824456255b"
     },
     {
       "path": "frontend/src/blog/BotanicalIllustration.test.ts",
@@ -1176,7 +1176,7 @@
     },
     {
       "path": "frontend/src/blog/types.ts",
-      "sha256": "0f2beaf300eed0e1e3c89ca5cb31609cee3e49b5e8d42635aa8a9d8d6d7ca0a1"
+      "sha256": "ba8c326f320a4010a8bf9e39551401f6a57e63a44198192d40c64ac3aa5d3eb0"
     },
     {
       "path": "frontend/src/buildInfo.ts",
@@ -1431,6 +1431,14 @@
       "sha256": "7db81337e798d2ace98dbc81ff386814c083d544bc8def5f33b943ae6ce980b9"
     },
     {
+      "path": "frontend/src/reading/ArticleTimes.test.ts",
+      "sha256": "ce191d1e04af433b2e5e61f56ed9df76e6fe4f6462b46034f30417f1848de290"
+    },
+    {
+      "path": "frontend/src/reading/ArticleTimes.vue",
+      "sha256": "f7181bb19a4b229993e63432acc07d2bb677026d53dcb6345b606c075a2a4668"
+    },
+    {
       "path": "frontend/src/reading/BodyNodes.vue",
       "sha256": "7584e2681804be2bb3bad8fb0d7ef65e6b6839277da29a06bedd636b0cbea768"
     },
@@ -1441,6 +1449,14 @@
     {
       "path": "frontend/src/reading/Navigation.test.ts",
       "sha256": "ccd5f504690f4f19feb2f51920f59db42c6ec7b0699bc7944fc3de8a6054c264"
+    },
+    {
+      "path": "frontend/src/reading/articleTime.test.ts",
+      "sha256": "12a62d481e6cb6118c14293f49ae2a634d0ce15affbbcb1210fabe8b85063a11"
+    },
+    {
+      "path": "frontend/src/reading/articleTime.ts",
+      "sha256": "561ee78b2fb726f7596e9a3d1701a329d4c8296754bf95fc56344b13155a096f"
     },
     {
       "path": "frontend/src/reading/entrySummary.ts",
@@ -2289,6 +2305,10 @@
     {
       "path": "tests/test_archive.py",
       "sha256": "2e7e2212412c1244e849428819f7a54ba2de76f8f49ddd4b31f9d073a87ff084"
+    },
+    {
+      "path": "tests/test_article_times_v514.py",
+      "sha256": "bb6f8b8e08c7922150976e3d831eb4f24f93acd6606cd26a6fb20ac293e32463"
     },
     {
       "path": "tests/test_auto_migrate.py",
@@ -4376,7 +4396,7 @@
     },
     {
       "path": "third_party/source-review.json",
-      "sha256": "bf52922fdcc2708de5860f803ac36b34f9da72b515d743727f214af6bba7b2c4"
+      "sha256": "c9b189bc35012cfc69eeb80dc17392070b3ab2c7b39916adf87f422b2ce178b9"
     },
     {
       "path": "third_party/source-scope.json",

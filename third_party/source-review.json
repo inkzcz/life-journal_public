@@ -1271,9 +1271,10 @@
         "J001",
         "P008",
         "P017",
-        "V513001"
+        "V513001",
+        "V514001"
       ],
-      "sha256_canonical": "1636750d52a7e7d366b292d20a636d0c2020f5b4f1c543dc50ef4d9a55310e21"
+      "sha256_canonical": "e95fce91e8540f55a8f60f7287420f69c5ccaede1e98268ea7fb26b23a0d9422"
     },
     {
       "path": "backend/app/routers/content.py",
@@ -1445,9 +1446,10 @@
       "evidence": [
         "J001",
         "P008",
-        "P011"
+        "P011",
+        "V514001"
       ],
-      "sha256_canonical": "4caf98cee390e34cd8065af721ce1bfeee6981f0677263316bf68be8dca3a0b4"
+      "sha256_canonical": "0ac0ab21d28cdcb34775a3718438ba6b7a574fe09598606462ed7407d8e96c3a"
     },
     {
       "path": "backend/app/services/body_media.py",
@@ -1950,7 +1952,7 @@
       "evidence": [
         "V514001"
       ],
-      "sha256_canonical": "65d090873dfd235b3e1ee9c7cc7b6fd462709f8a4fbbdbae8317bbf4a77e5b8d"
+      "sha256_canonical": "703901ee100cc6a185f7e5212e47a76859a493a1ad511066145cc8a530e5acd7"
     },
     {
       "path": "docs/development/v5.1.14-requirements.md",
@@ -1958,7 +1960,7 @@
       "evidence": [
         "V514001"
       ],
-      "sha256_canonical": "fed394591bc22466ad2745272f3fef9f6e29e00aca0bfff49ec4bd8d0c34bc5f"
+      "sha256_canonical": "05d94b7f284632083d614337462e20179707fbae91a883bb69f6c88b1ca0f974"
     },
     {
       "path": "docs/editor-v5.1.13.md",
@@ -1972,9 +1974,10 @@
       "path": "docs/heic-upload.md",
       "classification": "owner-declared-project-material",
       "evidence": [
-        "V513001"
+        "V513001",
+        "V514001"
       ],
-      "sha256_canonical": "9493e59a2778ac304bb6c5b61962f281f406410fa6313a51501c41e23da524d4"
+      "sha256_canonical": "99486202bd1607219195987c16ebacd149e69e1c1f2c96ab8a62401169ff8727"
     },
     {
       "path": "docs/initial-source-snapshot.json",
@@ -2349,9 +2352,10 @@
         "P009",
         "P014",
         "P017",
-        "V513001"
+        "V513001",
+        "V514001"
       ],
-      "sha256_canonical": "de1459fdf6c611580696472bf11c08aa521d26b78e797b10ba4e713c3beb1482"
+      "sha256_canonical": "5f333a6a979c117abda4ecb5c060ffb8e797f21c70babbd3371307ff95b3a9e9"
     },
     {
       "path": "frontend/src/admin/Archive.test.ts",
@@ -2604,9 +2608,10 @@
       "path": "frontend/src/admin/types.ts",
       "classification": "owner-declared-project-material",
       "evidence": [
-        "J001"
+        "J001",
+        "V514001"
       ],
-      "sha256_canonical": "30b724f1513cdb18b73506f0770cfb94bcf98ed41e181cded0a44424e401035f"
+      "sha256_canonical": "a4745cff94a9635b6f0b10a815711362c247ae4a76d322449b773ceb8990c842"
     },
     {
       "path": "frontend/src/api.test.ts",
@@ -2661,9 +2666,10 @@
       "classification": "owner-declared-project-material",
       "evidence": [
         "J001",
-        "P008"
+        "P008",
+        "V514001"
       ],
-      "sha256_canonical": "dcdced89280030b058d2870b39e9092abb1930041d869c301ea253acac802861"
+      "sha256_canonical": "f45fb5929996b8435d0e320a08fe6b9eaa2190e50648603d60d9ea824456255b"
     },
     {
       "path": "frontend/src/blog/BotanicalIllustration.test.ts",
@@ -2834,9 +2840,10 @@
       "classification": "owner-declared-project-material",
       "evidence": [
         "J001",
-        "P008"
+        "P008",
+        "V514001"
       ],
-      "sha256_canonical": "0f2beaf300eed0e1e3c89ca5cb31609cee3e49b5e8d42635aa8a9d8d6d7ca0a1"
+      "sha256_canonical": "ba8c326f320a4010a8bf9e39551401f6a57e63a44198192d40c64ac3aa5d3eb0"
     },
     {
       "path": "frontend/src/buildInfo.ts",
@@ -3369,6 +3376,22 @@
       "sha256_canonical": "7db81337e798d2ace98dbc81ff386814c083d544bc8def5f33b943ae6ce980b9"
     },
     {
+      "path": "frontend/src/reading/ArticleTimes.test.ts",
+      "classification": "owner-declared-project-material",
+      "evidence": [
+        "V514001"
+      ],
+      "sha256_canonical": "ce191d1e04af433b2e5e61f56ed9df76e6fe4f6462b46034f30417f1848de290"
+    },
+    {
+      "path": "frontend/src/reading/ArticleTimes.vue",
+      "classification": "owner-declared-project-material",
+      "evidence": [
+        "V514001"
+      ],
+      "sha256_canonical": "f7181bb19a4b229993e63432acc07d2bb677026d53dcb6345b606c075a2a4668"
+    },
+    {
       "path": "frontend/src/reading/BodyNodes.vue",
       "classification": "owner-declared-project-material",
       "evidence": [
@@ -3395,6 +3418,22 @@
         "J005"
       ],
       "sha256_canonical": "ccd5f504690f4f19feb2f51920f59db42c6ec7b0699bc7944fc3de8a6054c264"
+    },
+    {
+      "path": "frontend/src/reading/articleTime.test.ts",
+      "classification": "owner-declared-project-material",
+      "evidence": [
+        "V514001"
+      ],
+      "sha256_canonical": "12a62d481e6cb6118c14293f49ae2a634d0ce15affbbcb1210fabe8b85063a11"
+    },
+    {
+      "path": "frontend/src/reading/articleTime.ts",
+      "classification": "owner-declared-project-material",
+      "evidence": [
+        "V514001"
+      ],
+      "sha256_canonical": "561ee78b2fb726f7596e9a3d1701a329d4c8296754bf95fc56344b13155a096f"
     },
     {
       "path": "frontend/src/reading/entrySummary.ts",
@@ -5236,6 +5275,14 @@
         "J005"
       ],
       "sha256_canonical": "2e7e2212412c1244e849428819f7a54ba2de76f8f49ddd4b31f9d073a87ff084"
+    },
+    {
+      "path": "tests/test_article_times_v514.py",
+      "classification": "owner-declared-project-material",
+      "evidence": [
+        "V514001"
+      ],
+      "sha256_canonical": "bb6f8b8e08c7922150976e3d831eb4f24f93acd6606cd26a6fb20ac293e32463"
     },
     {
       "path": "tests/test_auto_migrate.py",

@@ -6,7 +6,7 @@ export type Field={purpose?:string;id?:string;kind:Kind;name:string;description:
 export type TypeSummary={id:string;slug:string;name:string;description:string;active:boolean;revision:number}
 export type ContentType=TypeSummary & {is_food?:boolean;version:number;fields:Field[]}
 export type RecordSummary={id:string;type_id:string;type_name:string;type_active:boolean;schema_version:number;current_type_version:number;title:string;display_date:string;status:'draft'|'published';revision:number}
-export type ContentRecord=RecordSummary & {tags?:{id:string;name:string}[];summary?:string;body:string;body_format?:number;values:Record<string,unknown>;fields:Field[]}
+export type ContentRecord=RecordSummary & {created_at?:string;updated_at?:string;tags?:{id:string;name:string}[];summary?:string;body:string;body_format?:number;values:Record<string,unknown>;fields:Field[]}
 export function clone<T>(value:T):T{return JSON.parse(JSON.stringify(value))}
 export function newField():Field{return {kind:'short_text',name:'',description:'',position:0,required:false,active:true,has_default:false,default_value:null,rules:{}}}
 export function initialValues(fields:Field[],existing:Record<string,unknown>={}):Record<string,unknown>{

@@ -153,7 +153,8 @@ def draft_preview(id:UUID,expected_revision:int|None=Query(None,ge=1),db=Depends
 def site(db=Depends(db_dep),user=Depends(reader)):
     config=config_data(db,'layout')
     from ..site_text import reading_text_data
-    return {'text':reading_text_data(db,config,db.get(AdminUser,user.id) is not None),'title':config['title'],'description':config['description'],'appearance':config_data(db,'appearance'),'navigation':navigation(db),'sections':sections_data(db,db.scalars(select(Section).where(Section.active.is_(True)).order_by(Section.position,Section.id)))}
+    from ..calendar.service import config as calendar_config
+    return {'timezone':calendar_config(db)[1]['timezone'],'text':reading_text_data(db,config,db.get(AdminUser,user.id) is not None),'title':config['title'],'description':config['description'],'appearance':config_data(db,'appearance'),'navigation':navigation(db),'sections':sections_data(db,db.scalars(select(Section).where(Section.active.is_(True)).order_by(Section.position,Section.id)))}
 @router.get('/home')
 def homepage(db=Depends(db_dep)):return home(db)
 @router.get('/sections/{slug}')
