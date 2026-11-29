@@ -275,9 +275,27 @@ def main():
             # and record links remain byte/identity equivalent.
             for key in ('media','links','incoming'):assert upgraded['connections'][key]==original['connections'][key],key
             assert upgraded['article']['travel_enabled'] is enabled
+        # Exercise new lodging + actual HEIF conversion after the qualified
+        # upgrade, then include both UUIDs in restart/backup/independent restore.
+        from heif_samples import heif_sample
+        raw_heif=heif_sample(orientation=6)
+        upload_data=('--'+boundary+'\r\nContent-Disposition: form-data; name="file"; filename="synthetic-stay.HEIC"\r\nContent-Type: image/heic\r\n\r\n').encode()+raw_heif+('\r\n--'+boundary+'--\r\n').encode()
+        stay_media=request('/api/admin/archive/media',upload_data,content_type='multipart/form-data; boundary='+boundary)
+        assert stay_media['mime_type']=='image/jpeg' and (stay_media['width'],stay_media['height'])==(48,64)
+        stay_bytes=request('/api/library-media/'+stay_media['id']+'/original')
+        assert stay_bytes.startswith(b'\xff\xd8') and stay_bytes!=raw_heif
+        stay_card={'id':str(uuid.uuid4()),'kind':'h','name':'合成升级后酒店','fields':{'city':'合成城市','address':'合成街1号','check_in':'2026-12-30','check_out':'2027-01-02','rating':'4.5','rating_scale':'5','image_display':'hidden'},'media_ids':[stay_media['id']]}
+        stay=request('/api/admin/content/records',{**payload,'title':'合成升级后日常住宿','body':':::lj-entry-v1\n'+json.dumps(stay_card,ensure_ascii=False)+'\n:::','article':{'travel_enabled':False},'life':{},'connections':{'media':[],'places':[],'links':[]}})
+        bound_stay=json.loads(stay['body'].splitlines()[1]);stay_pid=bound_stay['fields']['place_id']
+        assert bound_stay['id']==stay_card['id'] and bound_stay['media_ids']==[stay_media['id']]
+        assert stay['article']['travel_enabled'] is False
+        stay_history=request('/api/admin/archive/places/'+stay_pid)['experience_history']
+        assert stay_history['stay_count']==1 and stay_history['total_nights']==3
         compose(project,env,'restart');compose(project,env,'up','-d','--pull','never','--wait','--wait-timeout','240')
         request=api(project,env);request('/api/auth/login',{'username':'synthetic-install','password':password})
         assert request('/api/admin/content/records/'+original['id'])['body']==upgraded['body']
+        assert request('/api/admin/content/records/'+stay['id'])['body']==stay['body']
+        assert request('/api/library-media/'+stay_media['id']+'/original')==stay_bytes
         after=compose(project,env,'exec','-T','db','psql','-U','lj_validation','-d','lj_validation','-Atc','SELECT version_num FROM alembic_version').strip()
         assert before=='0021_anniversary_calendar' and after=='0022_lodging_cards'
         upgraded_backup=json.loads(compose(project,env,'exec','--user','10001:10001','-T','maintenance','python','-m','app.backup','create').strip().splitlines()[-1])
@@ -301,6 +319,10 @@ def main():
         restored_request('/api/auth/login',{'username':'synthetic-install','password':password})
         assert restored_request('/api/admin/content/records/'+original['id'])['body']==upgraded['body']
         assert restored_request('/api/admin/content/records/'+shared['id'])==shared
+        assert restored_request('/api/admin/content/records/'+stay['id'])['body']==stay['body']
+        assert restored_request('/api/library-media/'+stay_media['id']+'/original')==stay_bytes
+        restored_stays=restored_request('/api/admin/archive/places/'+stay_pid)['experience_history']
+        assert restored_stays['stay_count']==1 and restored_stays['total_nights']==3
         assert restored_request('/api/admin/recovery/history/'+history_record['id']+'/'+str(history_record['revision']))==historic
         assert restored_request('/api/admin/recovery/trash/'+trash_record['id'])==trashed
         assert restored_request('/api/admin/blog/appearance')==saved_appearance
@@ -312,7 +334,7 @@ def main():
     finally:
         stop_projects(started)
     report={'image_tag':args.image_tag,'source_commit':source_commit,'synthetic_schema_upgrade':'passed','from_version':'5.1.12','to_version':'5.1.13',
-        'old_business_tar_sha256':OLD_TAR_SHA256,'schema_before':before,'schema_after':after,
+        'new_lodging_heif_place_restart_and_restore':'passed','old_business_tar_sha256':OLD_TAR_SHA256,'schema_before':before,'schema_after':after,
         'old_image_config_digest':expected,'old_image_store_id':old_image_id,
         'old_ai_configuration_and_secret_references':'preserved','old_backup_created_and_verified':True,'existing_article_fields_cards_media_itinerary':'preserved',
         'new_default_type_and_travel_toggles':'passed','candidate_restart_persistence':'passed','legacy_get_notification_configuration_and_logs':'preserved','six_historical_card_kinds':'preserved','old_template_binding_and_explicit_daily_mode':'preserved',

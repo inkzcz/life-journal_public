@@ -756,7 +756,7 @@
     },
     {
       "path": "docs/development/v5.1.13-progress.md",
-      "sha256": "480e28f66f7647ba4166683df36858fa140b273bb1d54c264989fd063c0d1f32"
+      "sha256": "1e10b4b6957c4b13095933473e618b132e77f1927b2a582c9f4903660a641b96"
     },
     {
       "path": "docs/development/v5.1.13/lodging-migration-qualification.json",
@@ -1680,7 +1680,7 @@
     },
     {
       "path": "frontend/src/writing/EntryForm.vue",
-      "sha256": "841a7418ef65efa0aaffc6efb6962e39715ba9045152a6948179bbc2b3f927f6"
+      "sha256": "5ac2a6dd8b2cb5a9795d7241d52a43382c516f42303a9f1c5ed9851d227624d1"
     },
     {
       "path": "frontend/src/writing/EntryNode.vue",
@@ -1708,7 +1708,7 @@
     },
     {
       "path": "frontend/src/writing/LodgingForm.test.ts",
-      "sha256": "9eb3b1cb12e56dd698a907f7e5ace55cda2526779d6e0cb1a1125ea61097947b"
+      "sha256": "f586a36e9d2388ebbfb0fba67aa94466615813e8c0b214257561ac953cb3bb34"
     },
     {
       "path": "frontend/src/writing/MarkdownWorkflow.test.ts",
@@ -2068,7 +2068,7 @@
     },
     {
       "path": "scripts/prepare_distribution.py",
-      "sha256": "bcad77de320fec4c2002a44b805e3fc017a92f55a92ba573c472192e6713a6f9"
+      "sha256": "f88ed9ddc12a60e3761c6c54e37cb4635ca5876beb9f9c81072a586628bab88d"
     },
     {
       "path": "scripts/release-local.cmd",
@@ -2192,7 +2192,7 @@
     },
     {
       "path": "tests/docker_same_schema_upgrade.py",
-      "sha256": "9b29773e9660a161bbed5a94c5acd0a6fed8a2405040503a23c2b69e1e950e54"
+      "sha256": "c2ac4c157fef08ef0cf44bb2f6e3729572a4ed225f3fdc083370c972d8c06adc"
     },
     {
       "path": "tests/exchange_process_probe.py",
@@ -2528,7 +2528,7 @@
     },
     {
       "path": "tests/test_prepare_distribution.py",
-      "sha256": "d430b3761e801779004093be03ac993ef3122953361762b81afd5257f26a5e54"
+      "sha256": "09e8816f51b0a6044c37b7b21727ae4e4209d44beac4b7775ec197ccbe343217"
     },
     {
       "path": "tests/test_product_version.py",
@@ -4368,7 +4368,7 @@
     },
     {
       "path": "third_party/source-review.json",
-      "sha256": "e4d5b505f054bf6fbcb38286e86897e83f0e8cb20e0d746ad98a3c1e934d83e5"
+      "sha256": "80c97e62ce8e762f670ee8225764a2881c44fd9e69c79b860c52c172760733ba"
     },
     {
       "path": "third_party/source-scope.json",

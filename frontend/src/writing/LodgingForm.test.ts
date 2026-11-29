@@ -22,3 +22,8 @@ it('rejects inverted natural dates without changing draft fields or requesting a
  app=createApp({render:()=>h(EntryForm,{value:entry,onValidity:validity})});app.mount(root);await settle()
  expect(root.textContent).toContain('退房日期不能早于入住日期');expect(validity).toHaveBeenCalledWith(false);expect(entry.name).toBe('原输入');expect(api.request).not.toHaveBeenCalled()
 })
+it('normalizes missing lodging type without overwriting an explicit picture choice on mount',async()=>{
+ const entry=reactive(blankEntry('h'));delete entry.fields.lodging_type;entry.fields.image_display='thumbnail'
+ app=createApp({render:()=>h(EntryForm,{value:entry,creating:true})});app.mount(root);await settle()
+ expect(entry.fields.lodging_type).toBe('酒店');expect(entry.fields.image_display).toBe('thumbnail')
+})

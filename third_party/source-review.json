@@ -1927,7 +1927,7 @@
       "evidence": [
         "V513001"
       ],
-      "sha256_canonical": "480e28f66f7647ba4166683df36858fa140b273bb1d54c264989fd063c0d1f32"
+      "sha256_canonical": "1e10b4b6957c4b13095933473e618b132e77f1927b2a582c9f4903660a641b96"
     },
     {
       "path": "docs/development/v5.1.13/lodging-migration-qualification.json",
@@ -3894,7 +3894,7 @@
         "P017",
         "V513001"
       ],
-      "sha256_canonical": "841a7418ef65efa0aaffc6efb6962e39715ba9045152a6948179bbc2b3f927f6"
+      "sha256_canonical": "5ac2a6dd8b2cb5a9795d7241d52a43382c516f42303a9f1c5ed9851d227624d1"
     },
     {
       "path": "frontend/src/writing/EntryNode.vue",
@@ -3959,7 +3959,7 @@
       "evidence": [
         "V513001"
       ],
-      "sha256_canonical": "9eb3b1cb12e56dd698a907f7e5ace55cda2526779d6e0cb1a1125ea61097947b"
+      "sha256_canonical": "f586a36e9d2388ebbfb0fba67aa94466615813e8c0b214257561ac953cb3bb34"
     },
     {
       "path": "frontend/src/writing/MarkdownWorkflow.test.ts",
@@ -4748,7 +4748,7 @@
         "P017",
         "V513001"
       ],
-      "sha256_canonical": "bcad77de320fec4c2002a44b805e3fc017a92f55a92ba573c472192e6713a6f9"
+      "sha256_canonical": "f88ed9ddc12a60e3761c6c54e37cb4635ca5876beb9f9c81072a586628bab88d"
     },
     {
       "path": "scripts/release-local.cmd",
@@ -5033,7 +5033,7 @@
         "P017",
         "V513001"
       ],
-      "sha256_canonical": "9b29773e9660a161bbed5a94c5acd0a6fed8a2405040503a23c2b69e1e950e54"
+      "sha256_canonical": "c2ac4c157fef08ef0cf44bb2f6e3729572a4ed225f3fdc083370c972d8c06adc"
     },
     {
       "path": "tests/exchange_process_probe.py",
@@ -5733,7 +5733,7 @@
         "P017",
         "V513001"
       ],
-      "sha256_canonical": "172ff45fc82030408f03b1e0fd7ef3564499a9952800b1eb5380d94acfc7f953"
+      "sha256_canonical": "bcbe4c587ee46fd439932e93d42f6106bd978205d27796b278e84f31b0c90ead"
     },
     {
       "path": "tests/test_product_version.py",

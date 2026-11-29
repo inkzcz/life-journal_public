@@ -27,7 +27,8 @@ const imageContext=inject(entryImageContextKey,undefined),reportPending=inject(e
 const displayTouched=ref(false)
 const display=computed({get:()=>imageDisplay(props.value),set:(value:ImageDisplay)=>{displayTouched.value=true;props.value.fields.image_display=value}})
 watch(()=>props.value.id,()=>{displayTouched.value=false})
-watch(()=>props.value.kind,kind=>{if(kind==='h'&&!props.value.fields.lodging_type)props.value.fields.lodging_type='酒店';if(props.creating&&!displayTouched.value)props.value.fields.image_display=cardImageDefaults.value.values[kind]},{immediate:true})
+watch(()=>props.value.kind,kind=>{if(kind==='h'&&!props.value.fields.lodging_type)props.value.fields.lodging_type='酒店'},{immediate:true})
+watch(()=>props.value.kind,kind=>{if(props.creating&&!displayTouched.value)props.value.fields.image_display=cardImageDefaults.value.values[kind]})
 type UploadJob={key:string;file?:File;filename:string;folderId?:string;autoArchive:boolean;status:'uploading'|'error'|'done';message:string;progress:number;generation:number;entryId:string;recordId?:string}
 const jobs=ref<UploadJob[]>([]),controllers=new Map<string,AbortController>();let uploadGeneration=0
 const uploadBusy=computed(()=>jobs.value.some(j=>j.status==='uploading'))

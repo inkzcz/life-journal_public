@@ -194,7 +194,7 @@ def require_upgrade_receipt(report,version,revision):
             'old_template_binding_and_explicit_daily_mode','old_ai_configuration_and_secret_references',
             'old_multi_image_and_shared_media','old_revision_and_trash_media','old_stale_index_identity',
             'old_site_settings_and_custom_theme','old_long_article','legacy_missing_image_display')
-        passed=('new_card_image_defaults','old_history_restore','upgraded_backup_and_independent_restore')
+        passed=('new_card_image_defaults','old_history_restore','upgraded_backup_and_independent_restore','new_lodging_heif_place_restart_and_restore')
         if (report.get('old_business_tar_sha256')!='f7d7b4614eaac88321ffb1c69eb034b45e68782efcee0acc68fc19c8fffe3c7e'
                 or any(report.get(key)!='preserved' for key in preserved)
                 or any(report.get(key)!='passed' for key in passed)):
