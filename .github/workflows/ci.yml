@@ -187,6 +187,12 @@ jobs:
             ${{ runner.temp }}/v514-resource-browser/resource-history-only-delete-1440.png
             ${{ runner.temp }}/v514-resource-browser/resource-structural-dependencies-1440.png
             ${{ runner.temp }}/v514-resource-browser/resource-structural-dependencies-390.png
+            ${{ runner.temp }}/v514-resource-browser/place-branch-form-l-1440.png
+            ${{ runner.temp }}/v514-resource-browser/place-branch-form-l-390.png
+            ${{ runner.temp }}/v514-resource-browser/place-branch-form-f-1440.png
+            ${{ runner.temp }}/v514-resource-browser/place-branch-form-f-390.png
+            ${{ runner.temp }}/v514-resource-browser/place-branch-form-h-1440.png
+            ${{ runner.temp }}/v514-resource-browser/place-branch-form-h-390.png
             ${{ runner.temp }}/v514-resource-browser/browser-results.json
       - name: Four-container Compose contract with synthetic configuration only
         run: docker compose --env-file .env.example config --quiet

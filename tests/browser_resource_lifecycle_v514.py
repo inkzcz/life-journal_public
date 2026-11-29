@@ -47,7 +47,7 @@ def main():
         page.goto(origin+'/admin/help',wait_until='networkidle')
         transformed=page.request.get(origin+'/src/writing/WritePage.vue');assert transformed.ok
         router_url=re.search(r'''from\s*["']([^"']*vue-router[^"']+)["']''',transformed.text());assert router_url
-        page.evaluate('''async routerUrl=>{const {createApp,h}=await import('/node_modules/.vite/deps/vue.js');const {createRouter,createMemoryHistory}=await import(routerUrl);const {default:Host}=await import('/src/ui/ConfirmHost.vue');document.getElementById('app').__vue_app__?.unmount();window.__mountResource=async(path,props,route)=>{window.__resourceApp?.unmount();const {default:Component}=await import(path);const router=createRouter({history:createMemoryHistory(),routes:[{path:'/experiences/:kind',component:{template:'<div/>'}},{path:'/admin/resources/:kind/:id',component:{template:'<div/>'}},{path:'/admin/history/:id',component:{template:'<div/>'}},{path:'/:all(.*)*',component:{template:'<div/>'}}]});await router.push(route);await router.isReady();window.__resourceApp=createApp({render:()=>h('main',{class:'container'},[h(Component,props),h(Host)])}).use(router);window.__resourceApp.mount('#app')}}''',router_url.group(1))
+        page.evaluate('''async routerUrl=>{const {createApp,h,reactive}=await import('/node_modules/.vite/deps/vue.js');const {createRouter,createMemoryHistory}=await import(routerUrl);const {default:Host}=await import('/src/ui/ConfirmHost.vue');document.getElementById('app').__vue_app__?.unmount();window.__mountResource=async(path,props,route)=>{window.__resourceApp?.unmount();const {default:Component}=await import(path);const router=createRouter({history:createMemoryHistory(),routes:[{path:'/experiences/:kind',component:{template:'<div/>'}},{path:'/admin/resources/:kind/:id',component:{template:'<div/>'}},{path:'/admin/history/:id',component:{template:'<div/>'}},{path:'/:all(.*)*',component:{template:'<div/>'}}]});await router.push(route);await router.isReady();props=reactive(props);window.__resourceApp=createApp({render:()=>h('main',{class:'container'},[h(Component,props),h(Host)])}).use(router);window.__resourceApp.mount('#app')}}''',router_url.group(1))
         def mount(component,props=None,route='/admin/content'):
             page.evaluate('([path,props,route])=>window.__mountResource(path,props,route)',[component,props or {},route])
         def approve():
@@ -81,6 +81,35 @@ def main():
                 fields.update({'check_in':'2026-12-30','check_out':'2027-01-02'} if kind=='h' else {'date':'2026-11-29'})
                 cards.append({'id':str(uuid.uuid4()),'kind':kind,'name':name,'fields':fields,'media_ids':[]})
         aggregation=api('/admin/content/records',{'type_id':type_['id'],'schema_version':type_['revision'],'title':'合成分店聚合浏览器验收','body':'\n\n'.join(':::lj-entry-v1\n'+json.dumps(card,ensure_ascii=False)+'\n:::' for card in cards),'body_format':2,'marker_version':2,'display_date':'2026-12-30','status':'published','values':{}})
+        before_place_count=api('/admin/archive/places')['total']
+        for kind in ('l','f','h'):
+            known=api('/admin/archive/places?q='+str(meals if kind=='f' else brand))['items'][0]
+            fields={'review':'合成当前独立体验','date':'2026-01-02'}
+            if kind=='f':fields.update(rating='3',rating_scale='5')
+            if kind=='h':fields.update(check_in='2026-01-02',check_out='2026-01-05',room_type='合成当前房型',rating='3',rating_scale='5')
+            value={'id':str(uuid.uuid4()),'kind':kind,'name':'未绑定合成卡片','fields':fields,'media_ids':[media['id']]}
+            mount('/src/writing/EntryForm.vue',{'value':value})
+            page.get_by_label('搜索已有地点',exact=True).fill(known['name'])
+            page.get_by_role('button',name='查找地点',exact=True).click()
+            page.get_by_label('关联地点',exact=True).select_option(known['id'])
+            assert page.get_by_label('名称',exact=True).input_value()==known['name']
+            assert page.get_by_label('分店名称',exact=True).input_value()==known['branch_name']
+            assert page.get_by_label('城市',exact=True).input_value()==known['city']
+            assert page.get_by_label('详细地址' if kind in ('f','h') else '地址',exact=True).input_value()==known['address']
+            assert page.get_by_label({'l':'个人感受','f':'美食评价','h':'入住体验'}[kind],exact=True).input_value()=='合成当前独立体验'
+            assert page.locator('.entry-selected').count()==1
+            if kind in ('f','h'):assert page.get_by_label('评分',exact=True).input_value()=='3'
+            if kind=='h':
+                assert page.get_by_label('入住日期',exact=True).input_value()=='2026-01-02'
+                assert page.get_by_label('退房日期',exact=True).input_value()=='2026-01-05'
+                assert page.get_by_label('房型',exact=True).input_value()=='合成当前房型'
+            else:assert page.get_by_label('用餐日期' if kind=='f' else '到访日期',exact=True).input_value()=='2026-01-02'
+            for width in (1440,390):
+                page.set_viewport_size({'width':width,'height':1000})
+                assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+                page.screenshot(path=str(args.output/f'place-branch-form-{kind}-{width}.png'))
+        assert api('/admin/archive/places')['total']==before_place_count
+        page.set_viewport_size({'width':1440,'height':1000})
         mount('/src/life/ExperiencePage.vue',route='/experiences/h')
         page.get_by_label('住宿、分店或文章',exact=True).fill(brand)
         page.get_by_role('button',name='筛选',exact=True).click()
@@ -144,6 +173,6 @@ def main():
         again=api('/admin/content/records/'+first['id'],{**{k:restored[k] for k in ['schema_version','title','body','display_date','status','values']},'expected_revision':restored['revision']},'PUT');assert again['body']==restored['body']
         assert api('/admin/archive/places?q='+entry['name'])['total']==0
         assert not errors,errors;assert not blocked,blocked
-        result={'browser':browser.version,'api':'actual loopback FastAPI, real disposable synthetic SQLite schema0023','synthetic_only':True,'lodging_food_branch_and_name_full_dataset_views':True,'generic_resource_cas_delete_cancel_and_structural_protection':True,'history_only_click_cancel_and_delete':True,'physical_media_purge':True,'place_tombstone_not_revived':True,'explicit_recovery_choices':True,'draft_resave_and_card_identity':True,'original_snapshot_unchanged':True,'screenshots':sorted(p.name for p in args.output.glob('*.png'))}
+        result={'browser':browser.version,'api':'actual loopback FastAPI, real disposable synthetic SQLite schema0023','synthetic_only':True,'three_card_branch_reverse_fill_keeps_own_experience':True,'cancelled_forms_create_no_places':True,'lodging_food_branch_and_name_full_dataset_views':True,'generic_resource_cas_delete_cancel_and_structural_protection':True,'history_only_click_cancel_and_delete':True,'physical_media_purge':True,'place_tombstone_not_revived':True,'explicit_recovery_choices':True,'draft_resave_and_card_identity':True,'original_snapshot_unchanged':True,'screenshots':sorted(p.name for p in args.output.glob('*.png'))}
         (args.output/'browser-results.json').write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n');print(json.dumps(result));browser.close()
 if __name__=='__main__':main()

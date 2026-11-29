@@ -343,7 +343,7 @@
         "V513001",
         "V514001"
       ],
-      "sha256_canonical": "a5fd2bfae991628dba1f8604836b68b8707f04b88e239d4d14f3395b18b860e0"
+      "sha256_canonical": "3fa0cdf167095714b2161c240ee1c7c16c2471ed539e533cd82a907cc48930b7"
     },
     {
       "path": ".github/workflows/release.yml",
@@ -2035,7 +2035,7 @@
       "evidence": [
         "V514001"
       ],
-      "sha256_canonical": "6eeae0173a3ce400c1bb51923e32eadb2e829f232aa2dda2ed992ace6dacf2f0"
+      "sha256_canonical": "4a783b8e0ff1e5c1ec55c3eea0dae2ac5796de2894548d77f98e0ccc806b1c37"
     },
     {
       "path": "docs/development/v5.1.14-requirements.md",
@@ -2059,7 +2059,7 @@
       "evidence": [
         "V514001"
       ],
-      "sha256_canonical": "8aeaecc8a6cac6b38b9df2b6a97db1441491844d39619992510a19650f770dfb"
+      "sha256_canonical": "6bfc5b44e45cb1e51415bcf3b234213988295e0f95e26339268b94ff01cce0d5"
     },
     {
       "path": "docs/development/v5.1.14/resource-migration-qualification.json",
@@ -4893,7 +4893,7 @@
       "evidence": [
         "V514001"
       ],
-      "sha256_canonical": "8ebeccec383dde2664456ad0812d0c658711929566f747f8e775530f7147bf94"
+      "sha256_canonical": "188772d4177c449f6d346ed69135b017b12061323dd29c46d4e4cf440efd2272"
     },
     {
       "path": "licensing/GPL-3.0.txt",
@@ -5332,7 +5332,7 @@
       "evidence": [
         "V514001"
       ],
-      "sha256_canonical": "969a7adc1ebde6a2bdc4aed4ddccd7df750c4884d69d3434516385d6d0fcf2e9"
+      "sha256_canonical": "c2e03236a58be00a4f36cf743ea219414838d6e0882be573f1a55425313e4c56"
     },
     {
       "path": "tests/browser_v512.py",
@@ -6237,7 +6237,7 @@
         "V513001",
         "V514001"
       ],
-      "sha256_canonical": "5ce5ab10c908feba233f7eb0b2f69bdb0a249c489e3bbfaf6b897fcc6978e64d"
+      "sha256_canonical": "277e17df2a71b22a914fe685af8d1ecf786600aaef1db4fe536b7ad256723e4a"
     },
     {
       "path": "tests/test_publication_gate.py",

@@ -102,7 +102,8 @@ def test_public_workflow_is_read_only_pinned_and_cannot_publish():
     expected_visual.update('v514-card-save-browser/'+p for p in ('article-bottom-times-1440.png', 'article-bottom-times-320.png', 'article-publish-times-1440.png', 'card-identity-conflict-1440.png', 'card-save-hidden-1440.png', 'card-save-stable-1440.png', 'card-save-stable-320.png', 'card-save-stable-390.png', 'card-save-thumbnail-1440.png', 'browser-results.json'))
     expected_visual.update('v514-confirm-browser/'+p for p in ('confirmation-1440.png', 'confirmation-320.png', 'browser-results.json'))
     expected_visual.update('v514-resource-browser/'+p for p in ('food-branch-aggregation-390.png', 'food-name-aggregation-390.png', 'history-missing-resource-choices-1440.png', 'history-missing-resource-choices-390.png', 'lodging-name-aggregation-1440.png', 'lodging-name-aggregation-390.png', 'resource-history-only-delete-1440.png', 'resource-structural-dependencies-1440.png', 'resource-structural-dependencies-390.png', 'browser-results.json'))
-    assert len(visual_paths)==69 and set(visual_paths)=={'${{ runner.temp }}/'+p for p in expected_visual}
+    expected_visual.update('v514-resource-browser/place-branch-form-'+kind+'-'+str(width)+'.png' for kind in ('l','f','h') for width in (1440,390))
+    assert len(visual_paths)==75 and set(visual_paths)=={'${{ runner.temp }}/'+p for p in expected_visual}
     assert not any('*' in p or '..' in p for p in visual_paths)
     assert all(p.endswith(('.png','.json')) for p in visual_paths)
     assert "steps.package.outputs.delivery_ready == 'true'" in upload['if']

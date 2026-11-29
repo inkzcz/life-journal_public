@@ -32,7 +32,7 @@
     },
     {
       "path": ".github/workflows/ci.yml",
-      "sha256": "d2db408febfb1e55c67b4ad22f8dd3dba5208bc3e3e652336cf71646f1019a88"
+      "sha256": "c3bd4617124cc06b0fdc64561cbac75e42e600f67acc0bf5711285478d0314b2"
     },
     {
       "path": ".github/workflows/release.yml",
@@ -788,7 +788,7 @@
     },
     {
       "path": "docs/development/v5.1.14-progress.md",
-      "sha256": "7503be7cd5ce30daf5106e43b71866b521d94356192b4f50698b22929ab78f24"
+      "sha256": "c197efbbb37c244a3fb6fb8a472be6e1e6b918561b22f979db77f6bf484aa95b"
     },
     {
       "path": "docs/development/v5.1.14-requirements.md",
@@ -800,7 +800,7 @@
     },
     {
       "path": "docs/development/v5.1.14-validation.md",
-      "sha256": "8aeaecc8a6cac6b38b9df2b6a97db1441491844d39619992510a19650f770dfb"
+      "sha256": "6bfc5b44e45cb1e51415bcf3b234213988295e0f95e26339268b94ff01cce0d5"
     },
     {
       "path": "docs/development/v5.1.14/resource-migration-qualification.json",
@@ -2100,7 +2100,7 @@
     },
     {
       "path": "licensing/BINARY_RELEASE_v5.1.14_AUTHORIZATION.json",
-      "sha256": "94a73196b0f7948f06a882b35a11adf2650cc5081d15eb7b5a1c74f9d9411115"
+      "sha256": "1dc086bdb6136c6c40d14a416c37f9bb9e224f9cccb950480707881816df0676"
     },
     {
       "path": "licensing/GPL-3.0.txt",
@@ -2292,7 +2292,7 @@
     },
     {
       "path": "tests/browser_resource_lifecycle_v514.py",
-      "sha256": "969a7adc1ebde6a2bdc4aed4ddccd7df750c4884d69d3434516385d6d0fcf2e9"
+      "sha256": "c2e03236a58be00a4f36cf743ea219414838d6e0882be573f1a55425313e4c56"
     },
     {
       "path": "tests/browser_v512.py",
@@ -2708,7 +2708,7 @@
     },
     {
       "path": "tests/test_public_contract.py",
-      "sha256": "59f8227c8895b97e9c6ff11b97c2d658884055988eeeeac0cc903dafca1fb09e"
+      "sha256": "af6ef38bffcdd684fa604c5f0a94bb5ff7dbb1ce68162fa445521386687c0a3c"
     },
     {
       "path": "tests/test_publication_gate.py",
@@ -4560,7 +4560,7 @@
     },
     {
       "path": "third_party/source-review.json",
-      "sha256": "b23b2c7e6b40f1a6d7a76fed08a6ffd6d7c5cdb9420588460f8887fcb54e162c"
+      "sha256": "ff7928d9a5a9707a4a2cedccb078656b462874f21adb4cb46cb1c2e2dcb324c3"
     },
     {
       "path": "third_party/source-scope.json",
