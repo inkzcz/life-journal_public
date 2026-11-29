@@ -8,7 +8,7 @@ def has_container_orientation(data):
     import pillow_heif,_pillow_heif
     if os.name=='nt':
         root=Path(pillow_heif.__file__).resolve().parent
-        paths=[*root.glob('*heif*.dll'),*(root.parent/'pillow_heif.libs').glob('*heif*.dll')]
+        paths=[*root.glob('*heif*.dll'),*(root.parent/'pillow_heif.libs').glob('*heif*.dll'),*root.parent.glob('libheif-*.dll')]
         if len(paths)!=1:raise ValueError('native orientation provider unavailable')
         lib=ctypes.CDLL(str(paths[0]))
     else:lib=ctypes.CDLL(_pillow_heif.__file__)

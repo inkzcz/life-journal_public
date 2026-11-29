@@ -22,7 +22,7 @@ RUN --mount=type=secret,id=build_ca,mode=0444 \
     if [ -f /run/secrets/build_ca ]; then export CURL_CA_BUNDLE=/run/secrets/build_ca; \
       printf 'Acquire::https::CaInfo "/run/secrets/build_ca";\n' > /etc/apt/apt.conf.d/99build-ca; fi; \
     apt-get update; \
-    apt-get install -y --no-install-recommends ca-certificates curl gnupg wget; \
+    apt-get install -y --no-install-recommends ca-certificates curl gnupg wget libstdc++6; \
     curl --fail --silent --show-error https://www.postgresql.org/media/keys/ACCC4CF8.asc -o /tmp/pgdg.asc; \
     gpg --batch --show-keys --with-colons /tmp/pgdg.asc | grep -q '^fpr:::::::::B97B0AFCAA1A47F044F244A07FCC7D46ACCC4CF8:'; \
     gpg --batch --dearmor -o /usr/share/keyrings/pgdg.gpg /tmp/pgdg.asc; \
@@ -30,7 +30,7 @@ RUN --mount=type=secret,id=build_ca,mode=0444 \
     printf '#!/bin/sh\nexit 101\n' > /usr/sbin/policy-rc.d; chmod 755 /usr/sbin/policy-rc.d; \
     apt-get update; apt-get install -y --no-install-recommends postgresql-common; \
     printf '\ncreate_main_cluster = false\n' >> /etc/postgresql-common/createcluster.conf; \
-    apt-get install -y --no-install-recommends postgresql-17 postgresql-client-17 libstdc++6; \
+    apt-get install -y --no-install-recommends postgresql-17 postgresql-client-17; \
     test -z "$(pg_lsclusters -h)"; \
     # postgresql-common depends on ssl-cert, whose postinst generates a key. \
     # Remove it in THIS RUN, before any layer is committed; no role uses it. \

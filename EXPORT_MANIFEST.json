@@ -16,7 +16,7 @@
   "files": [
     {
       "path": ".dockerignore",
-      "sha256": "6a9193ffe88a316abb8e9c7b3755c382810e375d34aede5d1d285287a0af2bf1"
+      "sha256": "c43382fcfeb52f2b1a61e7e52f63c4535e6f6ff2d2f824b9aec2cf136792bf8f"
     },
     {
       "path": ".env.example",
@@ -60,7 +60,7 @@
     },
     {
       "path": "Dockerfile",
-      "sha256": "f57b707be892d69d0f4ff991701ec1f763535030dbe29d0e0cd65f6ffabdc9b6"
+      "sha256": "6bd61e9be331bb766e0ed314716bbf0ee3e03e2daac5aac5b09e95ac062134ba"
     },
     {
       "path": "LICENSE",
@@ -568,7 +568,7 @@
     },
     {
       "path": "backend/app/services/image_heif_orientation.py",
-      "sha256": "c98bdd1541c052bdc9436ae7e0e7a674753cf976726df0908596e1d5dce3b484"
+      "sha256": "f74a4351d2f899db0ecd15950792d503f02f672e0ada07dfeef57b5399aa5a6e"
     },
     {
       "path": "backend/app/services/image_upload.py",
@@ -748,7 +748,7 @@
     },
     {
       "path": "docs/development/v5.1.13-progress.md",
-      "sha256": "e2d427c4784446681dbe8260ef1c552d7080ac763d74a45bcb1e62c71048c087"
+      "sha256": "f09c0e106da6374f050131b673d921da8fe96597a6f6e6a52fcd6c49e8ff4743"
     },
     {
       "path": "docs/editor-v5.1.13.md",
@@ -4320,7 +4320,7 @@
     },
     {
       "path": "third_party/source-review.json",
-      "sha256": "e3c09ab62e7dd5413fabcdec82da532acd60ddf43e7f33cf014f2fccd415c60a"
+      "sha256": "6e2f1fc95c32dfe01f8274fbc7cd05496e8d8892682bcc34a1c5dfb98aef3e7d"
     },
     {
       "path": "third_party/source-scope.json",

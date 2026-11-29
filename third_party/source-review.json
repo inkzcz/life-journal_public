@@ -287,9 +287,10 @@
       "evidence": [
         "J001",
         "P003",
-        "P004"
+        "P004",
+        "V513001"
       ],
-      "sha256_canonical": "6a9193ffe88a316abb8e9c7b3755c382810e375d34aede5d1d285287a0af2bf1"
+      "sha256_canonical": "c43382fcfeb52f2b1a61e7e52f63c4535e6f6ff2d2f824b9aec2cf136792bf8f"
     },
     {
       "path": ".env.example",
@@ -410,7 +411,7 @@
         "P004",
         "V513001"
       ],
-      "sha256_canonical": "f57b707be892d69d0f4ff991701ec1f763535030dbe29d0e0cd65f6ffabdc9b6"
+      "sha256_canonical": "6bd61e9be331bb766e0ed314716bbf0ee3e03e2daac5aac5b09e95ac062134ba"
     },
     {
       "path": "LICENSE",
@@ -1511,7 +1512,7 @@
       "evidence": [
         "V513001"
       ],
-      "sha256_canonical": "c98bdd1541c052bdc9436ae7e0e7a674753cf976726df0908596e1d5dce3b484"
+      "sha256_canonical": "f74a4351d2f899db0ecd15950792d503f02f672e0ada07dfeef57b5399aa5a6e"
     },
     {
       "path": "backend/app/services/image_upload.py",
@@ -1900,7 +1901,7 @@
       "evidence": [
         "V513001"
       ],
-      "sha256_canonical": "e2d427c4784446681dbe8260ef1c552d7080ac763d74a45bcb1e62c71048c087"
+      "sha256_canonical": "f09c0e106da6374f050131b673d921da8fe96597a6f6e6a52fcd6c49e8ff4743"
     },
     {
       "path": "docs/editor-v5.1.13.md",
