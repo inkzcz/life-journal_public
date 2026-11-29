@@ -44,7 +44,7 @@
     },
     {
       "path": "AGENTS.md",
-      "sha256": "2379dbf2075bf1f616eb15554a1d0c784789cd93bc0b635ff100eb16b4c1833d"
+      "sha256": "377489ee830cd56ffb26b2c415da97418758e7b5dd57cb5bce3d946c6e80834c"
     },
     {
       "path": "CHANGELOG.md",
@@ -761,6 +761,14 @@
     {
       "path": "docs/development/v5.1.13/lodging-migration-qualification.json",
       "sha256": "b42c8cd6387af566fddf9dc6c9e696abba5611947ac8203fb6204b19858c061b"
+    },
+    {
+      "path": "docs/development/v5.1.14-progress.md",
+      "sha256": "d7686803d05f494c3decc20b713a80cb97612b7be48c4772f5bf3d78eb8f0fc3"
+    },
+    {
+      "path": "docs/development/v5.1.14-requirements.md",
+      "sha256": "fed394591bc22466ad2745272f3fef9f6e29e00aca0bfff49ec4bd8d0c34bc5f"
     },
     {
       "path": "docs/editor-v5.1.13.md",
@@ -4368,7 +4376,7 @@
     },
     {
       "path": "third_party/source-review.json",
-      "sha256": "a7ffa34895e946e5d27c0294b6f77472f920d1b9caa68292614f3e91ca42ec5b"
+      "sha256": "bf52922fdcc2708de5860f803ac36b34f9da72b515d743727f214af6bba7b2c4"
     },
     {
       "path": "third_party/source-scope.json",
