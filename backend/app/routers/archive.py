@@ -99,7 +99,7 @@ def private_file(id:UUID,variant:str,db=Depends(db_dep),user=Depends(current_use
 def list_places(page:int=Query(1,ge=1),page_size:int=Query(24,ge=1,le=100),q:str=Query('',max_length=200),category:str=Query('',max_length=80),db=Depends(db_dep)):
     query=select(Place).options(undefer_group('place_lifecycle')).where(Place.deleted_at.is_(None))
     if category:query=query.where(Place.category==category)
-    if q:query=query.where(or_(*[c.ilike(search(q),escape='\\') for c in [Place.name,Place.city,Place.address,Place.category]]))
+    if q:query=query.where(or_(*[c.ilike(search(q),escape='\\') for c in [Place.name,Place.branch_name,Place.city,Place.address,Place.category]]))
     return page_result(db,query,page,page_size,place_data,[Place.updated_at.desc(),Place.id])
 
 @admin.post('/places')
@@ -121,7 +121,9 @@ def edit_place(id:UUID,data:PlaceEdit,db=Depends(db_dep)):
     write_lock(db);p=place(db,id);revision(p,data.expected_revision)
     from ..archive_models import PlaceAlias
     if db.get(PlaceAlias,p.id):raise HTTPException(409,'合并后的历史身份不可重新编辑或启用，请编辑目标地点')
-    for k,v in data.model_dump(exclude={'expected_revision'}).items():setattr(p,k,v)
+    for k,v in data.model_dump(exclude={'expected_revision'}).items():
+        if k=='branch_name' and k not in data.model_fields_set:continue
+        setattr(p,k,v)
     p.revision+=1;p.updated_at=now();db.commit();return place_data(p)
 
 router.include_router(admin)

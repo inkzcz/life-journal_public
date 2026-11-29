@@ -24,6 +24,10 @@ class AssetEdit(StrictModel):
     alt:str=Field(default='',max_length=1000)
 
 class PlaceIn(StrictModel):
+    branch_name:str|None=Field(default=None,max_length=200)
+    @field_validator('branch_name')
+    @classmethod
+    def clean_branch(cls,value):return value.strip() or None if value is not None else None
     name:str=Field(min_length=1,max_length=200)
     country:str=Field(default='',max_length=100)
     region:str=Field(default='',max_length=100)

@@ -224,7 +224,7 @@
     },
     {
       "path": "backend/app/archive_schemas.py",
-      "sha256": "aae26979a2b69029937f5397c99d4617163fa95468ec46c5f5435c46536a96db"
+      "sha256": "7dce295d8d00bfa4986bca084f917da983fdfdf0f22386c33dd64eecb121ce22"
     },
     {
       "path": "backend/app/auto_migrate.py",
@@ -448,7 +448,7 @@
     },
     {
       "path": "backend/app/routers/archive.py",
-      "sha256": "09c3c59853b56c2ea1532ca8d590998f9221e4054a7ef7973ae3b593623a35ae"
+      "sha256": "563e4211e78d01ca38c7436dbec736a8f04b4c0fc465f8436968dddd31a1bd7b"
     },
     {
       "path": "backend/app/routers/auth.py",
@@ -472,7 +472,7 @@
     },
     {
       "path": "backend/app/routers/experiences.py",
-      "sha256": "a5cc5cb4b3e17aac8c3e3ae6b8e77392680b58e25f819dad6549c1539b9382cb"
+      "sha256": "2a8951410336b6dba63b093ca6030178255f7575e10f4a3a2d6bea7b316ee6b6"
     },
     {
       "path": "backend/app/routers/folders.py",
@@ -480,7 +480,7 @@
     },
     {
       "path": "backend/app/routers/food.py",
-      "sha256": "3218c55095b83f2fc511d9e916d7f2f2723f99811e5a21e0f58074bc22a2185b"
+      "sha256": "a60eabfc1cb6454aa7d07d081668ffc37b184761d6d542f0215e47ebc2428748"
     },
     {
       "path": "backend/app/routers/itinerary.py",
@@ -536,7 +536,7 @@
     },
     {
       "path": "backend/app/services/archive.py",
-      "sha256": "e6c43e567d63afd238e0c1d713928fbc5fb7e4d4236eaaa8353ded4afdf080f4"
+      "sha256": "b79c654e69d7dbadf27dfbf68fc92206ab982e9ec597f5cc19ad5e1ee69cee63"
     },
     {
       "path": "backend/app/services/blog.py",
@@ -548,7 +548,7 @@
     },
     {
       "path": "backend/app/services/card_places.py",
-      "sha256": "f7308ebc1fdb603b3cc8bfe16f9480e3a4be7da0ba27ce0a8ffb61552d02c7a9"
+      "sha256": "222eb675d0a9ac2a5f7bd11b3ea7a6d2604f37fe8dab53888d2749b6fe50ede8"
     },
     {
       "path": "backend/app/services/content.py",
@@ -643,8 +643,12 @@
       "sha256": "617daa27fbbdb0c1cfb2e4fc52da93690cd2c9bec94abc70da72a3c77be04c09"
     },
     {
+      "path": "backend/app/services/place_aggregation.py",
+      "sha256": "741ea64409906db6f6b0dac213af1ab38bcafe9f4fc18f86e8e75625196a56ef"
+    },
+    {
       "path": "backend/app/services/places.py",
-      "sha256": "ed4a3e3375808430387eb4e8d1e7ea6d54862acf3bfbb585535edaa23a8796ec"
+      "sha256": "eee07c7aaa737665ef6500e4d87ba3dfeae75765c1072de202d1e155954adf9b"
     },
     {
       "path": "backend/app/services/record_mode.py",
@@ -784,7 +788,7 @@
     },
     {
       "path": "docs/development/v5.1.14-progress.md",
-      "sha256": "99a4c2000eaa892efcc39217f58c3eddbb7c6d2e79e289abe39c7bc07e230b97"
+      "sha256": "27adfe4022c9d52992bc6e4067b89ea292475a30ca5fcc79d579e94096e9f7d5"
     },
     {
       "path": "docs/development/v5.1.14-requirements.md",
@@ -1048,7 +1052,7 @@
     },
     {
       "path": "frontend/src/admin/PlaceForm.vue",
-      "sha256": "22127fa9829d14866b155ac1b36f8e95f42d61b8011fc1bac02f72170e35a2de"
+      "sha256": "9892e9a7bb2ba0f411802aa03fd65c4beddbe9d471f5f7c62dcc3afec7b1b5fc"
     },
     {
       "path": "frontend/src/admin/PrivatePreview.vue",
@@ -1068,7 +1072,7 @@
     },
     {
       "path": "frontend/src/admin/ResourceManager.vue",
-      "sha256": "0b6e6cd2c034f021e59c968a78e9e952ab0ec8eb22e2766574d3b6c05836418a"
+      "sha256": "f2439b919cb9552e0c618b40ced8db71f05628d52a9948d4f9dd69a9bd774cee"
     },
     {
       "path": "frontend/src/admin/ResourceReferences.test.ts",
@@ -1084,7 +1088,7 @@
     },
     {
       "path": "frontend/src/admin/archive.ts",
-      "sha256": "3a23648aa9fe96d67c04c3349b41856ac20644259471394befd34f7d4c081cbe"
+      "sha256": "53d302ac40dd115d1f440d0a784c4253e96e4fe0f7d6d28c910d4cf94d705c20"
     },
     {
       "path": "frontend/src/admin/mediaRequests.ts",
@@ -1380,11 +1384,11 @@
     },
     {
       "path": "frontend/src/life/ExperiencePage.vue",
-      "sha256": "25c876921e0edd08a06508e87dcfc553d0789e9deae5d6b3a74daab47c7b6812"
+      "sha256": "f871da78d7f5dfa62d6a8193ad2bdbee20be1ef68e624a983f5e3ac2bbc3b4f3"
     },
     {
       "path": "frontend/src/life/FoodPage.vue",
-      "sha256": "68311b09785c86db7ead9eb95fdfeb7fb4c2c2ad46f7cfff2caa27413401fa80"
+      "sha256": "f53a2b587f225888e6079d6f7272940b72a64d9521006474cd46246ae775533b"
     },
     {
       "path": "frontend/src/life/ItineraryExtract.test.ts",
@@ -1415,12 +1419,20 @@
       "sha256": "d0d253e62e665ce9b9990062bc030452ec42ccfe5e06bca22736672c7b272bc5"
     },
     {
+      "path": "frontend/src/life/PlaceGroupList.test.ts",
+      "sha256": "ab3f70d6d08f4c8363377e6627e9f40792c6581dfd9fd18ffaf4ec6e827ea98c"
+    },
+    {
+      "path": "frontend/src/life/PlaceGroupList.vue",
+      "sha256": "86bba1ef2740f455b0776a4af4e7f98d8f018a9a0e59bc836fb9f441f7184c65"
+    },
+    {
       "path": "frontend/src/life/PlaceMap.vue",
       "sha256": "a9805f2b16331e6718ecb80f2cd926f84f769bf0ad780f94c883c77ae217056f"
     },
     {
       "path": "frontend/src/life/TopicIndex.vue",
-      "sha256": "f5b84548da146e9835feed63a409daddbc115852e724c1d24091a431e70f1a92"
+      "sha256": "87f7adf68ff8d4715f0722556f40f6372eeca5d26e4981d5715da9ffeb2ca77c"
     },
     {
       "path": "frontend/src/life/TripView.vue",
@@ -1756,7 +1768,7 @@
     },
     {
       "path": "frontend/src/writing/EntryForm.vue",
-      "sha256": "64104188e9229f745f2653afbe286d4f72d334bbb6e11cfdcbfbaedc749058cb"
+      "sha256": "4a976083ceb718cdae744f12c6f7ca13de81cd1bf5cec4d96995201b3d59f625"
     },
     {
       "path": "frontend/src/writing/EntryNode.vue",
@@ -1804,7 +1816,7 @@
     },
     {
       "path": "frontend/src/writing/PlaceIdentityConflict.vue",
-      "sha256": "684f5dee23f0f4292aaea94fc20fe9e28c3a5d880e87027a56df98fcbfd3bbe8"
+      "sha256": "689f8a769893e5f6c74f07abcb73d4fba8dd87d4c277a864791dcb4451245660"
     },
     {
       "path": "frontend/src/writing/PlaceSuggest.vue",
@@ -1868,7 +1880,7 @@
     },
     {
       "path": "frontend/src/writing/cards/FoodCard.vue",
-      "sha256": "1311e1276f5fe4ab46f234786957fc08e76f6261c96d2d9294062976493d3f8c"
+      "sha256": "9b282bf71dcdc17438817639a63678f92609719704cba3c3df94683e8ff71ff9"
     },
     {
       "path": "frontend/src/writing/cards/GiftCard.vue",
@@ -1876,11 +1888,11 @@
     },
     {
       "path": "frontend/src/writing/cards/LocationCard.vue",
-      "sha256": "e698f366f2157a1d0527bae3429f960e34cd8274ee7e71006e09b320bedb282d"
+      "sha256": "e57ddbc647e5433b87ab97e0ebfe154739c490cc1b73ec9033dd4230134feaaa"
     },
     {
       "path": "frontend/src/writing/cards/LodgingCard.vue",
-      "sha256": "e5621cabc8f42b83307d64509fe06f7cfc6d39e738fd68e1239669887b1546df"
+      "sha256": "fe1ecfb79104ef72165546f5ca5376407839184119bb016f1072fb57968c03ae"
     },
     {
       "path": "frontend/src/writing/cards/MovieCard.vue",
@@ -1920,7 +1932,7 @@
     },
     {
       "path": "frontend/src/writing/entries.ts",
-      "sha256": "2e41469cc77eadf9dbec36c64715963d4e0a0eada6f55f723b34d300ee84512f"
+      "sha256": "ffdf9482998af64df539613f0117c02046404acf4cc87ef6842d4498b3f2df4a"
     },
     {
       "path": "frontend/src/writing/entryDocument.test.ts",
@@ -2260,7 +2272,7 @@
     },
     {
       "path": "tests/browser_resource_lifecycle_v514.py",
-      "sha256": "e95f2d3e26b8cc53f69bfcd62121224b5b1be36414587c669a0378fc167afe74"
+      "sha256": "969a7adc1ebde6a2bdc4aed4ddccd7df750c4884d69d3434516385d6d0fcf2e9"
     },
     {
       "path": "tests/browser_v512.py",
@@ -2649,6 +2661,14 @@
     {
       "path": "tests/test_photo_stream.py",
       "sha256": "892622bd11fb341a16b40c8ed481613f174df699693ac9da431e74b7105c78ae"
+    },
+    {
+      "path": "tests/test_place_aggregation_v514.py",
+      "sha256": "02530419a37851cb942e49982f8f3e28f170a675be35e2b1a1f5046147fb7f50"
+    },
+    {
+      "path": "tests/test_place_branches_v514.py",
+      "sha256": "c0564063c16010cd30d982aa476f2aac2f23fb73bd2c0d20fd4f1e5da2f0d83f"
     },
     {
       "path": "tests/test_places_management.py",
@@ -4512,7 +4532,7 @@
     },
     {
       "path": "third_party/source-review.json",
-      "sha256": "30e28503734e3eaeec40f9ff3f6026275155a31210ca32aad6d7d92dfb9bfe03"
+      "sha256": "7252b1d42b51a4cee1f11a1fabea1736fd4f3b70cdf67a53d09c53b1dcbccbef"
     },
     {
       "path": "third_party/source-scope.json",

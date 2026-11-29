@@ -116,12 +116,12 @@ def delete_place(db,id,revision,*,allow_history=False,cleanup_stale=False):
     refs=usages(db,id)
     if not refs:refs=unbound_marker_references(db,p)
     require_deletable(refs,allow_history=allow_history)
-    db.add(ResourceReferenceAudit(key='dp:'+p.id,value={'name':norm(p.name),'category':norm(p.category),'region':norm(p.region),'city':norm(p.city)}))
+    db.add(ResourceReferenceAudit(key='dp:'+p.id,value={'name':norm(p.name),'category':norm(p.category),'branch_name':norm(p.branch_name),'region':norm(p.region),'city':norm(p.city)}))
     if refs:p.deleted_at=now();p.active=False;p.revision+=1
     else:db.delete(p)
     db.commit();return {'ok':True,'historical_identity_retained':bool(refs)}
 
-def norm(s):return unicodedata.normalize('NFKC',s).casefold().strip()
+def norm(s):return unicodedata.normalize('NFKC',s or '').casefold().strip()
 def duplicates(db,id):
     p=place(db,id)
     # Candidates only: identical names with compatible city/country, never automatic.

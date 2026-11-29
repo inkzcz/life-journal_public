@@ -787,7 +787,7 @@
         "J001",
         "V514001"
       ],
-      "sha256_canonical": "aae26979a2b69029937f5397c99d4617163fa95468ec46c5f5435c46536a96db"
+      "sha256_canonical": "7dce295d8d00bfa4986bca084f917da983fdfdf0f22386c33dd64eecb121ce22"
     },
     {
       "path": "backend/app/auto_migrate.py",
@@ -1269,7 +1269,7 @@
         "V513001",
         "V514001"
       ],
-      "sha256_canonical": "09c3c59853b56c2ea1532ca8d590998f9221e4054a7ef7973ae3b593623a35ae"
+      "sha256_canonical": "563e4211e78d01ca38c7436dbec736a8f04b4c0fc465f8436968dddd31a1bd7b"
     },
     {
       "path": "backend/app/routers/auth.py",
@@ -1327,9 +1327,10 @@
       "evidence": [
         "J001",
         "P008",
-        "V513001"
+        "V513001",
+        "V514001"
       ],
-      "sha256_canonical": "a5cc5cb4b3e17aac8c3e3ae6b8e77392680b58e25f819dad6549c1539b9382cb"
+      "sha256_canonical": "2a8951410336b6dba63b093ca6030178255f7575e10f4a3a2d6bea7b316ee6b6"
     },
     {
       "path": "backend/app/routers/folders.py",
@@ -1348,7 +1349,7 @@
         "P009",
         "V514001"
       ],
-      "sha256_canonical": "3218c55095b83f2fc511d9e916d7f2f2723f99811e5a21e0f58074bc22a2185b"
+      "sha256_canonical": "a60eabfc1cb6454aa7d07d081668ffc37b184761d6d542f0215e47ebc2428748"
     },
     {
       "path": "backend/app/routers/itinerary.py",
@@ -1468,7 +1469,7 @@
         "J001",
         "V514001"
       ],
-      "sha256_canonical": "e6c43e567d63afd238e0c1d713928fbc5fb7e4d4236eaaa8353ded4afdf080f4"
+      "sha256_canonical": "b79c654e69d7dbadf27dfbf68fc92206ab982e9ec597f5cc19ad5e1ee69cee63"
     },
     {
       "path": "backend/app/services/blog.py",
@@ -1496,7 +1497,7 @@
         "V513001",
         "V514001"
       ],
-      "sha256_canonical": "f7308ebc1fdb603b3cc8bfe16f9480e3a4be7da0ba27ce0a8ffb61552d02c7a9"
+      "sha256_canonical": "222eb675d0a9ac2a5f7bd11b3ea7a6d2604f37fe8dab53888d2749b6fe50ede8"
     },
     {
       "path": "backend/app/services/content.py",
@@ -1700,6 +1701,14 @@
       "sha256_canonical": "617daa27fbbdb0c1cfb2e4fc52da93690cd2c9bec94abc70da72a3c77be04c09"
     },
     {
+      "path": "backend/app/services/place_aggregation.py",
+      "classification": "owner-declared-project-material",
+      "evidence": [
+        "V514001"
+      ],
+      "sha256_canonical": "741ea64409906db6f6b0dac213af1ab38bcafe9f4fc18f86e8e75625196a56ef"
+    },
+    {
       "path": "backend/app/services/places.py",
       "classification": "owner-declared-project-material",
       "evidence": [
@@ -1708,7 +1717,7 @@
         "V513001",
         "V514001"
       ],
-      "sha256_canonical": "ed4a3e3375808430387eb4e8d1e7ea6d54862acf3bfbb585535edaa23a8796ec"
+      "sha256_canonical": "eee07c7aaa737665ef6500e4d87ba3dfeae75765c1072de202d1e155954adf9b"
     },
     {
       "path": "backend/app/services/record_mode.py",
@@ -2016,7 +2025,7 @@
       "evidence": [
         "V514001"
       ],
-      "sha256_canonical": "2e4c911487377febfed0e2678e4cda1e18bc25bb26ded12df997f30318667715"
+      "sha256_canonical": "e15a1142060fb0f11dee743282e4edc97702caca38bf3b25927a46b3dbe9542c"
     },
     {
       "path": "docs/development/v5.1.14-requirements.md",
@@ -2605,9 +2614,10 @@
       "path": "frontend/src/admin/PlaceForm.vue",
       "classification": "owner-declared-project-material",
       "evidence": [
-        "J001"
+        "J001",
+        "V514001"
       ],
-      "sha256_canonical": "22127fa9829d14866b155ac1b36f8e95f42d61b8011fc1bac02f72170e35a2de"
+      "sha256_canonical": "9892e9a7bb2ba0f411802aa03fd65c4beddbe9d471f5f7c62dcc3afec7b1b5fc"
     },
     {
       "path": "frontend/src/admin/PrivatePreview.vue",
@@ -2650,7 +2660,7 @@
         "V513001",
         "V514001"
       ],
-      "sha256_canonical": "0b6e6cd2c034f021e59c968a78e9e952ab0ec8eb22e2766574d3b6c05836418a"
+      "sha256_canonical": "f2439b919cb9552e0c618b40ced8db71f05628d52a9948d4f9dd69a9bd774cee"
     },
     {
       "path": "frontend/src/admin/ResourceReferences.test.ts",
@@ -2687,7 +2697,7 @@
         "V513001",
         "V514001"
       ],
-      "sha256_canonical": "3a23648aa9fe96d67c04c3349b41856ac20644259471394befd34f7d4c081cbe"
+      "sha256_canonical": "53d302ac40dd115d1f440d0a784c4253e96e4fe0f7d6d28c910d4cf94d705c20"
     },
     {
       "path": "frontend/src/admin/mediaRequests.ts",
@@ -3316,17 +3326,19 @@
       "evidence": [
         "J001",
         "P006",
-        "P010"
+        "P010",
+        "V514001"
       ],
-      "sha256_canonical": "25c876921e0edd08a06508e87dcfc553d0789e9deae5d6b3a74daab47c7b6812"
+      "sha256_canonical": "f871da78d7f5dfa62d6a8193ad2bdbee20be1ef68e624a983f5e3ac2bbc3b4f3"
     },
     {
       "path": "frontend/src/life/FoodPage.vue",
       "classification": "owner-declared-project-material",
       "evidence": [
-        "J001"
+        "J001",
+        "V514001"
       ],
-      "sha256_canonical": "68311b09785c86db7ead9eb95fdfeb7fb4c2c2ad46f7cfff2caa27413401fa80"
+      "sha256_canonical": "f53a2b587f225888e6079d6f7272940b72a64d9521006474cd46246ae775533b"
     },
     {
       "path": "frontend/src/life/ItineraryExtract.test.ts",
@@ -3387,6 +3399,22 @@
       "sha256_canonical": "d0d253e62e665ce9b9990062bc030452ec42ccfe5e06bca22736672c7b272bc5"
     },
     {
+      "path": "frontend/src/life/PlaceGroupList.test.ts",
+      "classification": "owner-declared-project-material",
+      "evidence": [
+        "V514001"
+      ],
+      "sha256_canonical": "ab3f70d6d08f4c8363377e6627e9f40792c6581dfd9fd18ffaf4ec6e827ea98c"
+    },
+    {
+      "path": "frontend/src/life/PlaceGroupList.vue",
+      "classification": "owner-declared-project-material",
+      "evidence": [
+        "V514001"
+      ],
+      "sha256_canonical": "86bba1ef2740f455b0776a4af4e7f98d8f018a9a0e59bc836fb9f441f7184c65"
+    },
+    {
       "path": "frontend/src/life/PlaceMap.vue",
       "classification": "project-layout-or-geometric-map",
       "evidence": [
@@ -3398,9 +3426,10 @@
       "path": "frontend/src/life/TopicIndex.vue",
       "classification": "owner-declared-project-material",
       "evidence": [
-        "J001"
+        "J001",
+        "V514001"
       ],
-      "sha256_canonical": "f5b84548da146e9835feed63a409daddbc115852e724c1d24091a431e70f1a92"
+      "sha256_canonical": "87f7adf68ff8d4715f0722556f40f6372eeca5d26e4981d5715da9ffeb2ca77c"
     },
     {
       "path": "frontend/src/life/TripView.vue",
@@ -4121,7 +4150,7 @@
         "V513001",
         "V514001"
       ],
-      "sha256_canonical": "64104188e9229f745f2653afbe286d4f72d334bbb6e11cfdcbfbaedc749058cb"
+      "sha256_canonical": "4a976083ceb718cdae744f12c6f7ca13de81cd1bf5cec4d96995201b3d59f625"
     },
     {
       "path": "frontend/src/writing/EntryNode.vue",
@@ -4227,7 +4256,7 @@
       "evidence": [
         "V514001"
       ],
-      "sha256_canonical": "684f5dee23f0f4292aaea94fc20fe9e28c3a5d880e87027a56df98fcbfd3bbe8"
+      "sha256_canonical": "689f8a769893e5f6c74f07abcb73d4fba8dd87d4c277a864791dcb4451245660"
     },
     {
       "path": "frontend/src/writing/PlaceSuggest.vue",
@@ -4368,9 +4397,10 @@
       "evidence": [
         "P010",
         "P017",
-        "V513001"
+        "V513001",
+        "V514001"
       ],
-      "sha256_canonical": "1311e1276f5fe4ab46f234786957fc08e76f6261c96d2d9294062976493d3f8c"
+      "sha256_canonical": "9b282bf71dcdc17438817639a63678f92609719704cba3c3df94683e8ff71ff9"
     },
     {
       "path": "frontend/src/writing/cards/GiftCard.vue",
@@ -4386,17 +4416,19 @@
       "path": "frontend/src/writing/cards/LocationCard.vue",
       "classification": "project-original-source",
       "evidence": [
-        "P010"
+        "P010",
+        "V514001"
       ],
-      "sha256_canonical": "e698f366f2157a1d0527bae3429f960e34cd8274ee7e71006e09b320bedb282d"
+      "sha256_canonical": "e57ddbc647e5433b87ab97e0ebfe154739c490cc1b73ec9033dd4230134feaaa"
     },
     {
       "path": "frontend/src/writing/cards/LodgingCard.vue",
       "classification": "owner-declared-project-material",
       "evidence": [
-        "V513001"
+        "V513001",
+        "V514001"
       ],
-      "sha256_canonical": "e5621cabc8f42b83307d64509fe06f7cfc6d39e738fd68e1239669887b1546df"
+      "sha256_canonical": "fe1ecfb79104ef72165546f5ca5376407839184119bb016f1072fb57968c03ae"
     },
     {
       "path": "frontend/src/writing/cards/MovieCard.vue",
@@ -4489,9 +4521,10 @@
         "J001",
         "P010",
         "P017",
-        "V513001"
+        "V513001",
+        "V514001"
       ],
-      "sha256_canonical": "2e41469cc77eadf9dbec36c64715963d4e0a0eada6f55f723b34d300ee84512f"
+      "sha256_canonical": "ffdf9482998af64df539613f0117c02046404acf4cc87ef6842d4498b3f2df4a"
     },
     {
       "path": "frontend/src/writing/entryDocument.test.ts",
@@ -5232,7 +5265,7 @@
       "evidence": [
         "V514001"
       ],
-      "sha256_canonical": "e95f2d3e26b8cc53f69bfcd62121224b5b1be36414587c669a0378fc167afe74"
+      "sha256_canonical": "969a7adc1ebde6a2bdc4aed4ddccd7df750c4884d69d3434516385d6d0fcf2e9"
     },
     {
       "path": "tests/browser_v512.py",
@@ -6062,6 +6095,22 @@
         "J005"
       ],
       "sha256_canonical": "892622bd11fb341a16b40c8ed481613f174df699693ac9da431e74b7105c78ae"
+    },
+    {
+      "path": "tests/test_place_aggregation_v514.py",
+      "classification": "owner-declared-project-material",
+      "evidence": [
+        "V514001"
+      ],
+      "sha256_canonical": "02530419a37851cb942e49982f8f3e28f170a675be35e2b1a1f5046147fb7f50"
+    },
+    {
+      "path": "tests/test_place_branches_v514.py",
+      "classification": "owner-declared-project-material",
+      "evidence": [
+        "V514001"
+      ],
+      "sha256_canonical": "c0564063c16010cd30d982aa476f2aac2f23fb73bd2c0d20fd4f1e5da2f0d83f"
     },
     {
       "path": "tests/test_places_management.py",

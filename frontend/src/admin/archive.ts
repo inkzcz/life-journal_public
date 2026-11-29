@@ -2,7 +2,7 @@ export type Asset={captured_on?:string|null;folder_id?:string|null;category?:str
 export type RecordRef={source_url?:string;category?:'current'|'history'|'inactive'|'trash'|'system';active?:boolean;kind?:string;revision?:number;id:string;title:string;deleted:boolean;type_id:string;label?:string}
 export type PlaceExperience={entry_id:string;record_id:string;article_title:string;name:string;fields:Record<string,string>;article_date:string;status:string;nights?:number|null}
 export type PlaceExperienceHistory={visits:PlaceExperience[];meals:PlaceExperience[];stays:PlaceExperience[];stay_count:number;total_nights:number;rating_groups:{scale:string;count:number;average:string}[]}
-export type Place={experience_history?:PlaceExperienceHistory;id:string;name:string;country:string;region:string;city:string;address:string;category:string;notes:string;latitude:string|null;longitude:string|null;active:boolean;revision:number;usages?:RecordRef[];references?:RecordRef[]}
+export type Place={branch_name?:string|null;experience_history?:PlaceExperienceHistory;id:string;name:string;country:string;region:string;city:string;address:string;category:string;notes:string;latitude:string|null;longitude:string|null;active:boolean;revision:number;usages?:RecordRef[];references?:RecordRef[]}
 export type Connections={media:{id:string;cover:boolean;caption:string;asset:Asset}[];links:RecordRef[];places:Place[];incoming:RecordRef[]}
 export const emptyConnections=():Connections=>({media:[],links:[],places:[],incoming:[]})
 export function connectionsPayload(value:Connections){return {media:value.media.map(m=>({id:m.id,cover:m.cover,caption:m.caption})),links:value.links.map(l=>({id:l.id,label:l.label})),places:value.places.map(p=>p.id)}}

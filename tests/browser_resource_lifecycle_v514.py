@@ -47,7 +47,7 @@ def main():
         page.goto(origin+'/admin/help',wait_until='networkidle')
         transformed=page.request.get(origin+'/src/writing/WritePage.vue');assert transformed.ok
         router_url=re.search(r'''from\s*["']([^"']*vue-router[^"']+)["']''',transformed.text());assert router_url
-        page.evaluate('''async routerUrl=>{const {createApp,h}=await import('/node_modules/.vite/deps/vue.js');const {createRouter,createMemoryHistory}=await import(routerUrl);const {default:Host}=await import('/src/ui/ConfirmHost.vue');document.getElementById('app').__vue_app__?.unmount();window.__mountResource=async(path,props,route)=>{window.__resourceApp?.unmount();const {default:Component}=await import(path);const router=createRouter({history:createMemoryHistory(),routes:[{path:'/admin/resources/:kind/:id',component:{template:'<div/>'}},{path:'/admin/history/:id',component:{template:'<div/>'}},{path:'/:all(.*)*',component:{template:'<div/>'}}]});await router.push(route);await router.isReady();window.__resourceApp=createApp({render:()=>h('main',{class:'container'},[h(Component,props),h(Host)])}).use(router);window.__resourceApp.mount('#app')}}''',router_url.group(1))
+        page.evaluate('''async routerUrl=>{const {createApp,h}=await import('/node_modules/.vite/deps/vue.js');const {createRouter,createMemoryHistory}=await import(routerUrl);const {default:Host}=await import('/src/ui/ConfirmHost.vue');document.getElementById('app').__vue_app__?.unmount();window.__mountResource=async(path,props,route)=>{window.__resourceApp?.unmount();const {default:Component}=await import(path);const router=createRouter({history:createMemoryHistory(),routes:[{path:'/experiences/:kind',component:{template:'<div/>'}},{path:'/admin/resources/:kind/:id',component:{template:'<div/>'}},{path:'/admin/history/:id',component:{template:'<div/>'}},{path:'/:all(.*)*',component:{template:'<div/>'}}]});await router.push(route);await router.isReady();window.__resourceApp=createApp({render:()=>h('main',{class:'container'},[h(Component,props),h(Host)])}).use(router);window.__resourceApp.mount('#app')}}''',router_url.group(1))
         def mount(component,props=None,route='/admin/content'):
             page.evaluate('([path,props,route])=>window.__mountResource(path,props,route)',[component,props or {},route])
         def approve():
@@ -71,6 +71,39 @@ def main():
             page.set_viewport_size({'width':width,'height':1000})
             assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
             page.screenshot(path=str(args.output/f'resource-structural-dependencies-{width}.png'))
+        page.set_viewport_size({'width':1440,'height':1000})
+        brand='合成浏览器连锁-'+uuid.uuid4().hex[:6]
+        meals='合成浏览器餐厅-'+uuid.uuid4().hex[:6]
+        cards=[]
+        for number in range(3):
+            for kind,name in [('h',brand),('f',meals)]:
+                fields={'branch_name':'合成东店' if number<2 else '合成西店','city':'合成城','address':'合成街1号' if number<2 else '合成街2号'}
+                fields.update({'check_in':'2026-12-30','check_out':'2027-01-02'} if kind=='h' else {'date':'2026-11-29'})
+                cards.append({'id':str(uuid.uuid4()),'kind':kind,'name':name,'fields':fields,'media_ids':[]})
+        aggregation=api('/admin/content/records',{'type_id':type_['id'],'schema_version':type_['revision'],'title':'合成分店聚合浏览器验收','body':'\n\n'.join(':::lj-entry-v1\n'+json.dumps(card,ensure_ascii=False)+'\n:::' for card in cards),'body_format':2,'marker_version':2,'display_date':'2026-12-30','status':'published','values':{}})
+        mount('/src/life/ExperiencePage.vue',route='/experiences/h')
+        page.get_by_label('住宿、分店或文章',exact=True).fill(brand)
+        page.get_by_role('button',name='筛选',exact=True).click()
+        page.get_by_label('展示方式',exact=True).select_option('names')
+        group=page.locator('.place-group').filter(has_text=brand);group.wait_for()
+        assert '3 次入住' in group.inner_text() and '9 晚' in group.inner_text()
+        for width in (1440,390):
+            page.set_viewport_size({'width':width,'height':1000});group.scroll_into_view_if_needed()
+            assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+            page.screenshot(path=str(args.output/f'lodging-name-aggregation-{width}.png'))
+        group.get_by_role('button',name='查看各次经历及来源',exact=True).click()
+        page.wait_for_function('document.querySelectorAll(".life-entry-card").length===3')
+        mount('/src/life/FoodPage.vue',route='/food')
+        page.get_by_label('美食 / 餐厅 / 故事',exact=True).fill(meals)
+        page.get_by_role('button',name='筛选',exact=True).click()
+        page.get_by_label('展示方式',exact=True).select_option('names')
+        group=page.locator('.place-group').filter(has_text=meals);group.wait_for()
+        assert '3 次用餐' in group.inner_text() and '2 个实际地点' in group.inner_text()
+        page.screenshot(path=str(args.output/'food-name-aggregation-390.png'))
+        page.get_by_label('展示方式',exact=True).select_option('branches')
+        page.wait_for_function('document.querySelectorAll(".place-group").length===2')
+        page.screenshot(path=str(args.output/'food-branch-aggregation-390.png'))
+        assert api('/admin/content/records/'+aggregation['id'])['body']==aggregation['body']
         page.set_viewport_size({'width':1440,'height':1000})
         mount('/src/admin/ResourceManager.vue',{'mode':'media'})
         page.locator('button.resource-item').filter(has_text=media['filename']).first.click()
@@ -111,6 +144,6 @@ def main():
         again=api('/admin/content/records/'+first['id'],{**{k:restored[k] for k in ['schema_version','title','body','display_date','status','values']},'expected_revision':restored['revision']},'PUT');assert again['body']==restored['body']
         assert api('/admin/archive/places?q='+entry['name'])['total']==0
         assert not errors,errors;assert not blocked,blocked
-        result={'browser':browser.version,'api':'actual loopback FastAPI, real disposable synthetic SQLite schema0023','synthetic_only':True,'generic_resource_cas_delete_cancel_and_structural_protection':True,'history_only_click_cancel_and_delete':True,'physical_media_purge':True,'place_tombstone_not_revived':True,'explicit_recovery_choices':True,'draft_resave_and_card_identity':True,'original_snapshot_unchanged':True,'screenshots':sorted(p.name for p in args.output.glob('*.png'))}
+        result={'browser':browser.version,'api':'actual loopback FastAPI, real disposable synthetic SQLite schema0023','synthetic_only':True,'lodging_food_branch_and_name_full_dataset_views':True,'generic_resource_cas_delete_cancel_and_structural_protection':True,'history_only_click_cancel_and_delete':True,'physical_media_purge':True,'place_tombstone_not_revived':True,'explicit_recovery_choices':True,'draft_resave_and_card_identity':True,'original_snapshot_unchanged':True,'screenshots':sorted(p.name for p in args.output.glob('*.png'))}
         (args.output/'browser-results.json').write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n');print(json.dumps(result));browser.close()
 if __name__=='__main__':main()
