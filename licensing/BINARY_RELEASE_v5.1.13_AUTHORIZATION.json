@@ -1,0 +1,43 @@
+{
+  "format": "life-journal-binary-release-authorization-v1",
+  "repository": "inkzcz/life-journal_public",
+  "version": "v5.1.13",
+  "source_pull_request": 12,
+  "binary_publication_approved": true,
+  "owner_confirmation_reference": "Owner complete Life Journal v5.1.13 final integrated task, sections 21-24 and 26, together with AGENTS.md and docs/release-policy.md standing normal delivery authorization. Permits complete development and necessary gate fixes, exact final HEAD/main CI, ordinary PR #12 merge, a new annotated v5.1.13 tag only after required completion, one Debian Linux/amd64 business TAR with exact corresponding sources/licenses, and draft-first download-verified formal Release. No owner signature, confirmation timestamp or per-byte attestation is invented.",
+  "reviewed_feature_head": "324e424b24b48ff4e42f53a683278dddb94a54d3",
+  "reviewed_main_baseline": "2069a018fb8dc5c596ef3823c26d004a6af9b5a2",
+  "source_binding": "The recorded reviewed feature baseline is a normal ancestor checkpoint, not a claim that development or final CI was complete at that point. Final content remains subject to the exact final PR #12 HEAD and merged-main CI. The new remote annotated v5.1.13 tag must directly identify the ordinary PR #12 main merge whose second parent is that exact successful PR head. Fresh build receipts bind the actual merge SHA, tag object, image config, dependency identities, legal/source/relink receipts and sole business TAR SHA256. No historical tag replacement, retained-tag exception or source-binding supplement is authorized.",
+  "original_license_authorization_unchanged": true,
+  "third_party_relicensed": false,
+  "required_conditions": [
+    "Exact final PR HEAD and merged-main checks successful; no branch protection bypass",
+    "One Debian Linux/amd64 API/Web/Maintenance business image and TAR; PostgreSQL17 independent",
+    "Precise corresponding sources, GPL/LGPL, notices and actual component replacement/relink receipts bound to this binary",
+    "Required PostgreSQL17/SQLite, frontend/type/build, synthetic browser/performance, native Windows, Docker, backup/independent restore and published v5.1.12 same-schema upgrade gates",
+    "Draft Release first; all ten attachments downloaded and verified before formal publication; anonymous public byte checks afterward",
+    "No existing tag, Release, source, legal text or attachment overwritten"
+  ],
+  "windows_and_z4s_acceptance": "Pending owner local post-release acceptance; not claimed passed or prerequisite",
+  "production_database_and_notification_acceptance": "Pending owner local acceptance; no real databases, articles, photos, backups, API keys or notification endpoints used",
+  "real_mobile_clipboard_acceptance": "Pending actual device/browser acceptance; synthetic clipboard and responsive browser automation do not replace it",
+  "real_ai_provider_acceptance": "Pending real-provider end-to-end acceptance; only synthetic protocol/browser verification is claimed",
+  "UPGRADE-001": "Historical issue unresolved; not reproduced or claimed fixed; migration safeguards retained",
+  "registry_push_approved": false,
+  "nas_access_approved": false,
+  "private_repository_changes_approved": false,
+  "ongoing_normal_delivery_rule": "docs/release-policy.md; specific version/source registration and all safety/legal/CI gates remain mandatory",
+  "record_type": "Operator record of explicit owner instructions and technical workflow review, not an electronic signature or per-byte owner attestation",
+  "technically_reviewed_workflows": {
+    ".github/workflows/ci.yml": {
+      "scope": "candidate-artifacts",
+      "sha256": "3692588fbeaedb6cd109cca8358f6af7825a779fdd1f2a7a6cd845620b813621",
+      "review": "Operator technical review of these exact workflow bytes under the explicit v5.1.13 task and standing normal delivery policy. Read-only source/build jobs, pinned standard runners/actions, exact annotated source/ordinary PR/main CI gate, single-image ten-asset draft/download/public verification, full source/relink/secret gates and exact intermediary cleanup remain enforced. The new normal version is v5.1.13; synthetic upgrade is pinned to published v5.1.12 bytes. Added synthetic browser fixtures use no real data, external service, paid runner or Registry. This is not an owner per-byte signature or a historical tag-repair grant."
+    },
+    ".github/workflows/release.yml": {
+      "scope": "v5.1.13-release",
+      "sha256": "53ef22ff308d225055a4297d807f96a09484ac45a3d9b35b99247744e85a37fe",
+      "review": "Operator technical review of these exact workflow bytes under the explicit v5.1.13 task and standing normal delivery policy. Read-only source/build jobs, pinned standard runners/actions, exact annotated source/ordinary PR/main CI gate, single-image ten-asset draft/download/public verification, full source/relink/secret gates and exact intermediary cleanup remain enforced. The new normal version is v5.1.13; synthetic upgrade is pinned to published v5.1.12 bytes. Added synthetic browser fixtures use no real data, external service, paid runner or Registry. This is not an owner per-byte signature or a historical tag-repair grant."
+    }
+  }
+}

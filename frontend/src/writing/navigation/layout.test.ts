@@ -1,0 +1,5 @@
+import {expect,it} from 'vitest'
+import {minimapScroll,minimapWindow,viewportRange} from './layout'
+it('uses actual visible/total dimensions and clamps short documents without negative viewport',()=>{expect(viewportRange(-20,200,100)).toEqual({top:0,visible:100,total:100});expect(minimapWindow(viewportRange(0,100,100),400)).toEqual({top:0,height:400});expect(viewportRange(9999,200,1000)).toEqual({top:800,visible:200,total:1000})})
+it('makes tiny long-document viewport frames draggable and preserves both exact endpoints',()=>{const view=viewportRange(0,400,1000000);const frame=minimapWindow(view,500);expect(frame.height).toBe(22);expect(minimapScroll(11,500,view)).toBe(0);expect(minimapScroll(489,500,view)).toBe(999600);expect(minimapScroll(5000,500,view)).toBe(999600)})
+it('maps click/drag by rendered heights rather than item count',()=>{const view=viewportRange(1500,500,5000);expect(minimapWindow(view,500)).toEqual({top:150,height:50});expect(minimapScroll(175,500,view)).toBe(1500);expect(minimapScroll(0,0,viewportRange(0,0,0))).toBe(0)})

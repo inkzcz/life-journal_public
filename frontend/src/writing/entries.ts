@@ -1,10 +1,11 @@
 import {Marked} from 'marked'
 import {newId} from '../ids'
+import {cardImageDefaults} from './imagePreferences'
 export const entryNames={l:'地点',f:'美食',m:'电影',s:'演出',g:'礼物',t:'交通'} as const
 export type EntryKind=keyof typeof entryNames
 export type Entry={id:string;kind:EntryKind;name:string;fields:Record<string,string>;media_ids:string[]}
 export const entryMarker=':::lj-entry-v1'
-export function blankEntry(kind:EntryKind='m'):Entry{return {id:newId(),kind,name:'',fields:kind==='t'?{transport_type:'高铁／动车'}:{},media_ids:[]}}
+export function blankEntry(kind:EntryKind='m'):Entry{return {id:newId(),kind,name:'',fields:{...(kind==='t'?{transport_type:'高铁／动车'}:{}),image_display:cardImageDefaults.value.values[kind]},media_ids:[]}}
 export function validEntry(v:any):v is Entry{return !!v&&typeof v==='object'&&!Object.keys(v).some(k=>!['id','kind','name','fields','media_ids'].includes(k))&&/^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(v.id)&&typeof v.kind==='string'&&Object.hasOwn(entryNames,v.kind)&&typeof v.name==='string'&&v.name.length<=200&&!!v.name.trim()&&v.fields&&typeof v.fields==='object'&&!Array.isArray(v.fields)&&Object.values(v.fields).every(x=>typeof x==='string'&&x.length<=4000)&&Array.isArray(v.media_ids)&&v.media_ids.length<=100&&v.media_ids.every((m:unknown)=>typeof m==='string'&&/^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(m))}
 export function serializeEntry(v:Entry){return `${entryMarker}\n${JSON.stringify(v)}\n:::`}
 export function readEntry(src:string){const match=/^:::lj-entry-v1\r?\n([^\r\n]*)\r?\n:::(?:\r?\n|$)/.exec(src);if(!match)return null;try{const attrs=JSON.parse(match[1]!);return validEntry(attrs)?{raw:match[0],attrs:attrs as Entry}:null}catch{return null}}
