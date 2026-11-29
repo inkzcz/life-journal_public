@@ -6,6 +6,7 @@ import re
 
 REPOSITORY = 'inkzcz/life-journal_public'
 RELEASES = {
+    'v5.1.14': ('licensing/BINARY_RELEASE_v5.1.14_AUTHORIZATION.json', 13),
     'v5.1.13': ('licensing/BINARY_RELEASE_v5.1.13_AUTHORIZATION.json', 12),
     'v5.1.12': ('licensing/BINARY_RELEASE_v5.1.12_SOURCE_BINDING_AUTHORIZATION.json', 11),
     'v5.1.9': ('licensing/BINARY_RELEASE_AUTHORIZATION.json', 2),
@@ -56,17 +57,17 @@ def _validate_grant(authority, version):
 def validate_authorization(authority, version):
     version = release_version(version)
     _validate_grant(authority, version)
-    if version in ('v5.1.10','v5.1.11','v5.1.12','v5.1.13') and authority.get('source_pull_request') != RELEASES[version][1]:
+    if version in ('v5.1.10','v5.1.11','v5.1.12','v5.1.13','v5.1.14') and authority.get('source_pull_request') != RELEASES[version][1]:
         raise ValueError('Authorized source PR mismatch')
-    if version == 'v5.1.13':
-        if (authority.get('reviewed_main_baseline') != '2069a018fb8dc5c596ef3823c26d004a6af9b5a2'
+    if version in ('v5.1.13','v5.1.14'):
+        if (authority.get('reviewed_main_baseline') != {'v5.1.13':'2069a018fb8dc5c596ef3823c26d004a6af9b5a2','v5.1.14':'5eca0e2d8c4bd20ac9d20fbabebf44eeef7bb1fe'}[version]
                 or not re.fullmatch('[0-9a-f]{40}',authority.get('reviewed_feature_head',''))
                 or not isinstance(authority.get('owner_confirmation_reference'),str)
                 or authority.get('original_license_authorization_unchanged') is not True
                 or authority.get('third_party_relicensed') is not False
                 or any(key in authority for key in ('unreleased_tag_repair','retained_tag_identity',
                     'source_binding_supplement','previous_authorization','previous_authorization_sha256'))):
-            raise ValueError('Normal v5.1.13 source-bound authority without historical tag or source-binding exceptions required')
+            raise ValueError('Normal '+version+' source-bound authority without historical tag or source-binding exceptions required')
     if version == 'v5.1.12':
         binding = authority.get('source_binding_supplement', {})
         if not isinstance(binding, dict):

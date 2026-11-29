@@ -26,7 +26,7 @@ def write_lock(db):
             raise
 
 def asset_data(m):
-    return {k:getattr(m,k) for k in ['folder_id','category','id','filename','mime_type','size','width','height','sha256','preview_sha256','preview_width','preview_height','thumbnail_sha256','title','description','alt','uploaded_by','revision']} | {'created_at':m.created_at.isoformat(),'captured_on':m.captured_on.isoformat() if m.captured_on else None,'purged_at':m.purged_at.isoformat() if m.purged_at else None}
+    return {k:getattr(m,k) for k in ['folder_id','category','id','filename','mime_type','size','width','height','sha256','preview_sha256','preview_width','preview_height','thumbnail_sha256','title','description','alt','uploaded_by','revision']} | {'created_at':m.created_at.isoformat(),'captured_on':m.captured_on.isoformat() if m.captured_on else None}
 
 def place_data(p):
     return {k:getattr(p,k) for k in ['id','name','branch_name','country','region','city','address','category','notes','active','revision']} | {'latitude':str(p.latitude) if p.latitude is not None else None,'longitude':str(p.longitude) if p.longitude is not None else None,'created_at':p.created_at.isoformat(),'updated_at':p.updated_at.isoformat()}

@@ -110,3 +110,14 @@ Head 保持 `0021_anniversary_calendar`；不要求新增环境变量、重新�
 ## v5.1.13：住宿卡片的0022约束迁移
 
 CARD-018/CARD-019使本版从0021升级到0022_lodging_cards；此前同Schema计划不再适用。见[住宿及地点联动](lodging-cards.md)。先用v5.1.12创建并验证完整数据库/媒体/配置备份，保留旧业务镜像；校验并导入v5.1.13唯一业务TAR后，由Maintenance执行既有安全升级门禁。应用到0022后，旧镜像不能直接连接新版数据库；回滚必须在独立空目标用旧镜像恢复升级前快照，验证后切换，不覆盖现有NAS卷或自动删除数据。UPGRADE-001历史根因仍未确认。
+
+## v5.1.13 → v5.1.14：0022→0023加列迁移
+
+1. 暂停写入，用正在运行的v5.1.13 Maintenance按[备份恢复指南](backup-restore.md)创建完整数据库/媒体备份，保存私密.env、Compose和路径配置；在独立空目标验证旧版恢复。保留旧镜像和旧配置，不删除原卷。
+2. 下载正式v5.1.14的唯一业务TAR、SHA256SUMS.txt及部署/对应源码材料，逐文件核验；在Windows可用`Get-FileHash`，Linux用`sha256sum --check SHA256SUMS.txt`。正式附件不存在或校验不符即停止。
+3. `docker load -i life-journal-app-v5.1.14-amd64.tar`。确认`life-journal:v5.1.14`和linux/amd64；数据库镜像仍由NAS预先独立准备，不隐式拉取。
+4. 仅调整业务`IMAGE_TAG=v5.1.14`，保留PG17、全部卷路径与UID/GID。`docker compose --env-file .env config --quiet`后执行`docker compose --env-file .env up -d --pull never`（无需重新编译镜像）。等待DB→Maintenance→API→Web健康门禁。
+5. Maintenance仅按已登记精确迁移文件执行完整保护备份、隔离恢复和试迁移后才处理源库。0023增加可空分店/删除身份及删除日志授权字段，不拆分旧名、不改正文、UUID、原始媒体或历史。任何门禁失败应停止排查，不能关闭AUTO_MIGRATE、FK或版本保护后强行启动。
+6. 检查系统实际版本v5.1.14、Schema0023_resource_lifecycle，验证登录、旧文章/图片/七类卡片、新建保存与重启，并再做一份新版完整备份及独立恢复。
+
+回滚：若尚未迁移，确认数据库仍为0022后才能恢复旧业务镜像；若已到0023，禁止旧镜像直连、Alembic降级或覆盖现库。保留故障目标，在全新空数据库/媒体目录使用v5.1.13恢复升级前的完整备份，核验后由所有者明确切换。已迁移后的新增数据需另行保全评估，不能声称回滚自动保留它们。历史UPGRADE-001根因仍未确认。

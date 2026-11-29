@@ -1,6 +1,6 @@
 {
   "format": "life-journal-public-source-v1",
-  "candidate_version": "5.1.13",
+  "candidate_version": "5.1.14",
   "source_commit": "c9ca4c3556f1167603ac9f78825632d51c0e25bc",
   "feature_baseline": "3f27932d3a6fc236a9fac74c34dc57a2586da3f9",
   "target_repository": "inkzcz/life-journal_public",
@@ -32,11 +32,11 @@
     },
     {
       "path": ".github/workflows/ci.yml",
-      "sha256": "9609592a2b5a4f6a57ac60cf175e1c5bc40eb659f37e0b6e84b3e9dff8c3e5e9"
+      "sha256": "83acaa18ca92bc5f8c55d591e230001d9460101d8307c704681501b5e288bf15"
     },
     {
       "path": ".github/workflows/release.yml",
-      "sha256": "890098a606519ee19252462f064822862fd38524fbcb489c61429e154c0995d6"
+      "sha256": "e2d118a972b2fe021304451b225697fd8018a3b814298acf839ff0fa135c5fa1"
     },
     {
       "path": ".gitignore",
@@ -68,7 +68,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "99778a73e00b417c2aba7376f860debcf835e1c627b2bdf4c3dbe10a9b92b7cc"
+      "sha256": "1058981b02137655b2f53e00f78c128cbe988c3f05cf508585b108c2a7970552"
     },
     {
       "path": "SECURITY.md",
@@ -84,7 +84,7 @@
     },
     {
       "path": "VERSION",
-      "sha256": "7937eeaf3c186ae8b4477c531ef141e9609d6af9ea8fc55828ebe7ec11fa18e8"
+      "sha256": "69ff967697383e82adfccadcc6e493391648adb709c427d4fef9ded116c08798"
     },
     {
       "path": "backend/.dockerignore",
@@ -436,7 +436,7 @@
     },
     {
       "path": "backend/app/release_notes.json",
-      "sha256": "b6bfd41d32c807e308fa9ce2c5ff065535490bfba3d412910864356b83e5fb97"
+      "sha256": "27bcc178deb7afa2c63ac30ec8a6ebc3c374c0ee2db786f1cafbe9e0b4993de7"
     },
     {
       "path": "backend/app/routers/__init__.py",
@@ -536,7 +536,7 @@
     },
     {
       "path": "backend/app/services/archive.py",
-      "sha256": "b79c654e69d7dbadf27dfbf68fc92206ab982e9ec597f5cc19ad5e1ee69cee63"
+      "sha256": "4b8e1933c87796d3c71104026ab63999697b04c89eaaa02cfb30cd25737af433"
     },
     {
       "path": "backend/app/services/blog.py",
@@ -720,7 +720,7 @@
     },
     {
       "path": "backend/app/version.py",
-      "sha256": "79ebddb084b9bc3ae20e2d3f4481ad24e0c6ed74676db7fbb2334af6f8b65990"
+      "sha256": "536dfe9330b647b1f267d4784989f6cf756c0d2819ee833e038d4ac34c2d7faf"
     },
     {
       "path": "backend/constraints-release.txt",
@@ -788,7 +788,7 @@
     },
     {
       "path": "docs/development/v5.1.14-progress.md",
-      "sha256": "9f0ea0aeed93153b4879d93f129bc600dce23d02448413247f5717dcb7a54700"
+      "sha256": "011263e76a6443278e1682176c7d4edc8242d645c7aba2625fe45291f2430bed"
     },
     {
       "path": "docs/development/v5.1.14-requirements.md",
@@ -816,11 +816,11 @@
     },
     {
       "path": "docs/install.md",
-      "sha256": "6ad40c89938624462901e2b5c8afb54c64f258f67cbe9e4587432a2d50424cd0"
+      "sha256": "29a5d22b87c74e8c9ee61b96d74bf9d6ae7c30ee0873984f9c545fad26f04eeb"
     },
     {
       "path": "docs/known-limitations.md",
-      "sha256": "d3c24f6ab701935714ceb2770929c7ca8868cc12d5d113119b91957118c0b85e"
+      "sha256": "523637d8e93f42eb5460fa5296b4c8df19c2f63692a6bf9bd48827283a603514"
     },
     {
       "path": "docs/licensing.md",
@@ -855,6 +855,10 @@
       "sha256": "809095e7c2c9386463b5e339fc14cdbdf7c0c3c86cf10d7642efa8a3b00f2a5f"
     },
     {
+      "path": "docs/release-notes-v5.1.14.md",
+      "sha256": "d9ec04fb558baa67c9583dcdc0470cdfcd7adf7d4b3df5330d883da64edeeabe"
+    },
+    {
       "path": "docs/release-notes-v5.1.9.md",
       "sha256": "13ae15237978bfca1ebf30db04bc309eadf7c804713986de9d18746b86becee4"
     },
@@ -884,7 +888,7 @@
     },
     {
       "path": "docs/upgrade.md",
-      "sha256": "5f79aed0491e94dbb91e1156f51c2eaec5020e7a75831c68e9d66ca1da708320"
+      "sha256": "d80f154e4e69dd7fabd23a15f6546017cf7df29a8e691510738889555b0bd2f2"
     },
     {
       "path": "docs/v5.1.10-validation.md",
@@ -952,11 +956,11 @@
     },
     {
       "path": "frontend/package-lock.json",
-      "sha256": "8a792b24191288e0d415d813ffd1d72bd75054eb292508e3a8bc17d048958d1c"
+      "sha256": "b3870ba5561dd4d2cd8879d94f2cc7c6bfca42bb37bf88e63f0594616b4195da"
     },
     {
       "path": "frontend/package.json",
-      "sha256": "2b3217637f9ad7292c4b93e127edeb08f47322686889084f2a6de43e092c0ee3"
+      "sha256": "c35ccbb18ce1dc36423ae5584732763aa171da9530662ab3c0ae0ed3933abf02"
     },
     {
       "path": "frontend/preview-ai.html",
@@ -1704,7 +1708,7 @@
     },
     {
       "path": "frontend/src/version.ts",
-      "sha256": "4962aea5ed7611595b706bf0fbaefe991ba0eac44467f792c5ceea195a14587e"
+      "sha256": "fc8a3b948322f985ef87b39de9bf4568e2f6ae18be8ffca14b0bd1549503b2d2"
     },
     {
       "path": "frontend/src/writing/BodyEditor.vue",
@@ -2091,6 +2095,10 @@
       "sha256": "0c57c9b21a1dfdb53100eb4e3905ef4ee7173d7b9d8b7eb9976fed16311faa97"
     },
     {
+      "path": "licensing/BINARY_RELEASE_v5.1.14_AUTHORIZATION.json",
+      "sha256": "fcc2bb01d843ce0b8e973dd9d885f728e4e51bf4ed6185d35142d44550dab972"
+    },
+    {
       "path": "licensing/GPL-3.0.txt",
       "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986"
     },
@@ -2168,11 +2176,11 @@
     },
     {
       "path": "scripts/open_source_gate.py",
-      "sha256": "cacaf30c226079f233053ca0ed61a8de921ce424c29cb5dd174efe7fec181bc7"
+      "sha256": "3c124527428a88d779887df9dfece4faf07443f71f471e848be5dd302ae6fe6c"
     },
     {
       "path": "scripts/prepare_distribution.py",
-      "sha256": "f88ed9ddc12a60e3761c6c54e37cb4635ca5876beb9f9c81072a586628bab88d"
+      "sha256": "136e1ea5be78889daa183723967dff2034972a2ee17a854a7bab46b4ee1dda1d"
     },
     {
       "path": "scripts/release-local.cmd",
@@ -2188,19 +2196,19 @@
     },
     {
       "path": "scripts/release_artifact_cleanup.py",
-      "sha256": "44338c22237adea629775764efa5e620eb25a1c2c769ae63c353ea0cd820c33a"
+      "sha256": "16ab5fed85dc995b15e32b3dc02482a2f695314ce7a3297f600652ccbe3c9f79"
     },
     {
       "path": "scripts/release_authorization.py",
-      "sha256": "8a60f8d7ccf1cac4a4a05d55b19e4c296686c2c80743b012bea70b417397cc34"
+      "sha256": "4bff9ebf3c07d927535a9ecacee57dcfe4e8156d24522e7a18955f219bcc7cf0"
     },
     {
       "path": "scripts/release_local.py",
-      "sha256": "4f3d5389e283afdccd405d59e0658860bf0c72c7b555145925ed2cab601b0dc9"
+      "sha256": "596ff550c9ebeb117b6a1692bc544a0f4999acc94ac45c320b645a559a74ed8c"
     },
     {
       "path": "scripts/release_preflight.py",
-      "sha256": "f142710505a618ca3c7683786bec3f8b1b4803918527dec8a92c6fc0b7c9f840"
+      "sha256": "e861a945f39e034ab80a76155b77fab3cd877d258eb4e38990d7bf108a6d9719"
     },
     {
       "path": "scripts/release_source.py",
@@ -2228,7 +2236,7 @@
     },
     {
       "path": "scripts/test_pillow_relink.py",
-      "sha256": "e079d9dd4259e8d57be2e78c94a2730f909ef7754fb591c2fe8e0afcc8a03710"
+      "sha256": "5601d35bdd0ab26f0a9aa4ed228b56a16efcc35d7d40bc38bb3987d1df478511"
     },
     {
       "path": "scripts/unified_images.py",
@@ -2308,7 +2316,7 @@
     },
     {
       "path": "tests/docker_same_schema_upgrade.py",
-      "sha256": "33e850bfee32839f95ac11513951d70f7be879658afb2a8b2aeec80f74eaef84"
+      "sha256": "a5ab8b437698a8223197001465d5f05f5e0fd6244a589a069ad202e8223a665b"
     },
     {
       "path": "tests/exchange_process_probe.py",
@@ -2688,7 +2696,7 @@
     },
     {
       "path": "tests/test_prepare_distribution.py",
-      "sha256": "09e8816f51b0a6044c37b7b21727ae4e4209d44beac4b7775ec197ccbe343217"
+      "sha256": "440537592bebfcf1e1c0df0fc1e8b51c9a6a7fc24bc40a0086ed6e097b3db65a"
     },
     {
       "path": "tests/test_product_version.py",
@@ -2723,12 +2731,16 @@
       "sha256": "bf908fd9caa579562ebb030404ba499dda487c2bea3a8e7f10720f2611b6a4d3"
     },
     {
+      "path": "tests/test_release_514_authorization.py",
+      "sha256": "ea377ba830ae83d2582f009cd53dbd558aa56ecb05b98a669b4553bfa0539494"
+    },
+    {
       "path": "tests/test_release_artifact_cleanup.py",
       "sha256": "fcb7d634c82804ccca539eeb477ccb7f43acff4d2f6e1867bef9eddac0116ddf"
     },
     {
       "path": "tests/test_release_mode_environment.py",
-      "sha256": "dcc57ea853eeffbb69be3a98580afa4fb20d10acaf0e834c727b6d5c3b835717"
+      "sha256": "a7e5b42930eda596bb0e1470efdf2c522a5e8727dfbd4d104079a8827b738a2b"
     },
     {
       "path": "tests/test_release_preflight.py",
@@ -2764,7 +2776,7 @@
     },
     {
       "path": "tests/test_same_schema_upgrade_harness.py",
-      "sha256": "65f3b09ad6048f744ecde047a53af59e08573ae986c5eb1f8089440ee2ee805e"
+      "sha256": "9d1d1e14d6e98d86a9736f9c80c7ed4dcb134f11a3a93e81000f3dc6ac92b744"
     },
     {
       "path": "tests/test_source_gpl_contract.py",
@@ -4544,7 +4556,7 @@
     },
     {
       "path": "third_party/source-review.json",
-      "sha256": "8c5890aac1b39fd3bf07d4cbf821a20229d8778d04aace54c755a33440a3f4b2"
+      "sha256": "6884e4f4deb8478b2b5217a872d55ef3ec2401e2ab3d7448346919372d02daef"
     },
     {
       "path": "third_party/source-scope.json",
@@ -4559,17 +4571,17 @@
   ],
   "maintenance": {
     "based_on_public_commit": "cd3182450f6163d40f1e5221c9e4483850546884",
-    "scope": "Maintained public v5.1.13 original source and specifically authorized normal PR12 formal delivery tooling; no private/binary artifacts in tracked source. Initial snapshot identity remains unchanged.",
+    "scope": "Maintained public v5.1.14 original source and specifically authorized normal PR13 delivery tooling; initial source snapshot identity remains unchanged.",
     "initial_snapshot_identity": "docs/initial-source-snapshot.json",
     "source_commit_semantics": "Original export origin only, not the current maintained Git commit",
     "final_review_baseline": "9715ac95e796b98c52ac049b5620cf784446aeaa",
     "release_preparation_baseline": "e00b80e866d9686458963efe3ade2d658b9c56b0",
-    "formal_release_authorization": "licensing/BINARY_RELEASE_v5.1.13_AUTHORIZATION.json",
+    "formal_release_authorization": "licensing/BINARY_RELEASE_v5.1.14_AUTHORIZATION.json",
     "development": {
-      "version": "5.1.13",
-      "branch": "feat/v5.1.13",
-      "baseline": "2069a018fb8dc5c596ef3823c26d004a6af9b5a2",
-      "status": "Owner-authorized development and delivery; actual publication requires exact final PR12 HEAD/main/tag CI and binary/source/license gates"
+      "version": "5.1.14",
+      "branch": "feat/v5.1.14",
+      "baseline": "5eca0e2d8c4bd20ac9d20fbabebf44eeef7bb1fe",
+      "status": "Owner-authorized development; formal publication still requires exact final PR13 HEAD/main/tag CI and binary/source/license gates"
     }
   }
 }

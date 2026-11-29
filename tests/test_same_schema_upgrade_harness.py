@@ -85,3 +85,12 @@ def test_existing_conflict_is_rejected_before_any_import(oci_archive):
     with pytest.raises(ValueError,match='conflicts with archive'):
         drill.load_previous_image(archive,commands)
     assert commands.loads==0
+
+
+def test_history_read_dto_preserves_every_existing_field_and_checks_new_recovery_preflight():
+    before={'snapshot':{'body':'合成原历史'},'number':1,'scope':{'content':True}}
+    after={**before,'missing_resources':{'content':[],'full':[]}}
+    drill.assert_history_preserved(before,after)
+    drill.assert_history_preserved(after,after)
+    for wrong in ({**after,'snapshot':{'body':'unexpected rewrite'}},{**after,'extra_unreviewed':True},{**after,'missing_resources':{'content':[{'kind':'media'}],'full':[]}}):
+        with pytest.raises(AssertionError):drill.assert_history_preserved(before,wrong)

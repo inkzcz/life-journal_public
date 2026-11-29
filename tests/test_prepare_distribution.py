@@ -14,7 +14,7 @@ def test_lgpl_drill_accepts_only_reviewed_source_bound_candidates():
         'org.opencontainers.image.revision':revision,'org.opencontainers.image.version':tag,
         'org.opencontainers.image.source':'https://github.com/inkzcz/life-journal_public'}}}
     validate_relink_image(tag,image)
-    for bad in ('v5.1.14','v5.1.14-candidate.'+revision[:7],'v5.1.10-candidate.'+'b'*7,
+    for bad in ('v5.1.15','v5.1.15-candidate.'+revision[:7],'v5.1.10-candidate.'+'b'*7,
                 'v5.1.10-candidate.latest','v5.1.9-candidate.invalid'):
         with pytest.raises(ValueError):validate_relink_image(bad,image)
     import copy
@@ -28,7 +28,7 @@ def test_lgpl_drill_accepts_only_reviewed_source_bound_candidates():
 def test_formal_new_version_is_rejected_before_docker_or_source_access(tmp_path,monkeypatch):
     from scripts import test_pillow_relink as relink
     import sys
-    monkeypatch.setattr(sys,'argv',['relink','--image-tag','v5.1.14',
+    monkeypatch.setattr(sys,'argv',['relink','--image-tag','v5.1.15',
         '--sources',str(tmp_path/'not-read'),'--output',str(tmp_path/'not-written')])
     monkeypatch.setattr(relink.local_images,'Docker',lambda:pytest.fail('Unapproved tag must not contact Docker'))
     with pytest.raises(SystemExit) as caught:relink.main()
@@ -188,11 +188,11 @@ def test_formal_512_supplement_is_separate_and_bound_to_actual_corrective_pr11()
         wrong=dict(current);wrong.pop(key)
         with pytest.raises(ValueError):delivery.require_release_authorization(wrong,'v5.1.12')
     with pytest.raises(ValueError):delivery.require_release_authorization({**current,'source_pull_request':10},'v5.1.12')
-    with pytest.raises(ValueError):release_version('v5.1.14')
+    with pytest.raises(ValueError):release_version('v5.1.15')
     with pytest.raises(ValueError):release_version('v5.1.12-candidate.latest')
 
 
-@pytest.mark.parametrize('version',['v5.1.9','v5.1.10','v5.1.11','v5.1.12','v5.1.13'])
+@pytest.mark.parametrize('version',['v5.1.9','v5.1.10','v5.1.11','v5.1.12','v5.1.13','v5.1.14'])
 @pytest.mark.parametrize('candidate',[False,True])
 def test_reviewed_lgpl_drill_preserves_source_and_platform_binding(version,candidate):
     import copy
@@ -218,6 +218,28 @@ def test_513_upgrade_receipt_binds_published_512_and_all_new_compatibility_evide
         'candidate_restart_persistence':'passed','production_or_nas_accessed':False,
         'old_business_tar_sha256':'f7d7b4614eaac88321ffb1c69eb034b45e68782efcee0acc68fc19c8fffe3c7e'}
     preserved=('legacy_get_notification_configuration_and_logs','six_historical_card_kinds',
+        'old_template_binding_and_explicit_daily_mode','old_ai_configuration_and_secret_references',
+        'old_multi_image_and_shared_media','old_revision_and_trash_media','old_stale_index_identity',
+        'old_site_settings_and_custom_theme','old_long_article','legacy_missing_image_display')
+    passed=('new_card_image_defaults','old_history_restore','upgraded_backup_and_independent_restore','new_lodging_heif_place_restart_and_restore')
+    report.update({key:'preserved' for key in preserved});report.update({key:'passed' for key in passed})
+    delivery.require_upgrade_receipt(report,version,revision)
+    for key in report:
+        bad=dict(report);bad.pop(key)
+        with pytest.raises(ValueError):delivery.require_upgrade_receipt(bad,version,revision)
+    for patch in ({'old_business_tar_sha256':'0'*64},{'production_or_nas_accessed':True},
+                  {'source_commit':'b'*40},{'from_version':'5.1.11'},{'upgraded_backup_and_independent_restore':'not-run'}):
+        with pytest.raises(ValueError):delivery.require_upgrade_receipt({**report,**patch},version,revision)
+
+def test_514_upgrade_receipt_binds_published_513_and_all_new_compatibility_evidence():
+    version='v5.1.14';revision='a'*40
+    report={'synthetic_schema_upgrade':'passed','from_version':'5.1.13','to_version':'5.1.14',
+        'image_tag':version,'source_commit':revision,'schema_before':'0022_lodging_cards',
+        'schema_after':'0023_resource_lifecycle','old_backup_created_and_verified':True,
+        'existing_article_fields_cards_media_itinerary':'preserved','new_default_type_and_travel_toggles':'passed',
+        'candidate_restart_persistence':'passed','production_or_nas_accessed':False,
+        'old_business_tar_sha256':'9dc412d52bfafeb982eee6427350eee84e2207bf27757f4c9ab019dc3812917a'}
+    preserved=('seven_historical_card_kinds','legacy_get_notification_configuration_and_logs','six_historical_card_kinds',
         'old_template_binding_and_explicit_daily_mode','old_ai_configuration_and_secret_references',
         'old_multi_image_and_shared_media','old_revision_and_trash_media','old_stale_index_identity',
         'old_site_settings_and_custom_theme','old_long_article','legacy_missing_image_display')

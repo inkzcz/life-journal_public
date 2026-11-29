@@ -1,4 +1,4 @@
-"""Synthetic released-v5.1.12 -> candidate upgrade; no production access or downgrade.
+"""Synthetic released-v5.1.13 -> candidate upgrade; no production access or downgrade.
 
 Uses the existing strict Compose environment/mount/project/cleanup guards. Only
 the exact published old TAR is accepted; the database and media live in a new
@@ -24,9 +24,15 @@ sys.path.insert(0,str(Path(__file__).resolve().parent))
 from docker_installation import ROOT, compose, require_unused_project, run, stop_projects
 from scripts import release as image_verifier
 
-OLD_TAG='v5.1.12'
-OLD_SOURCE='2069a018fb8dc5c596ef3823c26d004a6af9b5a2'
-OLD_TAR_SHA256='f7d7b4614eaac88321ffb1c69eb034b45e68782efcee0acc68fc19c8fffe3c7e'
+OLD_TAG='v5.1.13'
+OLD_SOURCE='5eca0e2d8c4bd20ac9d20fbabebf44eeef7bb1fe'
+OLD_TAR_SHA256='9dc412d52bfafeb982eee6427350eee84e2207bf27757f4c9ab019dc3812917a'
+
+
+def assert_history_preserved(before,after):
+    assert {key:after[key] for key in before}==before
+    assert set(after)==set(before)|{'missing_resources'}
+    assert after['missing_resources']=={'content':[],'full':[]}
 
 
 def verify_previous_tar(path):
@@ -147,7 +153,7 @@ def main():
     parser.add_argument('--output',required=True,type=Path)
     args=parser.parse_args()
     if args.output.exists() or args.output.is_symlink():raise ValueError('Fresh report path required')
-    if args.image_tag!='v5.1.13' and not re.fullmatch(r'v5\.1\.13-candidate\.[0-9a-f]{7,40}',args.image_tag):raise ValueError('Only the reviewed v5.1.13 release or source-bound candidate is accepted')
+    if args.image_tag!='v5.1.14' and not re.fullmatch(r'v5\.1\.14-candidate\.[0-9a-f]{7,40}',args.image_tag):raise ValueError('Only the reviewed v5.1.14 release or source-bound candidate is accepted')
     host=os.getenv('DOCKER_HOST','')
     if host and not host.startswith(('unix://','npipe://')):raise ValueError('Local Docker only')
     endpoint=json.loads(run('docker','context','inspect','--format','{{json .Endpoints.docker.Host}}'))
@@ -199,8 +205,9 @@ def main():
             media_items.append(request('/api/admin/archive/media',upload_data,content_type='multipart/form-data; boundary='+boundary))
         card={'id':str(uuid.uuid4()),'kind':'m','name':'合成旧电影','fields':{'review':'原评价'},'media_ids':[item['id'] for item in media_items[:2]]}
         cards=[card]
-        for kind in ('l','f','s','g','t'):
+        for kind in ('l','f','s','g','t','h'):
             fields={'description':'旧值原样保留'} if kind in ('l','g') else {'review':'旧评价'} if kind in ('f','s') else {'transport_type':'高铁','departure':'重庆','destination':'成都','departure_station':'沙坪坝','departure_at':'2026-11-13T15:43+08:00','arrival_at':'2026-11-13T17:36+08:00','departure_zone':'Asia/Shanghai','arrival_zone':'Asia/Shanghai'}
+            if kind=='h':fields={'lodging_type':'酒店','city':'合成旧城','address':'合成旧街1号','check_in':'2026-10-30','check_out':'2026-11-02','room_type':'合成旧房型','review':'原入住体验'}
             cards.append({'id':str(uuid.uuid4()),'kind':kind,'name':'合成历史卡片-'+kind,'fields':fields,'media_ids':[item['id'] for item in media_items[:2]]})
         legacy_notification={'enabled':False,'url_template':'https://notify.example.invalid/?content={content}','timezone':'Asia/Shanghai','time':'09:00','expected_revision':0}
         request('/api/admin/calendar/notification',legacy_notification,method='PUT')
@@ -213,7 +220,7 @@ def main():
         old_template=request('/api/admin/templates',{'slug':'synthetic-old-template-'+secrets.token_hex(5),'name':'合成历史旅行模板','fields':[],'modules':[{'id':str(uuid.uuid4()),'kind':'body'},{'id':str(uuid.uuid4()),'kind':'itinerary'}]})
         bound=request('/api/admin/content/records',{'type_id':old_template['type_id'],'schema_version':old_template['schema_version'],'title':'显式日常覆盖旧旅行模板','body':'保留旧模板及绑定','body_format':2,'display_date':'2026-11-22','status':'draft','values':{},'template':{'id':old_template['id'],'version':old_template['version']},'article':{'travel_enabled':False}})
 
-        payload={'type_id':t['id'],'schema_version':t['revision'],'title':'合成 v5.1.12 文章','body_format':2,'marker_version':2,
+        payload={'type_id':t['id'],'schema_version':t['revision'],'title':'合成 v5.1.13 文章','body_format':2,'marker_version':2,
             'body':('## 合成长篇游记\n\n'+('沿江步行、在车站记录旅途与心情。'*1000)+'\n\n')+'\n\n'.join(':::lj-entry-v1\n'+json.dumps(item,ensure_ascii=False)+'\n:::' for item in cards)+'\n','display_date':'2026-11-22',
             'status':'draft','values':{t['fields'][0]['id']:'原动态字段值'},'article':{'travel_enabled':True},
             'connections':{'media':[{'id':media['id'],'cover':True,'caption':'合成照片'}],'places':[],'links':[]},
@@ -229,7 +236,7 @@ def main():
         backup=json.loads(compose(project,env,'exec','--user','10001:10001','-T','maintenance','python','-m','app.backup','create').strip().splitlines()[-1])
         compose(project,env,'exec','--user','10001:10001','-T','maintenance','python','-m','app.backup','verify','--id',backup['id'])
         before=compose(project,env,'exec','-T','db','psql','-U','lj_validation','-d','lj_validation','-Atc','SELECT version_num FROM alembic_version').strip()
-        assert before=='0021_anniversary_calendar'
+        assert before=='0022_lodging_cards'
         compose(project,env,'stop','web','api','maintenance')
         values['IMAGE_TAG']=args.image_tag;write_settings()
         compose(project,env,'up','-d','--pull','never','--wait','--wait-timeout','240')
@@ -252,7 +259,7 @@ def main():
         assert request('/api/library-media/'+media['id']+'/original')==synthetic_png()
         assert request('/api/library-media/'+media_items[1]['id']+'/original')==synthetic_png((88,121,180))
         assert request('/api/admin/content/records/'+shared['id'])==shared
-        assert request('/api/admin/recovery/history/'+history_record['id']+'/'+str(history_record['revision']))==historic
+        assert_history_preserved(historic,request('/api/admin/recovery/history/'+history_record['id']+'/'+str(history_record['revision'])))
         assert request('/api/admin/recovery/trash/'+trash_record['id'])==trashed
         assert request('/api/admin/blog/appearance')==saved_appearance
         assert request('/api/blog/typography')==typography
@@ -297,7 +304,7 @@ def main():
         assert request('/api/admin/content/records/'+stay['id'])['body']==stay['body']
         assert request('/api/library-media/'+stay_media['id']+'/original')==stay_bytes
         after=compose(project,env,'exec','-T','db','psql','-U','lj_validation','-d','lj_validation','-Atc','SELECT version_num FROM alembic_version').strip()
-        assert before=='0021_anniversary_calendar' and after=='0022_lodging_cards'
+        assert before=='0022_lodging_cards' and after=='0023_resource_lifecycle'
         upgraded_backup=json.loads(compose(project,env,'exec','--user','10001:10001','-T','maintenance','python','-m','app.backup','create').strip().splitlines()[-1])
         compose(project,env,'exec','--user','10001:10001','-T','maintenance','python','-m','app.backup','verify','--id',upgraded_backup['id'])
         restore_base=private/'restore';restore_base.mkdir()
@@ -323,7 +330,7 @@ def main():
         assert restored_request('/api/library-media/'+stay_media['id']+'/original')==stay_bytes
         restored_stays=restored_request('/api/admin/archive/places/'+stay_pid)['experience_history']
         assert restored_stays['stay_count']==1 and restored_stays['total_nights']==3
-        assert restored_request('/api/admin/recovery/history/'+history_record['id']+'/'+str(history_record['revision']))==historic
+        assert_history_preserved(historic,restored_request('/api/admin/recovery/history/'+history_record['id']+'/'+str(history_record['revision'])))
         assert restored_request('/api/admin/recovery/trash/'+trash_record['id'])==trashed
         assert restored_request('/api/admin/blog/appearance')==saved_appearance
         assert restored_request('/api/blog/typography')==typography
@@ -333,11 +340,11 @@ def main():
         assert stale_count(restore_project,restore_env)=='1'
     finally:
         stop_projects(started)
-    report={'image_tag':args.image_tag,'source_commit':source_commit,'synthetic_schema_upgrade':'passed','from_version':'5.1.12','to_version':'5.1.13',
+    report={'image_tag':args.image_tag,'source_commit':source_commit,'synthetic_schema_upgrade':'passed','from_version':'5.1.13','to_version':'5.1.14',
         'new_lodging_heif_place_restart_and_restore':'passed','old_business_tar_sha256':OLD_TAR_SHA256,'schema_before':before,'schema_after':after,
         'old_image_config_digest':expected,'old_image_store_id':old_image_id,
         'old_ai_configuration_and_secret_references':'preserved','old_backup_created_and_verified':True,'existing_article_fields_cards_media_itinerary':'preserved',
-        'new_default_type_and_travel_toggles':'passed','candidate_restart_persistence':'passed','legacy_get_notification_configuration_and_logs':'preserved','six_historical_card_kinds':'preserved','old_template_binding_and_explicit_daily_mode':'preserved',
+        'new_default_type_and_travel_toggles':'passed','candidate_restart_persistence':'passed','legacy_get_notification_configuration_and_logs':'preserved','six_historical_card_kinds':'preserved','seven_historical_card_kinds':'preserved','old_template_binding_and_explicit_daily_mode':'preserved',
         'old_multi_image_and_shared_media':'preserved','old_revision_and_trash_media':'preserved','old_stale_index_identity':'preserved',
         'old_site_settings_and_custom_theme':'preserved','old_long_article':'preserved','legacy_missing_image_display':'preserved',
         'new_card_image_defaults':'passed','old_history_restore':'passed','upgraded_backup_and_independent_restore':'passed',

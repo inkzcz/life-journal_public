@@ -1,0 +1,44 @@
+{
+  "format": "life-journal-binary-release-authorization-v1",
+  "repository": "inkzcz/life-journal_public",
+  "version": "v5.1.14",
+  "source_pull_request": 13,
+  "binary_publication_approved": true,
+  "owner_confirmation_reference": "Owner full Life Journal v5.1.14 development, native continuation and formal delivery instruction in this chat, together with AGENTS.md and docs/release-policy.md standing normal delivery authorization. Covers ARTICLE-002/CARD-020/RES-001/UI-001/PLACE-002, retrospective review of the fourteen v5.1.13 requirements, only the public repository and PR13, exact final HEAD/main CI and a fresh annotated v5.1.14 tag with one Debian Linux/amd64 business TAR and ten draft-first verified assets. Does not authorize historical tag replacement, private repository, real NAS/data, Registry push, new paid API use or quota bypass. No signature, timestamp or per-byte owner attestation is invented.",
+  "reviewed_feature_head": "f787103d776f112c4f81abaf2fdc58e4e188f5da",
+  "reviewed_main_baseline": "5eca0e2d8c4bd20ac9d20fbabebf44eeef7bb1fe",
+  "source_binding": "The recorded reviewed feature baseline is a normal ancestor checkpoint, not a claim that development or final CI was complete at that point. Final content remains subject to the exact final PR #13 HEAD and merged-main CI. The new remote annotated v5.1.14 tag must directly identify the ordinary PR #13 main merge whose second parent is that exact successful PR head. Fresh build receipts bind the actual merge SHA, tag object, image config, dependency identities, legal/source/relink receipts and sole business TAR SHA256. No historical tag replacement, retained-tag exception or source-binding supplement is authorized.",
+  "original_license_authorization_unchanged": true,
+  "third_party_relicensed": false,
+  "required_conditions": [
+    "Exact final PR HEAD and merged-main checks successful; no branch protection bypass",
+    "One Debian Linux/amd64 API/Web/Maintenance business image and TAR; PostgreSQL17 independent",
+    "Precise corresponding sources, GPL/LGPL, notices and actual component replacement/relink receipts bound to this binary",
+    "Required PostgreSQL17/SQLite, frontend/type/build, synthetic browser/performance, native Windows, Docker, backup/independent restore and published v5.1.13 qualified 0022-to-0023 schema-upgrade gates",
+    "Draft Release first; all ten attachments downloaded and verified before formal publication; anonymous public byte checks afterward",
+    "No existing tag, Release, source, legal text or attachment overwritten"
+  ],
+  "windows_and_z4s_acceptance": "Pending owner local post-release acceptance; not claimed passed or prerequisite",
+  "production_database_and_notification_acceptance": "Pending owner local acceptance; no real databases, articles, photos, backups, API keys or notification endpoints used",
+  "real_mobile_clipboard_acceptance": "Pending actual device/browser acceptance; synthetic clipboard and responsive browser automation do not replace it",
+  "real_ai_provider_acceptance": "Pending real-provider end-to-end acceptance; only synthetic protocol/browser verification is claimed",
+  "UPGRADE-001": "Historical issue unresolved; not reproduced or claimed fixed; migration safeguards retained",
+  "registry_push_approved": false,
+  "nas_access_approved": false,
+  "private_repository_changes_approved": false,
+  "ongoing_normal_delivery_rule": "docs/release-policy.md; specific version/source registration and all safety/legal/CI gates remain mandatory",
+  "record_type": "Operator record of explicit owner instructions and technical workflow review, not an electronic signature or per-byte owner attestation",
+  "technically_reviewed_workflows": {
+    ".github/workflows/ci.yml": {
+      "scope": "candidate-artifacts",
+      "sha256": "83acaa18ca92bc5f8c55d591e230001d9460101d8307c704681501b5e288bf15",
+      "review": "Operator technical review of exact bytes for authorized normal v5.1.14 delivery. Preserves pinned actions/read-only builds, exact PR13/main/annotated source binding, single business image, actual historical v5.1.13 TAR pin and qualified schema22-to23 migration, all-layer/private-key/source/GPL/LGPL replacement gates, ten assets, draft redownload and anonymous verification; artifact uploads restricted to the formal workflow. No owner per-byte signature or tag-repair grant."
+    },
+    ".github/workflows/release.yml": {
+      "scope": "v5.1.14-release",
+      "sha256": "e2d118a972b2fe021304451b225697fd8018a3b814298acf839ff0fa135c5fa1",
+      "review": "Operator technical review of exact bytes for authorized normal v5.1.14 delivery. Preserves pinned actions/read-only builds, exact PR13/main/annotated source binding, single business image, actual historical v5.1.13 TAR pin and qualified schema22-to23 migration, all-layer/private-key/source/GPL/LGPL replacement gates, ten assets, draft redownload and anonymous verification; artifact uploads restricted to the formal workflow. No owner per-byte signature or tag-repair grant."
+    }
+  },
+  "CARD-020": "Original field incident root cause unproven; only reproduced normalized retry defect and tested invariants may be claimed fixed."
+}

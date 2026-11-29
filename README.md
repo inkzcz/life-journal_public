@@ -1,14 +1,14 @@
 # Life Journal · 私人生活档案
 
-本版本为 **v5.1.13**：七类生活卡片（新增住宿@h）、地点双向联动、HEIC/HEIF本地转换、图片粘贴与展示控制、受保护的文章内媒体管理，以及正文大纲、搜索、位置恢复和 Minimap。保留旧文章、媒体 UUID、历史修订与迁移保护。
-本候选的使用说明见 [编辑器与图片管理](docs/editor-v5.1.13.md)，验证状态见 [开发记录](docs/development/v5.1.13-progress.md)。正式可部署状态以对应 Release 的实际十项附件及校验结果为准。
-正式可部署附件以 [v5.1.13 Release](https://github.com/inkzcz/life-journal_public/releases/tag/v5.1.13) 实际内容为准；页面或业务 TAR 尚不存在时不代表已发布。
-验收边界见 [v5.1.13 验收](docs/development/v5.1.13-progress.md)，正式流程见 [发布规范](docs/release-policy.md)。
+本版本为 **v5.1.14**：保留七类生活卡片与 HEIC/HEIF，在此基础上增加只读文章时间、分店字段、美食/住宿多维聚合、明确历史资源删除与恢复选择，并完善卡片保存及点击确认。保留旧文章、媒体 UUID、历史修订与迁移保护。
+本候选的使用说明见 [编辑器与图片管理](docs/editor-v5.1.13.md)，验证状态见 [开发记录](docs/development/v5.1.14-progress.md)。正式可部署状态以对应 Release 的实际十项附件及校验结果为准。
+正式可部署附件以 [v5.1.14 Release](https://github.com/inkzcz/life-journal_public/releases/tag/v5.1.14) 实际内容为准；页面或业务 TAR 尚不存在时不代表已发布。
+验收边界见 [v5.1.14 验收](docs/development/v5.1.14-progress.md)，正式流程见 [发布规范](docs/release-policy.md)。
 
 Life Journal 是可自行部署的私人 Blog，包含文章与草稿、TipTap/Markdown 编辑、旅行/地点/行程、照片流与相册、公历/农历纪念日、主题及后台管理。
 前端 Vue 3，后端 FastAPI，数据库 PostgreSQL 17。一个 Debian Linux/amd64 业务镜像通过 `api`、`web`、`maintenance` 三个命令运行三个独立容器，数据库为独立第四容器。
 
-v5.1.13 采用一个 Debian 业务镜像。正式附件以 [v5.1.13 Release](https://github.com/inkzcz/life-journal_public/releases/tag/v5.1.13) 为准；若页面或附件尚不存在，表示发行工作流还未完成，测试候选不能当作正式镜像。
+v5.1.14 采用一个 Debian 业务镜像。正式附件以 [v5.1.14 Release](https://github.com/inkzcz/life-journal_public/releases/tag/v5.1.14) 为准；若页面或附件尚不存在，表示发行工作流还未完成，测试候选不能当作正式镜像。
 公开仓库：https://github.com/inkzcz/life-journal_public 。首次公开提交为 `cd3182450f6163d40f1e5221c9e4483850546884`，以全新历史发布；维护变更通过分支和 PR 审核。
 
 ## 安装
@@ -63,4 +63,4 @@ Copyright (C) 2026 inkzcz。所有者有权许可的原创源码及改编文件�
 请先阅读[升级/回滚](docs/upgrade.md)、[隔离分析](docs/upgrade-001.md)、[备份恢复](docs/backup-restore.md)和[已知限制](docs/known-limitations.md)。
 其他文档：[开源说明](docs/open-source.md)、[安装](docs/install.md)、[贡献](CONTRIBUTING.md)、[安全](SECURITY.md)、[本地验收](docs/local-validation.md)、[虚构示例](examples/demo.md)、[变更记录](CHANGELOG.md)。
 
-HEIC/HEIF 上传及本地 JPEG 转换的限制见 [图片说明](docs/heic-upload.md)。MEDIA-002 纳入 v5.1.13，加住宿@h及地点双向联动后验收共14项（七类卡片），迁移至0022_lodging_cards，见[住宿说明](docs/lodging-cards.md)；实际发行状态以GitHub Release为准。
+HEIC/HEIF 上传及本地 JPEG 转换的限制见 [图片说明](docs/heic-upload.md)。v5.1.13 的14项与七类卡片继续保留并复审；v5.1.14增加5项需求，最小加列迁移至0023_resource_lifecycle，见[住宿说明](docs/lodging-cards.md)；实际发行状态以GitHub Release为准。
