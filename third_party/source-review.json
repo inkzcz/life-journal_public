@@ -1903,7 +1903,7 @@
       "evidence": [
         "V513001"
       ],
-      "sha256_canonical": "2a5d7985c2ce305132df2f3602e3c456c9ec501323880b1111ffe8a9d0b769f7"
+      "sha256_canonical": "118d481086e4716431c7d05f1fb34c1f4270999b881b601dd8f87c74a0d0a3d0"
     },
     {
       "path": "docs/development/v5.1.13-article.md",
@@ -1927,7 +1927,7 @@
       "evidence": [
         "V513001"
       ],
-      "sha256_canonical": "1e10b4b6957c4b13095933473e618b132e77f1927b2a582c9f4903660a641b96"
+      "sha256_canonical": "5edd98c61f7d3c730896a8e17ea4db0d3d2ecb1583bdaf765599af3646cca57b"
     },
     {
       "path": "docs/development/v5.1.13/lodging-migration-qualification.json",
