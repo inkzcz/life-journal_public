@@ -1,3 +1,4 @@
+from ..archive_schemas import Confirmed
 from typing import Literal
 from uuid import UUID
 import uuid
@@ -25,10 +26,10 @@ class RuleIn(StrictModel):
 class Items(StrictModel):
     items:list[BatchItem]=Field(min_length=1,max_length=100)
 class Execute(StrictModel):
-    confirmation:Literal['确认逻辑归档']
+    confirmation:Confirmed
 class Batch(Items):
     action:Literal['unfile','trash']
-    confirmation:Literal['逐项处理图片']
+    confirmation:Confirmed
 def data(r):return {k:getattr(r,k) for k in ['id','name','enabled','date_source','fallback','granularity','by_type','parent_id','revision']}
 @router.get('/rules')
 def rules(db=Depends(db_dep)):return [data(r) for r in db.scalars(select(MediaArchiveRule).order_by(MediaArchiveRule.id))]

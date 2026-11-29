@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {confirmAction,promptAction} from '../ui/confirm'
+import {confirmAction} from '../ui/confirm'
 import {newId} from '../ids'
 import {ref,onMounted,onBeforeUnmount} from 'vue'
 import {request} from '../api'
@@ -11,13 +11,12 @@ async function execute(action:'restore'|'purge'){
  if(busy.value||!selected.value.length)return
  const count=selected.value.length
  if(!await confirmAction(action==='purge'?'永久删除所选'+count+'张图片的原图、预览与缩略图？已有备份不会自动清除。被任何历史或当前内容引用的图片会拒绝。':'恢复所选'+count+'张图片？'))return
- if(action==='purge'&&await promptAction('二次确认：请输入图片数量 '+count)!==String(count))return
  busy.value=true;error.value='';key.value=key.value||newId()
- try{const result=await request('/admin/archive/media-trash/actions',{method:'POST',body:JSON.stringify({action,request_key:key.value,confirmation:action==='purge'?'永久删除图片':'恢复图片',confirm_count:count,items:rows.value.filter(r=>selected.value.includes(r.id)).map(r=>({id:r.id,expected_revision:r.revision}))})});results.value=result.items;key.value='';detail.value=null;await load()}catch(e){error.value=String(e)+'；结果未确认，请保持所选项重试原请求或核对操作日志。'}finally{busy.value=false}
+ try{const result=await request('/admin/archive/media-trash/actions',{method:'POST',body:JSON.stringify({action,request_key:key.value,confirmation:true,confirm_count:count,items:rows.value.filter(r=>selected.value.includes(r.id)).map(r=>({id:r.id,expected_revision:r.revision}))})});results.value=result.items;key.value='';detail.value=null;await load()}catch(e){error.value=String(e)+'；结果未确认，请保持所选项重试原请求或核对操作日志。'}finally{busy.value=false}
 }
 async function resume(op:any,action:'retry'|'cancel'){
  if(busy.value||!await confirmAction(action==='retry'?'明确继续此永久删除操作？已提交的删除只能完成清理，不能恢复。':'取消数据库提交前的删除，文件将回到媒体回收站。继续吗？'))return
- busy.value=true;error.value='';try{await request('/admin/archive/media-purge-operations/'+op.id,{method:'POST',body:JSON.stringify({action,confirmation:action==='retry'?'继续永久删除':'取消删除'})});await load()}catch(e){error.value=String(e)}finally{busy.value=false}
+ busy.value=true;error.value='';try{await request('/admin/archive/media-purge-operations/'+op.id,{method:'POST',body:JSON.stringify({action,confirmation:true})});await load()}catch(e){error.value=String(e)}finally{busy.value=false}
 }
 function leave(e:BeforeUnloadEvent){if(busy.value){e.preventDefault();e.returnValue=''}}
 onMounted(()=>{void load().catch(e=>error.value=String(e));window.addEventListener('beforeunload',leave)});onBeforeUnmount(()=>window.removeEventListener('beforeunload',leave));defineExpose({canLeave:()=>!busy.value})

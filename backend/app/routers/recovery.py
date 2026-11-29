@@ -31,7 +31,6 @@ def deleted_record(id:UUID,db=Depends(db_dep)):
 @router.post('/trash/{action}')
 def batch(action:str,data:TrashBatch,db=Depends(db_dep),actor=Depends(require_dynamic_blog)):
     if action not in {'restore','purge'}:raise HTTPException(404,'操作不存在')
-    if data.confirmation!=('恢复' if action=='restore' else '永久删除'):raise HTTPException(422,'操作确认不匹配')
     try:write_lock(db)
     except HTTPException:raise
     except Exception as exc:

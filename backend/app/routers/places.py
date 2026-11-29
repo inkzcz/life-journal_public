@@ -1,3 +1,4 @@
+from ..archive_schemas import Confirmed
 from uuid import UUID
 from typing import Literal
 from pydantic import Field
@@ -12,7 +13,7 @@ class Merge(StrictModel):
     target_id:UUID
     expected_revision:int=Field(ge=1)
     target_revision:int=Field(ge=1)
-    confirmation:Literal['合并地点']
+    confirmation:Confirmed
 @router.delete('/{id}')
 def remove(id:UUID,data:DeleteIn,db=Depends(db_dep)):return places.delete_place(db,str(id),data.expected_revision)
 @router.get('/{id}/duplicates')
@@ -27,7 +28,7 @@ def merge(id:UUID,data:Merge,db=Depends(db_dep),actor=Depends(require_dynamic_bl
 class IndexMaintenance(StrictModel):
     digest:str=Field(pattern=r'^[0-9a-f]{64}$')
     action:Literal['rebuild','cleanup']
-    confirmation:Literal['确认索引维护']
+    confirmation:Confirmed
 
 @router.get('/maintenance/index-preview')
 def index_preview(db=Depends(db_dep)):

@@ -211,11 +211,11 @@ def test_expired_unknown_call_requires_explicit_abandon_and_never_applies_late_r
     def delayed(*args):
         with SessionLocal() as db:
             row=db.scalar(select(AIInvocation).where(AIInvocation.request_key==data['request_key']))
-            response=client.post('/api/admin/exchange/ai/calls/'+row.id+'/abandon',headers=csrf(client),json={'confirmation':'确认状态未知'})
+            response=client.post('/api/admin/exchange/ai/calls/'+row.id+'/abandon',headers=csrf(client),json={'confirmation':True})
             assert response.status_code==409
             row.created_at=now()-timedelta(minutes=10);db.commit()
             assert client.post('/api/admin/exchange/ai/calls/'+row.id+'/abandon',headers=csrf(client),json={'confirmation':'skip'}).status_code==422
-            response=client.post('/api/admin/exchange/ai/calls/'+row.id+'/abandon',headers=csrf(client),json={'confirmation':'确认状态未知'})
+            response=client.post('/api/admin/exchange/ai/calls/'+row.id+'/abandon',headers=csrf(client),json={'confirmation':True})
             assert response.status_code==200 and response.json()['state']=='unknown'
         return {'message':{'content':json.dumps(output(t['slug']))},'prompt_eval_count':11,'eval_count':15}
     monkeypatch.setattr(transport,'post',delayed)

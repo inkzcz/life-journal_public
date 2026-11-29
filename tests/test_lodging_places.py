@@ -145,14 +145,14 @@ def test_stay_trash_history_restore_and_rating_scales_preserve_current_statistic
     later=copy.deepcopy(first);later['fields'].update(check_in='2026-02-01',check_out='2026-02-05',rating='8',rating_scale='10')
     updated=write(client,'/records/'+record['id'],update_payload(record,body=serialize(later)),'put').json()
     history=details(client,pid)['experience_history'];assert history['stay_count']==1 and history['total_nights']==4 and history['rating_groups']==[{'scale':'10','count':1,'average':'8.00'}]
-    restored=client.post('/api/admin/recovery/history/'+record['id']+'/1/restore',headers=csrf(client),json={'expected_revision':updated['revision'],'scope':'content','confirmation':'恢复为新草稿'})
+    restored=client.post('/api/admin/recovery/history/'+record['id']+'/1/restore',headers=csrf(client),json={'expected_revision':updated['revision'],'scope':'content','confirmation':True})
     assert restored.status_code==200,restored.text
     assert entries(restored.json()['body'])[0]['id']==first['id']
     history=details(client,pid)['experience_history'];assert history['stay_count']==1 and history['total_nights']==2 and history['rating_groups']==[{'scale':'5','count':1,'average':'4.00'}]
     current=restored.json();assert write(client,'/records/'+current['id'],{'expected_revision':current['revision']},'delete').status_code==200
     assert details(client,pid)['experience_history']['stay_count']==0
     trash=client.get('/api/admin/recovery/trash/'+current['id']).json()
-    response=client.post('/api/admin/recovery/trash/restore',headers=csrf(client),json={'items':[{'id':current['id'],'expected_revision':trash['revision']}],'confirmation':'恢复'})
+    response=client.post('/api/admin/recovery/trash/restore',headers=csrf(client),json={'items':[{'id':current['id'],'expected_revision':trash['revision']}],'confirmation':True})
     assert response.status_code==200 and response.json()['items'][0]['state']=='restored'
     assert details(client,pid)['experience_history']['stay_count']==1
     another=copy.deepcopy(first);another['id']=str(uuid.uuid4());another['fields'].update(rating='8',rating_scale='10')

@@ -27,7 +27,7 @@ async function testConnection(provider:any){
  })
 }
 async function cancelCall(id:string){await run(async()=>{await request('/admin/exchange/ai/calls/'+id+'/cancel',{method:'POST'});calls.value=(await request('/admin/exchange/ai/calls')).items;notice.value='已请求取消；等待响应或超时，不能保证服务端停止计费。'})}
-async function abandonCall(id:string){if(!await confirmAction('仅在请求超时且状态无法确认时使用。模型仍可能已计费，放弃后旧结果不会自动应用；不会自动重新调用。确认标记状态未知？'))return;await run(async()=>{await request('/admin/exchange/ai/calls/'+id+'/abandon',{method:'POST',body:JSON.stringify({confirmation:'确认状态未知'})});calls.value=(await request('/admin/exchange/ai/calls')).items})}
+async function abandonCall(id:string){if(!await confirmAction('仅在请求超时且状态无法确认时使用。模型仍可能已计费，放弃后旧结果不会自动应用；不会自动重新调用。确认标记状态未知？'))return;await run(async()=>{await request('/admin/exchange/ai/calls/'+id+'/abandon',{method:'POST',body:JSON.stringify({confirmation:true})});calls.value=(await request('/admin/exchange/ai/calls')).items})}
 async function openJob(id:string,event:Event){event.preventDefault();if(dirty.value&&!await confirmAction('配置有未保存修改，放弃修改并打开候选？'))return;sessionStorage.setItem('lj-exchange-job',id);window.location.assign('/admin/import')}
 async function restoreRules(){if(!await confirmAction('恢复当前作用域的默认规则？不会修改任何文章。'))return;if(scope.value==='global')config.value.rules.global_preferences={};else if(scopeKey.value)delete (scope.value==='type'?config.value.rules.content_types:config.value.rules.templates)[scopeKey.value]}
 onMounted(()=>void run(async()=>{await load();types.value=await request('/admin/content/types');templates.value=await request('/admin/templates')}))

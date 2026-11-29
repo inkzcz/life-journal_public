@@ -13,7 +13,7 @@ it('requires preview and submits its exact digest with explicit confirmation',as
  expect(root.textContent).not.toContain('确认重建索引');button('只读检查').click();await flush()
  expect(api.request).toHaveBeenCalledTimes(1);expect(root.textContent).toContain('synthetic');expect(root.textContent).toContain('保留手动数据')
  button('确认重建索引').click();await flush()
- expect(JSON.parse(api.request.mock.calls[1]![1].body)).toEqual({action:'rebuild',digest:plan.digest,confirmation:'确认索引维护'})
+ expect(JSON.parse(api.request.mock.calls[1]![1].body)).toEqual({action:'rebuild',digest:plan.digest,confirmation:true})
  expect(root.textContent).toContain('已完成');expect(root.textContent).not.toContain('确认重建索引');app.unmount();root.remove();api.request.mockReset()
 })
 it('blocks maintenance while a resource has unsaved edits',()=>{

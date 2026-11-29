@@ -1,4 +1,5 @@
 """Admin-only exchange inspection/spec export; confirmation uses a separate gate."""
+from ..archive_schemas import Confirmed
 import base64,io
 from fastapi import APIRouter,Depends,UploadFile,File,Header,HTTPException
 from fastapi.responses import StreamingResponse
@@ -55,7 +56,7 @@ from ..exchange import jobs
 
 class ConfirmIn(StrictModel):
     expected_revision:int=Field(ge=1)
-    confirmation:str=Field(pattern='^创建草稿$')
+    confirmation:Confirmed
 
 class MappingIn(StrictModel):
     expected_revision:int=Field(ge=1)
@@ -158,7 +159,7 @@ def request_status(request_key:UUID,db=Depends(db_dep),user=Depends(require_dyna
 
 
 class AbandonIn(StrictModel):
-    confirmation:str=Field(pattern='^确认状态未知$')
+    confirmation:Confirmed
 
 @router.post('/ai/calls/{id}/abandon')
 def abandon_call(id:UUID,data:AbandonIn,db=Depends(db_dep),user=Depends(require_dynamic_blog)):

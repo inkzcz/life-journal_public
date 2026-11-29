@@ -41,7 +41,7 @@ async function removeOnly(){
 async function restore(id:string){
  const trashed=await request('/admin/archive/media-trash/'+encodeURIComponent(id))
  if(trashed.purge_operation_id)throw new Error('图片已有其他删除操作，请核对媒体回收站日志。')
- const result=await request('/admin/archive/media-trash/actions',{method:'POST',body:JSON.stringify({action:'restore',request_key:newId(),confirmation:'恢复图片',confirm_count:1,items:[{id,expected_revision:trashed.revision}]})})
+ const result=await request('/admin/archive/media-trash/actions',{method:'POST',body:JSON.stringify({action:'restore',request_key:newId(),confirmation:true,confirm_count:1,items:[{id,expected_revision:trashed.revision}]})})
  if(!['restored','already_active'].includes(result.items?.[0]?.state))throw new Error('图片恢复未确认，请核对媒体回收站；本页草稿仍保留。')
  invalidate(id)
 }

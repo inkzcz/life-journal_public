@@ -80,7 +80,7 @@ def test_legacy_food_template_explicit_opt_in_keeps_record_version_until_save(cl
     with SessionLocal() as db:db.add(FoodContentType(type_id=t['type_id'],template_id=t['id']));db.commit()
     data={'type_id':t['type_id'],'schema_version':t['schema_version'],'template':{'id':t['id'],'version':t['version']},'title':'历史美食-'+uuid.uuid4().hex,'body':'历史正文保留','display_date':'2026-10-01','status':'published','values':{}}
     r=write(client,'/records',data).json();assert r['fields']==[]
-    request={'expected_type_revision':1,'expected_template_revision':1,'confirmation':'新增可选餐厅信息字段'}
+    request={'expected_type_revision':1,'expected_template_revision':1,'confirmation':True}
     enabled=client.post('/api/admin/food/types/'+t['type_id']+'/fields',headers=csrf(client),json=request)
     assert enabled.status_code==200,enabled.text;enabled=enabled.json();assert enabled['records_changed'] is False
     old=client.get('/api/admin/content/records/'+r['id']).json();assert old['body']==r['body'] and old['revision']==r['revision'] and old['fields']==[]
@@ -117,7 +117,7 @@ def test_food_purpose_validation_and_versions_keep_stable_field_ids(client):
 
 def test_food_field_upgrade_requires_csrf_and_long_shop_is_rejected_before_persistence(client):
     t=client.post('/api/admin/food/install-template',headers=csrf(client)).json()
-    denied=client.post('/api/admin/food/types/'+t['type_id']+'/fields',json={'expected_type_revision':t['schema_version'],'expected_template_revision':t['revision'],'confirmation':'新增可选餐厅信息字段'})
+    denied=client.post('/api/admin/food/types/'+t['type_id']+'/fields',json={'expected_type_revision':t['schema_version'],'expected_template_revision':t['revision'],'confirmation':True})
     assert denied.status_code==403
     shop=next(f['field']['id'] for f in t['fields'] if f['field'].get('purpose')=='food_shop')
     bad={'type_id':t['type_id'],'schema_version':t['schema_version'],'template':{'id':t['id'],'version':t['version']},'title':'合成超长店名','body':'保留','display_date':'2026-11-05','status':'published','values':{shop:'长'*201}}

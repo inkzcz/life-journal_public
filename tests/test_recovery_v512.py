@@ -132,7 +132,7 @@ def test_automatic_cleanup_uses_same_leaf_first_core_and_restores_indexes(client
     restored=action(client,[d],'restore').json()['items'][0];assert restored['state']=='restored'
     current=client.get('/api/admin/content/records/'+r['id']).json()
     changed=write(client,'/records/'+r['id'],update_payload(current,body='当前纯文字'),'put').json()
-    response=client.post('/api/admin/recovery/history/'+r['id']+'/1/restore',headers=csrf(client),json={'expected_revision':changed['revision'],'scope':'content','confirmation':'恢复为新草稿'})
+    response=client.post('/api/admin/recovery/history/'+r['id']+'/1/restore',headers=csrf(client),json={'expected_revision':changed['revision'],'scope':'content','confirmation':True})
     assert response.status_code==200,response.text
     with SessionLocal() as db:
         assert db.get(Experience,(r['id'],e['id'])).active

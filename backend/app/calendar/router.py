@@ -1,3 +1,4 @@
+from ..archive_schemas import Confirmed
 import uuid
 from uuid import UUID
 from datetime import date,timedelta
@@ -91,7 +92,7 @@ def test_notification(db=Depends(db_dep)):
 def logs(page:int=Query(1,ge=1,le=100000),db=Depends(db_dep)):
     return [{'id':r.id,'name':e.name,'anniversary_id':e.id,'occurrence':r.occurrence,'offset':r.offset,'channel':r.channel,'state':r.state,'planned_at':r.planned_at,'attempted_at':r.attempted_at,'sent_at':r.sent_at,'attempts':r.attempts,'http_status':r.http_status,'error':r.error} for r,e in db.execute(select(Reminder,Anniversary).join(Anniversary,Anniversary.id==Reminder.anniversary_id).order_by(Reminder.planned_at.desc(),Reminder.id).offset((page-1)*50).limit(50))]
 class Retry(StrictModel):
-    confirmation:Literal['我已核对外部发送结果并接受重复通知风险']
+    confirmation:Confirmed
 @admin.post('/logs/{id}/retry')
 def retry(id:UUID,d:Retry,db=Depends(db_dep)):
     write_lock(db);r=db.get(Reminder,str(id))

@@ -26,7 +26,7 @@ def prepare(c,t,key=None):
     assert r.status_code==200,r.text
     return r.json(),raw,files
 
-def confirm(c,row):return c.post('/api/admin/exchange/jobs/'+row['id']+'/confirm',json={'expected_revision':row['revision'],'confirmation':'创建草稿'},headers=csrf(c))
+def confirm(c,row):return c.post('/api/admin/exchange/jobs/'+row['id']+'/confirm',json={'expected_revision':row['revision'],'confirmation':True},headers=csrf(c))
 
 def test_real_package_is_previewed_then_imported_once_as_draft(client):
     t=make_type(client);key=str(uuid.uuid4())

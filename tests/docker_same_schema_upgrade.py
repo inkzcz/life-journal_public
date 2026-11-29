@@ -261,7 +261,7 @@ def main():
         assert defaults=={'values':{'l':'full','f':'full','m':'full','s':'full','g':'full','t':'hidden','h':'full'},'revision':0}
         assert all('image_display' not in item['fields'] for item in cards)
         # Restore an old revision only in this disposable fixture and check its image.
-        recovered=request('/api/admin/recovery/history/'+history_record['id']+'/'+str(history_record['revision'])+'/restore',{'expected_revision':history_current['revision'],'confirmation':'恢复为新草稿','scope':'content'})
+        recovered=request('/api/admin/recovery/history/'+history_record['id']+'/'+str(history_record['revision'])+'/restore',{'expected_revision':history_current['revision'],'confirmation':True,'scope':'content'})
         assert recovered['body']==history_record['body'] and recovered['status']=='draft'
         default=request('/api/admin/content/types/default-article',{})
         assert default['fields']==[] and default['active'] is True

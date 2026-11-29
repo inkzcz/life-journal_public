@@ -35,7 +35,7 @@ def test_inline_save_history_guards_409_and_restore(client):
     clean=write(client,'/records/'+r['id'],update_payload(r,body='移除当前图片',body_format=2),'put').json()
     assert client.request('DELETE','/api/admin/archive/media/'+m['id'],headers=csrf(client),json={'expected_revision':m['revision']}).status_code==409
     refs=client.get('/api/admin/archive/media/'+m['id']).json()['references'];assert any(x['id']==r['id'] for x in refs)
-    restored=client.post(f"/api/admin/recovery/history/{r['id']}/1/restore",headers=csrf(client),json={'expected_revision':clean['revision'],'scope':'content','confirmation':'恢复为新草稿'})
+    restored=client.post(f"/api/admin/recovery/history/{r['id']}/1/restore",headers=csrf(client),json={'expected_revision':clean['revision'],'scope':'content','confirmation':True})
     assert restored.status_code==200,restored.text
     assert restored.json()['body']==body and restored.json()['body_format']==2
 

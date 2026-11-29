@@ -276,7 +276,7 @@ def test_current_formatted_history_can_restore_without_reinterpreting_identity(c
     r = save(client, make_type(client), '@l **成都**\n\n- @f **修订餐厅**')
     old_food, = foods(r['id'])
     changed = write(client, '/records/' + r['id'], update_payload(r, body='新的正文'), 'put').json()
-    restored = client.post('/api/admin/recovery/history/' + r['id'] + '/1/restore', headers=csrf(client), json={'expected_revision': changed['revision'], 'scope': 'full', 'confirmation': '恢复为新草稿'})
+    restored = client.post('/api/admin/recovery/history/' + r['id'] + '/1/restore', headers=csrf(client), json={'expected_revision': changed['revision'], 'scope': 'full', 'confirmation': True})
     assert restored.status_code == 200, restored.text
     assert restored.json()['body'] == r['body']
     assert restored.json()['marked_places'] == r['marked_places']

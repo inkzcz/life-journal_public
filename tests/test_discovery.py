@@ -46,7 +46,7 @@ def test_catalog_unicode_limits_merge_and_restore(client):
     with SessionLocal() as db:
         from app.services.archive import write_lock
         write_lock(db);row=db.get(ContentRecord,r['id']);old=db.get(RecordRevision,(r['id'],1))
-        payload=HistoryRestore(expected_revision=row.revision,scope='full',confirmation='恢复为新草稿')
+        payload=HistoryRestore(expected_revision=row.revision,scope='full',confirmation=True)
         restored=restore_history(db,row,old,payload,old.actor_id);db.commit()
         assert restored['tag_ids']==[b['id']] and restored['status']=='draft'
     assert write(client,'/records',record_payload(t,tag_ids=[b['id']]*2)).status_code==422
@@ -209,5 +209,5 @@ def test_pre_tags_snapshot_restoration_keeps_current_tags(client):
     with SessionLocal() as db:
         write_lock(db);old=db.get(RecordRevision,(r['id'],1));old.snapshot={k:v for k,v in old.snapshot.items() if k not in {'tags','tag_ids'}};db.flush()
         current=db.get(ContentRecord,r['id'])
-        result=restore_history(db,current,old,HistoryRestore(expected_revision=updated['revision'],scope='content',confirmation='恢复为新草稿'),old.actor_id)
+        result=restore_history(db,current,old,HistoryRestore(expected_revision=updated['revision'],scope='content',confirmation=True),old.actor_id)
         db.commit();assert result['tag_ids']==[b['id']] and result['status']=='draft'

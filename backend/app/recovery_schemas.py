@@ -1,3 +1,4 @@
+from .archive_schemas import Confirmed
 from typing import Literal
 from uuid import UUID
 from pydantic import Field,model_validator
@@ -8,7 +9,7 @@ class TrashItem(RevisionIn):
     id:UUID
 class TrashBatch(StrictModel):
     items:list[TrashItem]=Field(min_length=1,max_length=100)
-    confirmation:Literal['恢复','永久删除']
+    confirmation:Confirmed
     @model_validator(mode='after')
     def unique(self):
         if len({x.id for x in self.items})!=len(self.items):raise ValueError('记录重复')
@@ -16,7 +17,7 @@ class TrashBatch(StrictModel):
 class HistoryRestore(RevisionIn):
     resolve_place_aliases:bool=False
     scope:Literal['content','full']='content'
-    confirmation:Literal['恢复为新草稿']
+    confirmation:Confirmed
 class RecoverySettings(StrictModel):
     retention_days:Literal[7,30,90,'never']=30
     cleanup_confirmed:bool=False
@@ -34,9 +35,8 @@ class QueueIn(StrictModel):
     expected_settings_revision:int|None=Field(default=None,ge=0)
     kind:Literal['backup','verify','cleanup']
     artifact_id:UUID|None=None
-    confirmation:Literal['执行备份','验证备份','永久清理']
+    confirmation:Confirmed
     @model_validator(mode='after')
     def valid(self):
-        if self.confirmation!={'backup':'执行备份','verify':'验证备份','cleanup':'永久清理'}[self.kind]:raise ValueError('请确认操作')
         if (self.kind=='verify')!=(self.artifact_id is not None):raise ValueError('备份标识不匹配')
         return self

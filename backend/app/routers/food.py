@@ -1,3 +1,4 @@
+from ..archive_schemas import Confirmed
 from uuid import UUID
 import uuid
 from typing import Literal
@@ -119,7 +120,7 @@ def food_fields():
 class FoodFieldsIn(StrictModel):
     expected_type_revision:int=Field(ge=1)
     expected_template_revision:int=Field(ge=1)
-    confirmation:Literal['新增可选餐厅信息字段']
+    confirmation:Confirmed
 
 @admin.post('/types/{type_id}/fields')
 def add_food_fields(type_id:UUID,d:FoodFieldsIn,db=Depends(db_dep),u=Depends(require_dynamic_blog)):

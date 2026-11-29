@@ -147,7 +147,7 @@ def test_history_restore_keeps_exact_bindings_and_auto_activity_identity(client)
     old=r['life']['activities'];bindings=r['marked_places']
     changed=write(client,'/records/'+r['id'],update_payload(r,body=BODY.replace('合成酒店','另一家合成酒店'),life=r['life']),'put')
     assert changed.status_code==200,changed.text
-    restored=client.post('/api/admin/recovery/history/'+r['id']+'/'+str(r['revision'])+'/restore',headers=csrf(client),json={'expected_revision':changed.json()['revision'],'scope':'full','confirmation':'恢复为新草稿'})
+    restored=client.post('/api/admin/recovery/history/'+r['id']+'/'+str(r['revision'])+'/restore',headers=csrf(client),json={'expected_revision':changed.json()['revision'],'scope':'full','confirmation':True})
     assert restored.status_code==200,restored.text
     data=restored.json();assert data['body']==BODY and data['life']['activities']==old and data['marked_places']==bindings
     with SessionLocal() as db:

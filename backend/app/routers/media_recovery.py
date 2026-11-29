@@ -1,3 +1,4 @@
+from ..archive_schemas import Confirmed
 import uuid
 from uuid import UUID
 from typing import Literal
@@ -18,19 +19,17 @@ class Action(StrictModel):
     items:list[BatchItem]=Field(min_length=1,max_length=100)
     action:Literal['restore','purge']
     request_key:UUID
-    confirmation:Literal['恢复图片','永久删除图片']
+    confirmation:Confirmed
     confirm_count:int=Field(ge=1,le=100)
     @model_validator(mode='after')
     def valid(self):
         if len(set(i.id for i in self.items))!=len(self.items) or self.confirm_count!=len(self.items):raise ValueError('必须确认实际图片数量且不能重复')
-        if self.confirmation!=('恢复图片' if self.action=='restore' else '永久删除图片'):raise ValueError('请确认操作')
         return self
 class Resume(StrictModel):
     action:Literal['retry','cancel']
-    confirmation:Literal['继续永久删除','取消删除']
+    confirmation:Confirmed
     @model_validator(mode='after')
     def valid(self):
-        if self.confirmation!=('继续永久删除' if self.action=='retry' else '取消删除'):raise ValueError('请确认操作')
         return self
 
 @router.get('/media-trash')
