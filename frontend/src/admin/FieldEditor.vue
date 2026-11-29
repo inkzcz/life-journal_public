@@ -12,7 +12,7 @@ function addOption(field:Field){if(!field.rules.options)field.rules.options=[];f
   <section aria-label="字段配置">
     <h3>自定义字段</h3><p class="muted">已有字段可改名、调整顺序或停用；停用会保留历史值。新增必填只影响新版本。</p>
     <div v-for="(f,index) in fields" :key="f.id||index" class="field-config">
-      <div class="actions"><strong>字段 {{index+1}}</strong><button type="button" class="quiet" :disabled="disabled||index===0" @click="move(index,-1)">上移</button><button type="button" class="quiet" :disabled="disabled||index===fields.length-1" @click="move(index,1)">下移</button><button v-if="!f.id" type="button" class="quiet" :disabled="disabled" @click="fields.splice(index,1)">移除未保存字段</button></div>
+      <div class="actions"><strong>字段 {{index+1}}</strong><a v-if="f.id" :href="'/admin/resources/field/'+f.id" target="_blank" rel="noopener">核验字段依赖（新页面）</a><button type="button" class="quiet" :disabled="disabled||index===0" @click="move(index,-1)">上移</button><button type="button" class="quiet" :disabled="disabled||index===fields.length-1" @click="move(index,1)">下移</button><button v-if="!f.id" type="button" class="quiet" :disabled="disabled" @click="fields.splice(index,1)">移除未保存字段</button></div>
       <div class="editor-meta"><label>字段名称<input v-model="f.name" required maxlength="100" :disabled="disabled" /></label>
       <label>字段种类<select aria-label="字段种类" v-model="f.kind" :disabled="disabled||!!f.id" @change="reset(f)"><option v-for="(label,key) in kinds" :key="key" :value="key">{{label}}</option></select></label></div>
       <label>字段说明<input v-model="f.description" maxlength="2000" :disabled="disabled" /></label>

@@ -39,6 +39,8 @@ def warnings(db,r):
     count=db.scalar(select(func.count()).select_from(RecordLink).join(ContentRecord,RecordLink.target_id==ContentRecord.id).where(RecordLink.source_id==r.id,ContentRecord.deleted_at.is_not(None)))
     if count:messages.append(f'{count} 个关联记录仍在回收站，关系保留但前台隐藏')
     if db.scalar(select(func.count()).select_from(NavigationItem).where(NavigationItem.record_id==r.id)):messages.append('站点导航仍引用此记录；须先移除对应导航才能永久删除')
+    from .resource_registry import config_references
+    if config_references(db,'record',r.id):messages.append('站点布局仍保留此文章或配置无法解析，须先明确解除依赖才能永久删除')
     return messages
 
 
@@ -114,6 +116,9 @@ def purge(db,r,expected):
     check_revision(r,expected)
     if db.scalar(select(NavigationItem.id).where(NavigationItem.record_id==r.id).limit(1)):
         raise HTTPException(409,'站点导航仍引用此记录，请先移除对应导航后再清理')
+    from .resource_registry import config_references
+    if config_references(db,'record',r.id):
+        raise HTTPException(409,'站点布局仍引用此记录或配置无法解析，请先核验并解除依赖后再清理')
     from ..v5_models import RecordMediaFolder,FoodOccurrence
     db.execute(delete(RecordMediaFolder).where(RecordMediaFolder.record_id==r.id))
     db.execute(delete(FoodOccurrence).where(FoodOccurrence.record_id==r.id))

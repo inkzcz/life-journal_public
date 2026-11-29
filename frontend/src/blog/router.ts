@@ -23,6 +23,7 @@ export const router=createRouter({history:createWebHistory(),routes:[
  {path:'/admin/tags',component:()=>import('../discovery/TagAdmin.vue')},
  {path:'/admin/templates',component:()=>import('../templates/TemplateAdmin.vue')},
  {path:'/admin/trash',component:()=>import('../recovery/TrashAdmin.vue')},
+ {path:'/admin/resources/:kind/:id',component:()=>import('../admin/ResourceLifecyclePage.vue')},
  {path:'/admin/history/:id',component:()=>import('../recovery/HistoryView.vue')},
  {path:'/admin/maintenance',component:()=>import('../recovery/MaintenanceAdmin.vue')},
  {path:'/admin/appearance-lab/:id?',component:()=>import('./AppearanceLab.vue')},

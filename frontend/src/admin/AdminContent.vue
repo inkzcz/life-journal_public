@@ -195,7 +195,7 @@ onUnmounted(()=>{window.removeEventListener('keydown',saveKey);alive=false;edito
       </aside>
       <article class="card admin-editor">
         <form v-if="typeDraft" @submit.prevent="saveType"><fieldset :disabled="busy"><h3>{{typeDraft.id?'编辑内容类型':'创建内容类型'}}</h3>
-          <label>类型名称<input v-model="typeDraft.name" required maxlength="100" /></label><label>稳定标识<input v-model="typeDraft.slug" required :disabled="!!typeDraft.id" maxlength="80" pattern="[a-z][a-z0-9_-]{0,79}" placeholder="英文开头，可用小写字母、数字、横线" /></label>
+          <a v-if="typeDraft.id" :href="'/admin/resources/type/'+typeDraft.id" target="_blank" rel="noopener">核验依赖、删除或停用（新页面）</a><label>类型名称<input v-model="typeDraft.name" required maxlength="100" /></label><label>稳定标识<input v-model="typeDraft.slug" required :disabled="!!typeDraft.id" maxlength="80" pattern="[a-z][a-z0-9_-]{0,79}" placeholder="英文开头，可用小写字母、数字、横线" /></label>
           <label>类型说明<textarea v-model="typeDraft.description" maxlength="2000" rows="2" /></label><label class="checks"><input v-model="typeDraft.active" type="checkbox" /> 启用类型（停用不会删除记录）</label>
           <FieldEditor :fields="typeDraft.fields" :disabled="busy" />
           <div class="actions admin-save"><button type="submit">保存类型配置</button><button v-if="typeDraft.id" type="button" class="quiet" @click="openType(typeDraft.id)">重新读取类型配置</button><span v-if="dirty" class="muted">有未保存的配置</span></div>

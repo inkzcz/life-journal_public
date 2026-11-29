@@ -96,6 +96,8 @@ def media_usage(db,id):
     from ..album_models import Album, AlbumPhoto
     for album in db.scalars(select(Album).outerjoin(AlbumPhoto,AlbumPhoto.album_id==Album.id).where((AlbumPhoto.media_id==id)|(Album.cover_id==id)).distinct()):
         results.append({'id':album.id,'title':album.name,'kind':'手工相册','category':'system','active':False})
+    from .resource_registry import config_references
+    results.extend(config_references(db,'media',id))
     return results
 
 def assert_media_unused(db,id,*,allow_history=False):

@@ -1143,9 +1143,10 @@
       "path": "backend/app/main.py",
       "classification": "owner-declared-project-material",
       "evidence": [
-        "J001"
+        "J001",
+        "V514001"
       ],
-      "sha256_canonical": "362b6fc8d59e37c2b92f71126b8f9cbc10bfd64bbde425fa9a2fbfce98607984"
+      "sha256_canonical": "b88e9d0400cbe68619ac4ad1754ee10752968a9045918731e20ed87569dd83e1"
     },
     {
       "path": "backend/app/maintenance_health.py",
@@ -1411,6 +1412,14 @@
         "V514001"
       ],
       "sha256_canonical": "bac767f634bb7cce158f37db3e97565dc4bf6bfa670f7d1000c7b44962cd4d1c"
+    },
+    {
+      "path": "backend/app/routers/resource_registry.py",
+      "classification": "owner-declared-project-material",
+      "evidence": [
+        "V514001"
+      ],
+      "sha256_canonical": "6802557dcdfee8749ef6bc04ce702e92d4ae48523e584a7c5a2e3adc9fb5a339"
     },
     {
       "path": "backend/app/routers/setup.py",
@@ -1717,7 +1726,7 @@
         "P017",
         "V514001"
       ],
-      "sha256_canonical": "c0de23c2f596f514910ce0e9c93d8e080f59ea5b91b6feb835962ad58304eb26"
+      "sha256_canonical": "ca835bbba3fbc7b74d3dc55eb790f4862c7738a333e89182421b6ab21e461384"
     },
     {
       "path": "backend/app/services/resource_lifecycle.py",
@@ -1728,6 +1737,14 @@
       "sha256_canonical": "63fa5f6baa50d18e9174bb535dbe00f72d9df34a13b33ed2438c53ba1e75056c"
     },
     {
+      "path": "backend/app/services/resource_registry.py",
+      "classification": "owner-declared-project-material",
+      "evidence": [
+        "V514001"
+      ],
+      "sha256_canonical": "8152cabae1d153c07a942cc459770ae13c2750a129d67f564b3f485cf5875f5b"
+    },
+    {
       "path": "backend/app/services/resource_usage.py",
       "classification": "owner-declared-project-material",
       "evidence": [
@@ -1735,7 +1752,7 @@
         "P017",
         "V514001"
       ],
-      "sha256_canonical": "a4feb0b423e2df8f170b9537fc15b77396748b03ffea27e4646bb7f0df3b92fe"
+      "sha256_canonical": "f2da56cc9e77b087718f5db5286dcae0f5aa2d0c06cbb1b0a5d2f2358ac2745e"
     },
     {
       "path": "backend/app/services/tags.py",
@@ -1999,7 +2016,7 @@
       "evidence": [
         "V514001"
       ],
-      "sha256_canonical": "7018f0182fa323bb964b067e92f5e9d03ca517a935544bcc4341f16fe9b17264"
+      "sha256_canonical": "2e4c911487377febfed0e2678e4cda1e18bc25bb26ded12df997f30318667715"
     },
     {
       "path": "docs/development/v5.1.14-requirements.md",
@@ -2418,7 +2435,7 @@
         "V513001",
         "V514001"
       ],
-      "sha256_canonical": "5b0c2d32cd6f450a191da2e7c8e2a339fe2823a6b113577010eec8261b947f17"
+      "sha256_canonical": "b2d47c0f9a985028ba8db8f985ab5f11b7ce19169848b09c793e8fb3943bf190"
     },
     {
       "path": "frontend/src/admin/Archive.test.ts",
@@ -2436,7 +2453,7 @@
         "J001",
         "V514001"
       ],
-      "sha256_canonical": "05ca19145d73c2bce3557cf9d6c1a618ef353c631eac40535ba620c76f933b45"
+      "sha256_canonical": "25e7cd7cb878f25b3fcf809c2265f61acb4b46b135cb691f2c2a36c5f594a8c5"
     },
     {
       "path": "frontend/src/admin/ArticleIdentity.test.ts",
@@ -2483,17 +2500,19 @@
       "path": "frontend/src/admin/FieldEditor.vue",
       "classification": "owner-declared-project-material",
       "evidence": [
-        "J001"
+        "J001",
+        "V514001"
       ],
-      "sha256_canonical": "29f96a4182fdb7efb90067e32a47bb150436d5ef5c56adcc7e7bd6d7d5a28964"
+      "sha256_canonical": "87b34d47ac4fd93096b82c5cc558f49f0764be0e5669e37af25e6a5bb248276c"
     },
     {
       "path": "frontend/src/admin/FolderManager.vue",
       "classification": "owner-declared-project-material",
       "evidence": [
-        "J001"
+        "J001",
+        "V514001"
       ],
-      "sha256_canonical": "1f56643a2f651a10665a68202b9f096886af77b47e3ae50c36586f652b2789b9"
+      "sha256_canonical": "e3ed2ed18ab326f8128b5132e16dff88ebd5f3a57535dcc60d67e76b838916e4"
     },
     {
       "path": "frontend/src/admin/FolderSelect.vue",
@@ -2607,6 +2626,22 @@
       "sha256_canonical": "6434dee3a0c5cb56115f776f0d50c8bf606d1ca660c435867960527d1f802626"
     },
     {
+      "path": "frontend/src/admin/ResourceLifecyclePage.test.ts",
+      "classification": "owner-declared-project-material",
+      "evidence": [
+        "V514001"
+      ],
+      "sha256_canonical": "b594637cd8e713887b08632a3d1163e48c46f52f97512babddcd1edf6db0be54"
+    },
+    {
+      "path": "frontend/src/admin/ResourceLifecyclePage.vue",
+      "classification": "owner-declared-project-material",
+      "evidence": [
+        "V514001"
+      ],
+      "sha256_canonical": "086392ec10a4d0d74e0a008211fee358dba7f081fbd44771efca5c24d6571b32"
+    },
+    {
       "path": "frontend/src/admin/ResourceManager.vue",
       "classification": "owner-declared-project-material",
       "evidence": [
@@ -2615,15 +2650,16 @@
         "V513001",
         "V514001"
       ],
-      "sha256_canonical": "39c8b6b0f7630d6f1c951f9e4cf2fdc98e7b7f61b2f4ad4eafb0b7ebce24264e"
+      "sha256_canonical": "0b6e6cd2c034f021e59c968a78e9e952ab0ec8eb22e2766574d3b6c05836418a"
     },
     {
       "path": "frontend/src/admin/ResourceReferences.test.ts",
       "classification": "project-original-source",
       "evidence": [
-        "P017"
+        "P017",
+        "V514001"
       ],
-      "sha256_canonical": "9ab40339cc4b1c792e6e04da72e157ccfac4d5f33b81d0d4e8a734a4c8fd391a"
+      "sha256_canonical": "650c0a39c1e65d4658027169747cd18fd48933f4d9c212bb00623056f43c9443"
     },
     {
       "path": "frontend/src/admin/ResourceReferences.vue",
@@ -2632,7 +2668,7 @@
         "P017",
         "V514001"
       ],
-      "sha256_canonical": "441c73bba0aad83dc3798169bf3a6615071675abfac241fad4dafb86dded8ad7"
+      "sha256_canonical": "af4595bc3af3bb79544ae7fbe44255b449e42688bea28bd0d0ce6429d8e354f9"
     },
     {
       "path": "frontend/src/admin/ValueInput.vue",
@@ -2651,7 +2687,7 @@
         "V513001",
         "V514001"
       ],
-      "sha256_canonical": "cc5cf35291e68aea8c3cca4b3c92f818529cd9e0703c165e3a3155d69f524381"
+      "sha256_canonical": "3a23648aa9fe96d67c04c3349b41856ac20644259471394befd34f7d4c081cbe"
     },
     {
       "path": "frontend/src/admin/mediaRequests.ts",
@@ -2826,9 +2862,10 @@
       "evidence": [
         "J001",
         "P008",
-        "P017"
+        "P017",
+        "V514001"
       ],
-      "sha256_canonical": "d9344118f792151629550d747e1d2c79aa4ab024706367efeadd2b992dbca41a"
+      "sha256_canonical": "5f0cd17d5918ce8ca1df04705e580ae29348b039da818fe3a097181f4bfa9e82"
     },
     {
       "path": "frontend/src/blog/TemplateRenderer.vue",
@@ -2908,9 +2945,10 @@
       "classification": "owner-declared-project-material",
       "evidence": [
         "J001",
-        "V513001"
+        "V513001",
+        "V514001"
       ],
-      "sha256_canonical": "d424134304f3c2b1b201ef1d51ba11d81f8e0574e8b25abc4e42f67b867edf11"
+      "sha256_canonical": "0945cfa0d137371d8e26f9bfbde6d090fb6847a31cc666dacf1b93291699dab6"
     },
     {
       "path": "frontend/src/blog/siteText.ts",
@@ -3043,9 +3081,10 @@
       "path": "frontend/src/discovery/TagAdmin.vue",
       "classification": "owner-declared-project-material",
       "evidence": [
-        "J001"
+        "J001",
+        "V514001"
       ],
-      "sha256_canonical": "861d9b9e308b3f6ee662cdf2a11a7d340895beeb0167e0feeec884940a23e229"
+      "sha256_canonical": "03e1d54cc220cb7c74e9fe63be2e963887ce9c4a7c60bf1828ffdddd632ca252"
     },
     {
       "path": "frontend/src/discovery/TagPicker.vue",
@@ -3342,9 +3381,10 @@
       "path": "frontend/src/life/PhotoStream.vue",
       "classification": "owner-declared-project-material",
       "evidence": [
-        "J001"
+        "J001",
+        "V514001"
       ],
-      "sha256_canonical": "cb9998bcf68ed4baed4f505c4fa97ef6e080b06f247495a120bf38cc14357c2c"
+      "sha256_canonical": "d0d253e62e665ce9b9990062bc030452ec42ccfe5e06bca22736672c7b272bc5"
     },
     {
       "path": "frontend/src/life/PlaceMap.vue",
@@ -3731,9 +3771,10 @@
       "path": "frontend/src/templates/TemplateAdmin.vue",
       "classification": "owner-declared-project-material",
       "evidence": [
-        "J001"
+        "J001",
+        "V514001"
       ],
-      "sha256_canonical": "9cad15cd9d6f48c449bfb7e64c1d3c4e0909495770543805b911a31d8b3a9deb"
+      "sha256_canonical": "b499128aa44680b6ae5e20813f89902081b8addcacc2f064f15cdffba8691d18"
     },
     {
       "path": "frontend/src/templates/Templates.test.ts",
@@ -5191,7 +5232,7 @@
       "evidence": [
         "V514001"
       ],
-      "sha256_canonical": "4e3df8e3fed9c394480bea9574f80437d311af8640bf49b6c39d940a53819ccf"
+      "sha256_canonical": "e95f2d3e26b8cc53f69bfcd62121224b5b1be36414587c669a0378fc167afe74"
     },
     {
       "path": "tests/browser_v512.py",
@@ -6203,6 +6244,14 @@
         "V514001"
       ],
       "sha256_canonical": "e3139e744c7626da092f641000e47cd457aa781eb5bbc1fce37f5ac4abca472b"
+    },
+    {
+      "path": "tests/test_resource_registry_v514.py",
+      "classification": "owner-declared-project-material",
+      "evidence": [
+        "V514001"
+      ],
+      "sha256_canonical": "8a8356e3e74663da8c10e9e29abb76ddcba0c0427ae0fd0e65debebf1e63c101"
     },
     {
       "path": "tests/test_same_schema_upgrade_harness.py",

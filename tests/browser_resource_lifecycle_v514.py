@@ -47,13 +47,31 @@ def main():
         page.goto(origin+'/admin/help',wait_until='networkidle')
         transformed=page.request.get(origin+'/src/writing/WritePage.vue');assert transformed.ok
         router_url=re.search(r'''from\s*["']([^"']*vue-router[^"']+)["']''',transformed.text());assert router_url
-        page.evaluate('''async routerUrl=>{const {createApp,h}=await import('/node_modules/.vite/deps/vue.js');const {createRouter,createMemoryHistory}=await import(routerUrl);const {default:Host}=await import('/src/ui/ConfirmHost.vue');document.getElementById('app').__vue_app__?.unmount();window.__mountResource=async(path,props,route)=>{window.__resourceApp?.unmount();const {default:Component}=await import(path);const router=createRouter({history:createMemoryHistory(),routes:[{path:'/admin/history/:id',component:{template:'<div/>'}},{path:'/:all(.*)*',component:{template:'<div/>'}}]});await router.push(route);await router.isReady();window.__resourceApp=createApp({render:()=>h('main',{class:'container'},[h(Component,props),h(Host)])}).use(router);window.__resourceApp.mount('#app')}}''',router_url.group(1))
+        page.evaluate('''async routerUrl=>{const {createApp,h}=await import('/node_modules/.vite/deps/vue.js');const {createRouter,createMemoryHistory}=await import(routerUrl);const {default:Host}=await import('/src/ui/ConfirmHost.vue');document.getElementById('app').__vue_app__?.unmount();window.__mountResource=async(path,props,route)=>{window.__resourceApp?.unmount();const {default:Component}=await import(path);const router=createRouter({history:createMemoryHistory(),routes:[{path:'/admin/resources/:kind/:id',component:{template:'<div/>'}},{path:'/admin/history/:id',component:{template:'<div/>'}},{path:'/:all(.*)*',component:{template:'<div/>'}}]});await router.push(route);await router.isReady();window.__resourceApp=createApp({render:()=>h('main',{class:'container'},[h(Component,props),h(Host)])}).use(router);window.__resourceApp.mount('#app')}}''',router_url.group(1))
         def mount(component,props=None,route='/admin/content'):
             page.evaluate('([path,props,route])=>window.__mountResource(path,props,route)',[component,props or {},route])
         def approve():
             dialog=page.get_by_role('dialog',name='确认操作',exact=True);dialog.wait_for()
             assert dialog.locator('input').count()==0 and page.evaluate('document.activeElement.textContent')=='取消操作'
             dialog.get_by_role('button',name='确认操作',exact=True).click();dialog.wait_for(state='hidden')
+        unused=api('/admin/content/types',{'name':'合成无引用类型','slug':'synthetic-unused-'+uuid.uuid4().hex,'fields':[]})
+        mount('/src/admin/ResourceLifecyclePage.vue',route='/admin/resources/type/'+unused['id'])
+        page.get_by_role('heading',name=unused['name'],exact=True).wait_for()
+        page.get_by_role('button',name='删除此资源',exact=True).click()
+        dialog=page.get_by_role('dialog',name='确认操作',exact=True);dialog.wait_for()
+        dialog.get_by_role('button',name='取消操作',exact=True).click()
+        assert api('/admin/resources/type/'+unused['id'])['actions']['delete']
+        page.get_by_role('button',name='删除此资源',exact=True).click();approve()
+        page.get_by_text('已删除本资源；共享内容和原历史未改写。',exact=True).wait_for()
+        api('/admin/resources/type/'+unused['id'],expected=404)
+        mount('/src/admin/ResourceLifecyclePage.vue',route='/admin/resources/type/'+type_['id'])
+        page.get_by_role('heading',name=type_['name'],exact=True).wait_for()
+        assert page.get_by_role('button',name='删除此资源',exact=True).is_disabled()
+        for width in (1440,390):
+            page.set_viewport_size({'width':width,'height':1000})
+            assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+            page.screenshot(path=str(args.output/f'resource-structural-dependencies-{width}.png'))
+        page.set_viewport_size({'width':1440,'height':1000})
         mount('/src/admin/ResourceManager.vue',{'mode':'media'})
         page.locator('button.resource-item').filter(has_text=media['filename']).first.click()
         page.locator('summary').filter(has_text='历史版本引用：1').wait_for()
@@ -93,6 +111,6 @@ def main():
         again=api('/admin/content/records/'+first['id'],{**{k:restored[k] for k in ['schema_version','title','body','display_date','status','values']},'expected_revision':restored['revision']},'PUT');assert again['body']==restored['body']
         assert api('/admin/archive/places?q='+entry['name'])['total']==0
         assert not errors,errors;assert not blocked,blocked
-        result={'browser':browser.version,'api':'actual loopback FastAPI, real disposable synthetic SQLite schema0023','synthetic_only':True,'history_only_click_cancel_and_delete':True,'physical_media_purge':True,'place_tombstone_not_revived':True,'explicit_recovery_choices':True,'draft_resave_and_card_identity':True,'original_snapshot_unchanged':True,'screenshots':sorted(p.name for p in args.output.glob('*.png'))}
+        result={'browser':browser.version,'api':'actual loopback FastAPI, real disposable synthetic SQLite schema0023','synthetic_only':True,'generic_resource_cas_delete_cancel_and_structural_protection':True,'history_only_click_cancel_and_delete':True,'physical_media_purge':True,'place_tombstone_not_revived':True,'explicit_recovery_choices':True,'draft_resave_and_card_identity':True,'original_snapshot_unchanged':True,'screenshots':sorted(p.name for p in args.output.glob('*.png'))}
         (args.output/'browser-results.json').write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n');print(json.dumps(result));browser.close()
 if __name__=='__main__':main()
