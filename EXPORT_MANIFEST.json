@@ -540,7 +540,7 @@
     },
     {
       "path": "backend/app/services/card_places.py",
-      "sha256": "7edb856603fbc06309ecfa47ca1f4538fe8cbc4923bbb5d0c05a9dd6620fae80"
+      "sha256": "0b8a99594bf999359009cc45365ccdcdef9b0f3a6795f8d49a8f7d3147dc2dab"
     },
     {
       "path": "backend/app/services/content.py",
@@ -764,11 +764,11 @@
     },
     {
       "path": "docs/development/v5.1.14-progress.md",
-      "sha256": "e75d9225c4c85cf38db09c2ddf368d00636c8596865316f2488dcc131ca00a42"
+      "sha256": "45c5bf42a32b473391c0b0483a6f5fbbdce9e3b74dc0f38b701fdf4d1b12acd1"
     },
     {
       "path": "docs/development/v5.1.14-requirements.md",
-      "sha256": "05d94b7f284632083d614337462e20179707fbae91a883bb69f6c88b1ca0f974"
+      "sha256": "b8caafed2e1671e27753da539b7352111ab28d56205f7d64d57ab84919cd24fd"
     },
     {
       "path": "docs/editor-v5.1.13.md",
@@ -940,7 +940,7 @@
     },
     {
       "path": "frontend/src/admin/AdminContent.vue",
-      "sha256": "5f333a6a979c117abda4ecb5c060ffb8e797f21c70babbd3371307ff95b3a9e9"
+      "sha256": "657879657ff33588540939762e47c02e1c848079939663f2b67971fdc47ab4b6"
     },
     {
       "path": "frontend/src/admin/Archive.test.ts",
@@ -1056,11 +1056,11 @@
     },
     {
       "path": "frontend/src/admin/saveSession.test.ts",
-      "sha256": "1f255ca3f019a6f641723128ebc0913e1d1ae4ca310891ba2549108de3114c4a"
+      "sha256": "f564e5fc93a46efdad5f0cd94ae05f6c88d4f65b0f27bad80c6bdcb10bd890ae"
     },
     {
       "path": "frontend/src/admin/saveSession.ts",
-      "sha256": "1ab3c79867577a86177671ee2dfe68c895f692bfcc065660490784481303de44"
+      "sha256": "2ebd50bd936f0626d1910f08f3843e6af696d8feb7c577ce4b36636b79748e6c"
     },
     {
       "path": "frontend/src/admin/types.ts",
@@ -1476,7 +1476,7 @@
     },
     {
       "path": "frontend/src/reading/modes.test.ts",
-      "sha256": "026e8c5fe66cb2f0fc3908a6c751396dd0a47135709fb7c584df6c541bd4dbbb"
+      "sha256": "4dfaa04c3bf47b2fc6e5afefb94c7b1ac9ea429b2c838a12484cb3487105a4aa"
     },
     {
       "path": "frontend/src/reading/reading.test.ts",
@@ -1636,7 +1636,7 @@
     },
     {
       "path": "frontend/src/writing/BodyEditor.vue",
-      "sha256": "559443ed79e5e3e8d8d59571fc55fb2ed95126889a2cae9b0e00aced07e24586"
+      "sha256": "861e3e672b2887b40e3be9f21ece67543d6c9c66fe625c5a72b0334181029470"
     },
     {
       "path": "frontend/src/writing/BodyNavigation.test.ts",
@@ -1745,6 +1745,14 @@
     {
       "path": "frontend/src/writing/ModuleIcon.vue",
       "sha256": "004d8b0a61e33143b98b7c6c9c78ff208fc628ed55b4610e792a74bffd6b3578"
+    },
+    {
+      "path": "frontend/src/writing/PlaceIdentityConflict.test.ts",
+      "sha256": "55ae87e8691a34ad8e0bd2dc8654930a7d7b707fc7dc325922d3d8e88351ff26"
+    },
+    {
+      "path": "frontend/src/writing/PlaceIdentityConflict.vue",
+      "sha256": "684f5dee23f0f4292aaea94fc20fe9e28c3a5d880e87027a56df98fcbfd3bbe8"
     },
     {
       "path": "frontend/src/writing/PlaceSuggest.vue",
@@ -2183,6 +2191,10 @@
       "sha256": "61e6d415f7e5c075a1e1a3d9b08d399737fe312b6cb5f3c5ac74b8b379dcf962"
     },
     {
+      "path": "tests/browser_card_save_v514.py",
+      "sha256": "23e3bb1544578e5a2be766908ebadc679c6832218c3eb014be4eb990b6dcf153"
+    },
+    {
       "path": "tests/browser_editor_media_v513.py",
       "sha256": "7f94f767786d5972e163631dfce137f03ee4594ac11ce8dc35eb0241e9cd3412"
     },
@@ -2339,6 +2351,10 @@
       "sha256": "369cfe371eb8699a4a30b3e1593ea43f868969232e36de4bf07df2746fec2027"
     },
     {
+      "path": "tests/test_card_identity_v514.py",
+      "sha256": "6b47508a5840e623aba5a46864f41e51065409da0b746f1f748fdeb9bc6b6ad2"
+    },
+    {
       "path": "tests/test_card_image_defaults.py",
       "sha256": "87781c85b9e8cad745afbb7d93ee978c9519f5b285d56390149a25011268c0a6"
     },
@@ -2472,7 +2488,7 @@
     },
     {
       "path": "tests/test_heif_upload.py",
-      "sha256": "34bf4448bc52ab386e8464961bac8954ac9b4b2e0bc8e38b8458b9e5451ee8f5"
+      "sha256": "874b56d92ca5e2c40059c6596bf8730015146ed0f2d01a849cb9db2d05e12f34"
     },
     {
       "path": "tests/test_image_private_keys.py",
@@ -4396,7 +4412,7 @@
     },
     {
       "path": "third_party/source-review.json",
-      "sha256": "c9b189bc35012cfc69eeb80dc17392070b3ab2c7b39916adf87f422b2ce178b9"
+      "sha256": "1c8764896461ba72309fd7e3b038bfbbf7c4e75c87f0215ce203f4a798b1c770"
     },
     {
       "path": "third_party/source-scope.json",

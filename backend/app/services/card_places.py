@@ -28,7 +28,13 @@ def resolve(db,record):
         fields=dict(value['fields']);previous=old.get(value['id']);pid=fields.get('place_id');decision=fields.get('place_resolution','')
         def conflict(message):
             candidates=[{key:getattr(p,key) for key in ('id','name','city','region','address','category','active')} for p in catalog.get(norm(value['name']),[])]
-            raise HTTPException(422,{'message':message+'；当前草稿保留，请选择具体地点或明确创建新身份','code':'card-place-identity','entry_id':value['id'],'candidates':candidates[:50]})
+            prior_id=previous['fields'].get('place_id') if previous else fields.get('place_id')
+            original=db.get(Place,canonical(db,prior_id)) if prior_id else None
+            before=previous or {'name':original.name if original else '', 'fields':{k:getattr(original,k) if original else '' for k in ('city','region','address')}}
+            changes=[{'field':'name','before':before['name'],'after':value['name']}] if norm(before['name'])!=norm(value['name']) else []
+            changes.extend({'field':key,'before':before['fields'].get(key,''),'after':fields.get(key,'')} for key in ('city','region','address') if norm(before['fields'].get(key,''))!=norm(fields.get(key,'')))
+            label={'l':'地点','f':'美食','h':'住宿'}[value['kind']]
+            raise HTTPException(422,{'message':message+'（'+label+'：'+value['name']+'）；当前草稿保留，请选择具体地点或明确创建新身份','code':'card-place-identity','entry_id':value['id'],'entry_name':value['name'],'entry_kind':value['kind'],'entry_kind_name':label,'original_place':{key:getattr(original,key) for key in ('id','name','city','region','address')} if original else None,'changed_fields':changes,'actions':['locate','select_existing','create_new'],'candidates':candidates[:50]})
         if any(len(fields.get(key,''))>limit for key,limit in [('country',100),('city',100),('region',100),('address',500),('place_category',100)]):conflict('地点基础信息超过长度限制')
         token=fields.get('place_request_id')
         if not pid and token and token in intents:
@@ -37,7 +43,7 @@ def resolve(db,record):
             pid=same.id
         fresh_intent=decision=='new' and previous and token!=previous['fields'].get('place_request_id')
         if not pid and previous and previous['fields'].get('place_id') and not fresh_intent:
-            unchanged=value['name']==previous['name'] and all(fields.get(k,'')==previous['fields'].get(k,'') for k in ('city','region','address'))
+            unchanged=norm(value['name'])==norm(previous['name']) and all(norm(fields.get(k,''))==norm(previous['fields'].get(k,'')) for k in ('city','region','address'))
             if not unchanged and decision!='selected':conflict('旧卡片身份信息改变，需要明确选择地点')
             if unchanged:pid=previous['fields']['place_id']
         if pid:

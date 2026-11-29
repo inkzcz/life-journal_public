@@ -17,7 +17,7 @@ type Options<T> = {
 // No content is written to localStorage, URLs or background unload requests.
 export function createSaveSession<T>(options: Options<T>) {
   const state = reactive({ status: 'unchanged' as SaveStatus, confirmed: '', revision: 0,
-    saving: false, paused: false, message: '', code: 0, completedAt: '', uncertainCreation: false })
+    saving: false, paused: false, message: '', code: 0, completedAt: '', uncertainCreation: false, detail: null as unknown })
   let generation = 0, disposed = false
   let timer: ReturnType<typeof setTimeout> | undefined
   let controller: AbortController | undefined
@@ -26,7 +26,7 @@ export function createSaveSession<T>(options: Options<T>) {
   function begin(snapshot: string, revision: number) {
     generation++; cancelTimer(); controller?.abort(); controller = undefined
     Object.assign(state, { status: 'unchanged', confirmed: snapshot, revision, saving: false,
-      paused: false, message: '', code: 0, completedAt: '', uncertainCreation: false })
+      paused: false, message: '', code: 0, completedAt: '', uncertainCreation: false, detail: null as unknown })
   }
   function changed() {
     cancelTimer()
@@ -47,7 +47,7 @@ export function createSaveSession<T>(options: Options<T>) {
     cancelTimer()
     const key = generation, sent = options.snapshot(), revision = state.revision
     const isNew = !options.identity(), abort = new AbortController()
-    controller = abort; state.saving = true; state.status = 'saving'; state.message = ''; state.code = 0
+    controller = abort; state.saving = true; state.status = 'saving'; state.message = ''; state.code = 0; state.detail = null
     let timeout: ReturnType<typeof setTimeout> | undefined
     try {
       const deadline = new Promise<never>((_, reject) => {
@@ -61,7 +61,7 @@ export function createSaveSession<T>(options: Options<T>) {
       return true
     } catch (error: any) {
       if (disposed || key !== generation) return false
-      state.code = Number(error?.status || 0); state.paused = true
+      state.code = Number(error?.status || 0); state.paused = true; state.detail = error?.detail ?? null
       state.status = state.code === 409 ? 'conflict' : 'error'
       state.uncertainCreation = isNew && (!state.code || state.code >= 500)
       state.message = state.code === 409 ? '发生编辑冲突。已暂停自动保存，本页输入保留；请比较并重新读取服务器版本。'
