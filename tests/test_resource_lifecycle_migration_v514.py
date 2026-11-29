@@ -36,9 +36,28 @@ def test_released_schema22_all_original_values_and_media_survive(migration_db,tm
     additions={'places':{'branch_name','deleted_at'},'media_assets':{'purged_at'},'media_purge_operations':{'allow_history'}}
     for name,extra in additions.items():
         assert {c['name'] for c in inspect(bind).get_columns(name)}==set(released[name])|extra
-    # Auto-migration eligibility is not granted merely because DDL works. The
-    # source/backup/independent restore qualification must be completed separately.
-    with pytest.raises(GateError):approved('0022_lodging_cards',HEAD)
+    # This exact edge is now qualified by real PG17 dump + two independent
+    # restores, not just successful DDL. Older unreviewed starts remain denied.
+    approved('0022_lodging_cards',HEAD)
+    with pytest.raises(GateError):approved('0015_travel_editing',HEAD)
     with pytest.raises(RuntimeError,match='禁止删除经历及历史正文'):
         with bind.begin() as con:command.downgrade(config(con),'0022_lodging_cards')
     assert rows(bind,columns=released)==before
+
+
+def test_registered_edge_matches_actual_qualification_and_never_changes_older_approvals():
+    import hashlib,json
+    from pathlib import Path
+    from app.auto_migrate import APPROVED
+    root=Path(__file__).resolve().parents[1]
+    report=json.loads((root/'docs/development/v5.1.14/resource-migration-qualification.json').read_text())
+    migration=root/'backend/alembic/versions/0023_resource_lifecycle.py'
+    assert report['migration_sha256']==hashlib.sha256(migration.read_bytes()).hexdigest()
+    assert report['source_schema']=='0022_lodging_cards' and report['target_schema']==HEAD
+    for key in ('actual_pg_dump_and_independent_restore','post_upgrade_dump_and_second_independent_restore','all_preexisting_columns_and_sequences_preserved','media_copy_checksums','schema_verification'):assert report[key]=='passed'
+    assert report['source_read_only_role_denied_update'] and report['source_fingerprint_unchanged'] and report['production_or_nas_accessed'] is False
+    edge={'0023_resource_lifecycle.py':report['migration_sha256']}
+    assert APPROVED[('0022_lodging_cards',HEAD)]==edge
+    for start in ('0016_markdown_travel','0017_v5_organization','0018_content_exchange','0021_anniversary_calendar'):
+        assert APPROVED[(start,HEAD)]=={**APPROVED[(start,'0022_lodging_cards')],**edge}
+        assert '0023_resource_lifecycle.py' not in APPROVED[(start,'0022_lodging_cards')]

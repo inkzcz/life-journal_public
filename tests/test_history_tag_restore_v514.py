@@ -13,7 +13,11 @@ def test_history_tag_choice_preserves_deleted_identity_and_original_snapshot(cli
     old=tag('合成已删除-'+uuid.uuid4().hex[:6]);target=tag('合成替换-'+uuid.uuid4().hex[:6])
     created=write(client,'/records',record_payload(make_type(client),tag_ids=[old['id']])).json()
     current=write(client,'/records/'+created['id'],update_payload(created,tag_ids=[]),'put').json()
-    deleted=client.delete('/api/admin/tags/'+old['id'],headers=csrf(client));assert deleted.status_code==200,deleted.text
+    assert client.delete('/api/admin/tags/'+old['id'],headers=csrf(client)).status_code==409
+    state=client.get('/api/admin/resources/tag/'+old['id']).json();assert state['usage_counts']['history']==1
+    endpoint='/api/admin/resources/tag/'+old['id']+'/delete'
+    assert client.post(endpoint,headers=csrf(client),json={'expected_digest':state['digest'],'confirmation':True}).status_code==409
+    deleted=client.post(endpoint,headers=csrf(client),json={'expected_digest':state['digest'],'confirmation':True,'allow_history':True});assert deleted.status_code==200,deleted.text
     with SessionLocal() as db:snapshot=copy.deepcopy(db.get(RecordRevision,(created['id'],1)).snapshot)
     endpoint='/api/admin/recovery/history/'+created['id']+'/1'
     preview=client.get(endpoint).json();assert preview['missing_resources']['content'][0]['kind']=='tag'

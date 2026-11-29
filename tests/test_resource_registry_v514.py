@@ -144,3 +144,16 @@ def test_layout_markdown_media_and_featured_article_protect_real_sources(client)
             if before is None:db.delete(config)
             else:config.value=before
             db.commit()
+
+
+def test_tag_alias_is_a_real_identity_dependency_not_disposable_owned_metadata(client):
+    from app.tag_models import Tag
+    target_id,alias_id=str(uuid.uuid4()),str(uuid.uuid4())
+    with SessionLocal() as db:
+        db.add(Tag(id=target_id,name='合成目标标签',normalized_name='合成目标标签-'+target_id));db.flush()
+        db.add(Tag(id=alias_id,name='合成旧别名',normalized_name='合成旧别名-'+alias_id,merged_into=target_id));db.commit()
+    info=inspect(client,'tag',target_id)
+    assert info['usage_counts']['system']==1 and not info['actions']['delete']
+    assert act(client,'tag',target_id,info,allow_history=True).status_code==409
+    assert client.delete('/api/admin/tags/'+target_id,headers=csrf(client)).status_code==409
+    with SessionLocal() as db:assert db.get(Tag,alias_id).merged_into==target_id and db.get(Tag,target_id).deleted_at is None

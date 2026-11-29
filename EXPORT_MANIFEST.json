@@ -228,7 +228,7 @@
     },
     {
       "path": "backend/app/auto_migrate.py",
-      "sha256": "d4bd4da59c080eff56961fa12f06b414aa357a7e68e986c2891894fb608b8cf5"
+      "sha256": "245b939d76247fbb206384884824b0f372c1031ad447adaebc03d7f4ae50b171"
     },
     {
       "path": "backend/app/backup.py",
@@ -520,7 +520,7 @@
     },
     {
       "path": "backend/app/routers/tags.py",
-      "sha256": "b50b2d1976d51bbc0a2c4d2ad732573eccf88b3dd65c9c9df813634c1489de11"
+      "sha256": "6f8ea6cebec4de49dd35b7b474982dca88f97fec8cba189c3bbfd5879313eebd"
     },
     {
       "path": "backend/app/routers/templates.py",
@@ -632,7 +632,7 @@
     },
     {
       "path": "backend/app/services/media_recovery.py",
-      "sha256": "7ea6db83bf4d7750c8fd96abe696da89c4a1932f9160b771c9758f36e466a773"
+      "sha256": "95e8866ca6f7786cb1136669075539346d9bd126f3e58e7e4d0e81fea501d1d9"
     },
     {
       "path": "backend/app/services/organization.py",
@@ -648,7 +648,7 @@
     },
     {
       "path": "backend/app/services/places.py",
-      "sha256": "eee07c7aaa737665ef6500e4d87ba3dfeae75765c1072de202d1e155954adf9b"
+      "sha256": "c1eb0f481eb3ff53455f5664ef2d97ca39165aeb781f7733418ecc6d90aaefef"
     },
     {
       "path": "backend/app/services/record_mode.py",
@@ -664,7 +664,7 @@
     },
     {
       "path": "backend/app/services/resource_registry.py",
-      "sha256": "8152cabae1d153c07a942cc459770ae13c2750a129d67f564b3f485cf5875f5b"
+      "sha256": "ebdadc01bcbb7af4e31cd58a472522db970c4a09983f16f7acfb725d5bf50002"
     },
     {
       "path": "backend/app/services/resource_usage.py",
@@ -788,15 +788,19 @@
     },
     {
       "path": "docs/development/v5.1.14-progress.md",
-      "sha256": "27adfe4022c9d52992bc6e4067b89ea292475a30ca5fcc79d579e94096e9f7d5"
+      "sha256": "9f0ea0aeed93153b4879d93f129bc600dce23d02448413247f5717dcb7a54700"
     },
     {
       "path": "docs/development/v5.1.14-requirements.md",
-      "sha256": "cfbb830cff73da331a7c27b296553148b8b9bf5159fcc3b334eec78e490aa922"
+      "sha256": "b85b734c00fd48375eae6166ed0b154560750a25e24751936287d2ab634ed582"
     },
     {
       "path": "docs/development/v5.1.14-validation.md",
       "sha256": "304439621fa445450989c90049c0a57d34de0d6161f841f45b5caf62d2fa3aa4"
+    },
+    {
+      "path": "docs/development/v5.1.14/resource-migration-qualification.json",
+      "sha256": "6022c5fbc1324aba54e8345f13bbff88c34e78c0c0847f931be8678c81cf324a"
     },
     {
       "path": "docs/editor-v5.1.13.md",
@@ -1272,7 +1276,11 @@
     },
     {
       "path": "frontend/src/discovery/TagAdmin.vue",
-      "sha256": "03e1d54cc220cb7c74e9fe63be2e963887ce9c4a7c60bf1828ffdddd632ca252"
+      "sha256": "81194e15fd0fbd42ee46879e12aa07a99dd91afaee2daa0f95014f990c84fdf4"
+    },
+    {
+      "path": "frontend/src/discovery/TagLifecycle.test.ts",
+      "sha256": "ba72f8799cad1efd71a5a7495b1958478f4f61d9ad41ae699ecb0e0bfe353ace"
     },
     {
       "path": "frontend/src/discovery/TagPicker.vue",
@@ -1416,7 +1424,7 @@
     },
     {
       "path": "frontend/src/life/PhotoStream.vue",
-      "sha256": "d0d253e62e665ce9b9990062bc030452ec42ccfe5e06bca22736672c7b272bc5"
+      "sha256": "b9fdc1f2ce89560b0936a5ccac8f69c50fd059207cfc40d40baa44ba88d4bc7f"
     },
     {
       "path": "frontend/src/life/PlaceGroupList.test.ts",
@@ -2359,6 +2367,10 @@
       "sha256": "29d77315115d292a8691fd18c3a1b4dff42161110d4ce032d2e17821da16bdab"
     },
     {
+      "path": "tests/qualify_resource_migration_v514.py",
+      "sha256": "594fbb3d4c916c879259c0a41a1c1acb6c425f7bdc7f84cc1b54220e0800c221"
+    },
+    {
       "path": "tests/run_resource_browser_v514.py",
       "sha256": "20b7119dfa6c4533ff23f4082192379c42aefe211cfec3a3e1068d2c7eb2571b"
     },
@@ -2572,7 +2584,7 @@
     },
     {
       "path": "tests/test_history_resource_deletion_v514.py",
-      "sha256": "4d6b245cbcb60ab7935e2d7c0ca4784a74be01cbd156f3d4695bc49ec7d61642"
+      "sha256": "64d7fe82a0ac34cd67dfb34aae012a5196e3ee32c31a4ebb20f9bf0bb024d75d"
     },
     {
       "path": "tests/test_history_resource_restore_v514.py",
@@ -2584,7 +2596,7 @@
     },
     {
       "path": "tests/test_history_tag_restore_v514.py",
-      "sha256": "bb23d556c9cb78e056122770e9469dd4815f260259822142bdc79c5e84a5586f"
+      "sha256": "3447877feabc80db1100c9bd07df840119cc4855fecf66fbdbd659a1a26f9a52"
     },
     {
       "path": "tests/test_image_private_keys.py",
@@ -2744,11 +2756,11 @@
     },
     {
       "path": "tests/test_resource_lifecycle_migration_v514.py",
-      "sha256": "e3139e744c7626da092f641000e47cd457aa781eb5bbc1fce37f5ac4abca472b"
+      "sha256": "93a4f5dd86a880f07bce55d0a8ccf355ac33f128d007134bfbd1f36aa8fdee9d"
     },
     {
       "path": "tests/test_resource_registry_v514.py",
-      "sha256": "8a8356e3e74663da8c10e9e29abb76ddcba0c0427ae0fd0e65debebf1e63c101"
+      "sha256": "a9296adcb31099245269d496ca1124242dddfa363369e8c7c252149c344ecd47"
     },
     {
       "path": "tests/test_same_schema_upgrade_harness.py",
@@ -4532,7 +4544,7 @@
     },
     {
       "path": "third_party/source-review.json",
-      "sha256": "7252b1d42b51a4cee1f11a1fabea1736fd4f3b70cdf67a53d09c53b1dcbccbef"
+      "sha256": "8c5890aac1b39fd3bf07d4cbf821a20229d8778d04aace54c755a33440a3f4b2"
     },
     {
       "path": "third_party/source-scope.json",

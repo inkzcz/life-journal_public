@@ -77,6 +77,10 @@ def _advance(db,op,root):
             # Keep the FK identity required by immutable revisions; the original
             # files are still permanently removed by the same durable journal.
             m.purged_at=now();m.revision+=1
+            # Retain only identity/file-integrity evidence required by immutable
+            # revision FKs and the durable operation, not live folder ownership.
+            m.folder_id=None;m.category='';m.title='';m.description='';m.alt='';m.captured_on=None
+            m.filename='已永久删除的历史图片'
         else:db.delete(m)
         op.state='db_committed';op.updated_at=now();db.commit();checkpoint('db_committed')
     if op.state=='db_committed':

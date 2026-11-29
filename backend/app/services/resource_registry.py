@@ -75,7 +75,9 @@ def inspect_resource(db,kind,identity):
             refs.append(reference(record,'标签关联'))
         for legacy in db.scalars(select(Journal).join(JournalTagIdentity,JournalTagIdentity.journal_id==Journal.id).where(JournalTagIdentity.tag_id==identity)).unique():
             refs.append({'id':'legacy-journal-'+str(legacy.id),'title':legacy.title,'kind':'旧版日记标签身份','category':'system','active':False,'source_url':'/admin/tags'})
-        owned['merged_aliases']=db.scalar(select(func.count()).select_from(Tag).where(Tag.merged_into==identity))
+        aliases=list(db.scalars(select(Tag).where(Tag.merged_into==identity)))
+        for alias in aliases:refs.append(system(alias,'合并标签身份保留','tag'))
+        owned['merged_aliases']=len(aliases)
     elif kind=='type':
         from .content import type_data
         data['schema']=type_data(db,row)

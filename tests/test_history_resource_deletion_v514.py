@@ -137,3 +137,21 @@ def test_new_live_reference_between_purge_commits_blocks_even_with_history_conse
             if row:db.delete(row);db.commit()
     resumed=client.post(A+'/media-purge-operations/'+result['operation_id'],headers=csrf(client),json={'action':'retry','confirmation':True})
     assert resumed.status_code==200 and resumed.json()['state']=='completed'
+
+
+def test_purged_history_identity_does_not_keep_unnecessary_folder_or_private_metadata(client):
+    from app.archive_models import MediaFolder
+    media,pid,first,current=source(client);folder_id=str(uuid.uuid4())
+    with SessionLocal() as db:
+        db.add(MediaFolder(id=folder_id,name='合成可回收空目录',normalized_name='合成可回收空目录'));db.flush()
+        row=db.get(MediaAsset,media['id']);row.folder_id=folder_id;row.category='合成类别';row.title='合成标题';row.description='合成说明';row.alt='合成替代文本';db.commit()
+        before=copy.deepcopy(db.get(RecordRevision,(first['id'],1)).snapshot)
+    assert remove(client,'media',media['id'],media['revision'],allow_history=True,cleanup_stale=True).status_code==200
+    trashed=client.get(A+'/media-trash/'+media['id']).json();result=purge(client,trashed,str(uuid.uuid4()),allow_history=True,cleanup_stale=True).json()['items'][0]
+    assert result['state']=='completed'
+    with SessionLocal() as db:
+        row=db.get(MediaAsset,media['id']);assert row and row.folder_id is None
+        assert row.category==row.title==row.description==row.alt=='' and row.captured_on is None
+        assert row.filename=='已永久删除的历史图片'
+        assert db.get(RecordRevision,(first['id'],1)).snapshot==before
+    info=client.get('/api/admin/resources/folder/'+folder_id).json();assert info['actions']['delete'] and not info['references']

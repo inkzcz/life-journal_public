@@ -42,6 +42,9 @@ def rename(id:UUID,data:NameIn,db:Session=Depends(db_dep)):
 def remove(id:UUID,db:Session=Depends(db_dep)):
     write_lock(db);t=service.active_tag(db,id)
     if any(service.counts(db,t.id).values()):raise HTTPException(409,'标签仍被引用，请先解除关联或合并')
+    from ..services.resource_registry import inspect_resource
+    from ..services.resource_lifecycle import require_deletable
+    require_deletable(inspect_resource(db,'tag',t.id)['references'])
     t.deleted_at=now();db.commit();return {'ok':True}
 
 @router.post('/{id}/merge')
