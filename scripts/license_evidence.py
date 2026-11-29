@@ -177,7 +177,7 @@ def image_evidence(archive_path, output, notices):
             write_notice(output, 'image/' + name, data, notices, 'Installed package metadata')
         elif name.endswith('.json') or name.endswith('/compiler-version.txt') or name.endswith('/libpq-configure.txt'):
             write_notice(output, 'image/' + name, data, notices, 'Actual image build/source receipt or upstream SBOM')
-        elif NOTICE.fullmatch(PurePosixPath(name).name) or name.startswith('usr/share/common-licenses/'):
+        elif NOTICE.fullmatch(PurePosixPath(name).name) or name.startswith('usr/share/common-licenses/') or name.startswith('opt/heif/share/licenses/'):
             # Make the original package path explicit without collecting private data.
             write_notice(output, 'image/' + name, data, notices, 'Docker-save final filesystem')
         elif name.endswith('/pip/_vendor/vendor.txt'):

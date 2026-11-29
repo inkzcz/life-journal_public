@@ -12,7 +12,7 @@ from test_archive import upload
 from test_content import client, make_type, record_payload, update_payload, write
 from app.archive_models import MediaAsset, MediaPurgeOperation
 from app.content_models import ContentRecord
-from app.services.experiences import serialize
+from app.services.experiences import serialize,entries
 
 A = '/api/admin/archive'
 
@@ -24,7 +24,7 @@ def remove(c, asset, revision=None):
 
 def card(kind, media_id):
     fields = {'image_display': 'hidden', 'description': '合成备注\n第二行', 'preserved_unknown': '保留扩展'}
-    return {'id': str(uuid.uuid4()), 'kind': kind, 'name': '合成卡片',
+    return {'id': str(uuid.uuid4()), 'kind': kind, 'name': '合成卡片-'+uuid.uuid4().hex[:10],
             'fields': fields, 'media_ids': [media_id]}
 
 
@@ -34,13 +34,17 @@ def create(c, t, body):
     return response.json()
 
 
-@pytest.mark.parametrize('kind', list('lfmsgt'))
+@pytest.mark.parametrize('kind', list('lfmsgth'))
 def test_hidden_card_media_remains_protected_in_current_history_and_trash(client, kind):
     media = upload(client).json()
     t = make_type(client)
     entry = card(kind, media['id'])
     original = create(client, t, '前文\n\n' + serialize(entry) + '\n\n后文')
     before = original['body']
+    bound=entries(before)[0]
+    assert bound['id']==entry['id'] and bound['media_ids']==entry['media_ids']
+    assert all(bound['fields'].get(k)==v for k,v in entry['fields'].items())
+    entry=bound
     detail = client.get(A + '/media/' + media['id']).json()
     assert detail['usage_counts']['current'] == 1
     assert detail['usage_counts']['history'] >= 1

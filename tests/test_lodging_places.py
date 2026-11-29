@@ -137,3 +137,80 @@ def test_derived_index_rebuild_does_not_bind_or_rewrite_old_unbound_card_source(
         current=db.get(ContentRecord,record['id']);marked_places.sync(db,current,resolve_cards=False);db.commit()
         assert current.body==source
         assert db.scalar(select(func.count()).select_from(Place).where(Place.name==value['name']))==0
+
+
+def test_stay_trash_history_restore_and_rating_scales_preserve_current_statistics(client):
+    value=card(city='甲城',address='合成街8号',check_in='2026-01-01',check_out='2026-01-03',rating='4',rating_scale='5')
+    record=create(client,[value]).json();first=entries(record['body'])[0];pid=first['fields']['place_id']
+    later=copy.deepcopy(first);later['fields'].update(check_in='2026-02-01',check_out='2026-02-05',rating='8',rating_scale='10')
+    updated=write(client,'/records/'+record['id'],update_payload(record,body=serialize(later)),'put').json()
+    history=details(client,pid)['experience_history'];assert history['stay_count']==1 and history['total_nights']==4 and history['rating_groups']==[{'scale':'10','count':1,'average':'8.00'}]
+    restored=client.post('/api/admin/recovery/history/'+record['id']+'/1/restore',headers=csrf(client),json={'expected_revision':updated['revision'],'scope':'content','confirmation':'恢复为新草稿'})
+    assert restored.status_code==200,restored.text
+    assert entries(restored.json()['body'])[0]['id']==first['id']
+    history=details(client,pid)['experience_history'];assert history['stay_count']==1 and history['total_nights']==2 and history['rating_groups']==[{'scale':'5','count':1,'average':'4.00'}]
+    current=restored.json();assert write(client,'/records/'+current['id'],{'expected_revision':current['revision']},'delete').status_code==200
+    assert details(client,pid)['experience_history']['stay_count']==0
+    trash=client.get('/api/admin/recovery/trash/'+current['id']).json()
+    response=client.post('/api/admin/recovery/trash/restore',headers=csrf(client),json={'items':[{'id':current['id'],'expected_revision':trash['revision']}],'confirmation':'恢复'})
+    assert response.status_code==200 and response.json()['items'][0]['state']=='restored'
+    assert details(client,pid)['experience_history']['stay_count']==1
+    another=copy.deepcopy(first);another['id']=str(uuid.uuid4());another['fields'].update(rating='8',rating_scale='10')
+    assert create(client,[another]).status_code==200
+    groups=details(client,pid)['experience_history']['rating_groups']
+    assert len(groups)==2 and {x['scale']:x['count'] for x in groups}=={'5':1,'10':1}
+
+
+def test_heif_upload_is_shared_by_lodging_hidden_images_and_retains_history_protection(client):
+    from heif_samples import heif_sample
+    response=client.post(A+'/media',headers=csrf(client),files={'file':('IMG_2147.HEIC',heif_sample(),'image/heic')})
+    assert response.status_code==200,response.text
+    photo=response.json();assert photo['mime_type']=='image/jpeg'
+    value=card(image_display='hidden');value['media_ids']=[photo['id']]
+    saved=create(client,[value]);assert saved.status_code==200,saved.text
+    record=saved.json();assert entries(record['body'])[0]['media_ids']==[photo['id']]
+    assert client.request('DELETE',A+'/media/'+photo['id'],headers=csrf(client),json={'expected_revision':1}).status_code==409
+    assert client.get('/api/library-media/'+photo['id']+'/original').content.startswith(b'\xff\xd8')
+    removed=write(client,'/records/'+record['id'],update_payload(record,body='保留旧媒体历史'),'put');assert removed.status_code==200
+    assert client.request('DELETE',A+'/media/'+photo['id'],headers=csrf(client),json={'expected_revision':1}).status_code==409
+
+
+def test_inactive_and_deleted_place_identities_are_never_automatically_revived(client):
+    value=card(city='甲城',address='合成街9号')
+    place=client.post(A+'/places',headers=csrf(client),json={'name':value['name'],'city':'甲城','address':'合成街9号','category':'酒店','active':False}).json()
+    assert create(client,[value]).status_code==422
+    explicit=copy.deepcopy(value);explicit['fields']['place_id']=place['id']
+    assert create(client,[explicit]).status_code==422
+    name='已删除合成酒店-'+uuid.uuid4().hex[:10]
+    fresh=client.post(A+'/places',headers=csrf(client),json={'name':name,'city':'乙城','category':'酒店'}).json()
+    from app.services.places import audit
+    with SessionLocal() as db:audit(db);db.commit()
+    removed=client.request('DELETE',A+'/places/'+fresh['id'],headers=csrf(client),json={'expected_revision':fresh['revision']});assert removed.status_code==200,removed.text
+    deleted=card(city='乙城');deleted['name']=name
+    assert create(client,[deleted]).status_code==422
+    with SessionLocal() as db:assert db.get(Place,fresh['id']) is None and db.scalar(select(func.count()).select_from(Place).where(Place.name==name))==0
+
+
+def test_pending_explicit_new_choice_is_idempotent_when_autosave_keeps_newer_local_body(client):
+    value=card(city='甲城',address='合成街10号',place_resolution='new',place_request_id=str(uuid.uuid4()))
+    created=create(client,[value]);assert created.status_code==200,created.text
+    record=created.json();pid=entries(record['body'])[0]['fields']['place_id']
+    # The user typed while a save was in flight: keep local content and update
+    # only server revision, then send the still-pending original choice again.
+    value['fields']['review']='保留请求期间的新输入'
+    repeated=write(client,'/records/'+record['id'],update_payload(record,body=serialize(value)),'put')
+    assert repeated.status_code==200,repeated.text
+    assert entries(repeated.json()['body'])[0]['fields']['place_id']==pid
+    with SessionLocal() as db:assert db.scalar(select(func.count()).select_from(Place).where(Place.name==value['name']))==1
+    value['fields']['place_request_id']=str(uuid.uuid4())
+    intentional=write(client,'/records/'+record['id'],update_payload(repeated.json(),body=serialize(value)),'put')
+    assert intentional.status_code==200,intentional.text
+    assert entries(intentional.json()['body'])[0]['fields']['place_id']!=pid
+
+
+def test_copying_two_unsaved_cards_with_one_explicit_choice_reuses_place_but_not_card_identity(client):
+    value=card(city='甲城',address='合成街11号',place_resolution='new',place_request_id=str(uuid.uuid4()))
+    other=copy.deepcopy(value);other['id']=str(uuid.uuid4())
+    response=create(client,[value,other]);assert response.status_code==200,response.text
+    first,second=entries(response.json()['body'])
+    assert first['id']!=second['id'] and first['fields']['place_id']==second['fields']['place_id']

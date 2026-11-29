@@ -32,11 +32,11 @@
     },
     {
       "path": ".github/workflows/ci.yml",
-      "sha256": "7c77bebd06c065b7fcad607e72e963ac48e32746389a6b87684e1208ab9a3fc2"
+      "sha256": "9609592a2b5a4f6a57ac60cf175e1c5bc40eb659f37e0b6e84b3e9dff8c3e5e9"
     },
     {
       "path": ".github/workflows/release.yml",
-      "sha256": "53ef22ff308d225055a4297d807f96a09484ac45a3d9b35b99247744e85a37fe"
+      "sha256": "890098a606519ee19252462f064822862fd38524fbcb489c61429e154c0995d6"
     },
     {
       "path": ".gitignore",
@@ -48,7 +48,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "a09b79eed199f223b87e42b5349227fe15334acb76b0e57f278f75f40f3e4f55"
+      "sha256": "447ac2d07dd774a43be789799733e73cc46f25eb77b55f1f537c20504ab6d744"
     },
     {
       "path": "CONTRIBUTING.md",
@@ -68,7 +68,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "db1d0a8ec36db8e6eaefcfcc944a50ba36701b7ee6303784a100d292d7c678ce"
+      "sha256": "99778a73e00b417c2aba7376f860debcf835e1c627b2bdf4c3dbe10a9b92b7cc"
     },
     {
       "path": "SECURITY.md",
@@ -432,7 +432,7 @@
     },
     {
       "path": "backend/app/release_notes.json",
-      "sha256": "cf7b313ccb9084c837ef7ba27fd9de3d6d57591c89902052e48d5d77f49195dd"
+      "sha256": "b6bfd41d32c807e308fa9ce2c5ff065535490bfba3d412910864356b83e5fb97"
     },
     {
       "path": "backend/app/routers/__init__.py",
@@ -540,7 +540,7 @@
     },
     {
       "path": "backend/app/services/card_places.py",
-      "sha256": "54c9b48415a39822f0d1fe5c5220381436bef43d03800aa18f81507256f2a17e"
+      "sha256": "7edb856603fbc06309ecfa47ca1f4538fe8cbc4923bbb5d0c05a9dd6620fae80"
     },
     {
       "path": "backend/app/services/content.py",
@@ -552,7 +552,7 @@
     },
     {
       "path": "backend/app/services/experiences.py",
-      "sha256": "b17eb531d1c054c52946f426277d83a11590e4d242b683764df338ab9e2db656"
+      "sha256": "430391330f09174f697be5b2e36d3679d19f6fb4eb1f3fb0ae06524e87b3c16a"
     },
     {
       "path": "backend/app/services/folders.py",
@@ -632,7 +632,7 @@
     },
     {
       "path": "backend/app/services/places.py",
-      "sha256": "0b41abcbbecd3db3f53dc1deb76d1f26dd8f18c6862016da1ec5fd9a5cf8ec8a"
+      "sha256": "f257b46e987350a78fd43cfd951b98ac93c43c48537368957c9ac78fa4d8791e"
     },
     {
       "path": "backend/app/services/record_mode.py",
@@ -744,7 +744,7 @@
     },
     {
       "path": "docs/development/v5.1.13-acceptance.md",
-      "sha256": "3d1e7c6e10331586538e035481530591ffc56116fb59eb1b01800c16522148ca"
+      "sha256": "2a5d7985c2ce305132df2f3602e3c456c9ec501323880b1111ffe8a9d0b769f7"
     },
     {
       "path": "docs/development/v5.1.13-article.md",
@@ -752,11 +752,11 @@
     },
     {
       "path": "docs/development/v5.1.13-browser-performance.md",
-      "sha256": "e9c41c1fbcb5c5946d1a1ac8d5b6c1b8dbbff23600b8aee08a6e638d985a7527"
+      "sha256": "d106b43bd6e45789752337d94e15da623d689c6d0d46a2bfbf4962e7cc312e75"
     },
     {
       "path": "docs/development/v5.1.13-progress.md",
-      "sha256": "0e6a43a70de3169eba81622082fd9c1578a02ee9fa30df3a8b24078e9658c4b5"
+      "sha256": "480e28f66f7647ba4166683df36858fa140b273bb1d54c264989fd063c0d1f32"
     },
     {
       "path": "docs/development/v5.1.13/lodging-migration-qualification.json",
@@ -764,7 +764,7 @@
     },
     {
       "path": "docs/editor-v5.1.13.md",
-      "sha256": "690d0e0b74eef50884fa3666296ee8d4d9d09365deb8976c24fab68f1bb1ad9c"
+      "sha256": "56dbf5acb8119940aa0751c41a24650fab399cdeb2e5b81c00513d34cb400fcc"
     },
     {
       "path": "docs/heic-upload.md",
@@ -792,7 +792,7 @@
     },
     {
       "path": "docs/lodging-cards.md",
-      "sha256": "c44581385bd2d51eb901e9a3656636bc5d583adcca148fbcffb157a76389af03"
+      "sha256": "837d5636e079c57ea8d8ee98fb887a6e360d5f3cf9fedc807cbbde011a67394f"
     },
     {
       "path": "docs/open-source.md",
@@ -812,7 +812,7 @@
     },
     {
       "path": "docs/release-notes-v5.1.13.md",
-      "sha256": "2f1f36b734767a0830d705e8acce575165ca808060f9b6ae8d6ed032a5aa8c48"
+      "sha256": "809095e7c2c9386463b5e339fc14cdbdf7c0c3c86cf10d7642efa8a3b00f2a5f"
     },
     {
       "path": "docs/release-notes-v5.1.9.md",
@@ -864,7 +864,7 @@
     },
     {
       "path": "docs/v5.1.13-release.md",
-      "sha256": "17c33e7a128fc841d935ee985bd488ed74655deda9a26c940676a49be1392e39"
+      "sha256": "18007c070d6226eacdb5ff717503eecd31d4e590289b273c12d31f5d1c61afd1"
     },
     {
       "path": "docs/v5.1.5/content-exchange.schema.json",
@@ -1008,7 +1008,7 @@
     },
     {
       "path": "frontend/src/admin/PlaceExperiences.vue",
-      "sha256": "28df65e0b127aa72022a55bf9ba8d3f410594f2310cb0af56d0c6f1cf776b76c"
+      "sha256": "6d28ac775a282d186be60c7ea0324dfbf575e2d0cc9f4d34b6bb8a03499aac37"
     },
     {
       "path": "frontend/src/admin/PlaceForm.vue",
@@ -1024,7 +1024,7 @@
     },
     {
       "path": "frontend/src/admin/ResourceManager.vue",
-      "sha256": "380fa0ff53f3d404551f94be7ba719f4aa12319f3d231db6527b4b035208840e"
+      "sha256": "9c083af95a9665fb29a39cc2515a0cf91e65b306a9705e28b94f8b637fdb0a57"
     },
     {
       "path": "frontend/src/admin/ResourceReferences.test.ts",
@@ -1612,7 +1612,7 @@
     },
     {
       "path": "frontend/src/writing/BodyEditor.vue",
-      "sha256": "73635b173041122734630d21a449979d18b4af07e302bf26eff12330874e9e0f"
+      "sha256": "559443ed79e5e3e8d8d59571fc55fb2ed95126889a2cae9b0e00aced07e24586"
     },
     {
       "path": "frontend/src/writing/BodyNavigation.test.ts",
@@ -1680,7 +1680,7 @@
     },
     {
       "path": "frontend/src/writing/EntryForm.vue",
-      "sha256": "52ce7f55f4c1a8b253cf043319b41ac73f9c3ba33f69e1db0c1346db67d4e8f3"
+      "sha256": "841a7418ef65efa0aaffc6efb6962e39715ba9045152a6948179bbc2b3f927f6"
     },
     {
       "path": "frontend/src/writing/EntryNode.vue",
@@ -1705,6 +1705,10 @@
     {
       "path": "frontend/src/writing/Lodging.test.ts",
       "sha256": "e72f6f5f607922d75dd676fb4241824331f5662ef81b307557ef3d8eee64c557"
+    },
+    {
+      "path": "frontend/src/writing/LodgingForm.test.ts",
+      "sha256": "9eb3b1cb12e56dd698a907f7e5ace55cda2526779d6e0cb1a1125ea61097947b"
     },
     {
       "path": "frontend/src/writing/MarkdownWorkflow.test.ts",
@@ -1808,7 +1812,7 @@
     },
     {
       "path": "frontend/src/writing/cards/cardFields.ts",
-      "sha256": "9ac3984f06b0661e7a9cd09aaf459362b3873ce94806f0a4c6110fc60f59bef6"
+      "sha256": "99c92bd2d7a23064e760113b84e211c60378b2680350b543960aa63820628bd9"
     },
     {
       "path": "frontend/src/writing/caret.ts",
@@ -1980,7 +1984,7 @@
     },
     {
       "path": "licensing/BINARY_RELEASE_v5.1.13_AUTHORIZATION.json",
-      "sha256": "f25731e9e63ba71f2a09d4c9df51f21e847612dd62a21177d2338d1521359e65"
+      "sha256": "0c57c9b21a1dfdb53100eb4e3905ef4ee7173d7b9d8b7eb9976fed16311faa97"
     },
     {
       "path": "licensing/GPL-3.0.txt",
@@ -2020,7 +2024,7 @@
     },
     {
       "path": "scripts/binary_notices.py",
-      "sha256": "7c7d45c2986be6bab617d87310357a32f19b752264fccbfaba4897b7edae3d38"
+      "sha256": "e3bfd8ecf0c4691d694240d923c4c304a05090395c1927d449cb426d3b7164ae"
     },
     {
       "path": "scripts/build_heif_native.py",
@@ -2052,7 +2056,7 @@
     },
     {
       "path": "scripts/license_evidence.py",
-      "sha256": "d7cd58333052ef5631271a756c758b16615b5516761041fcd9d1f97969670d2f"
+      "sha256": "aa75db6de7c3272c2a1db5071998b164d46ec6396dc7ee9708a06b7d34c28938"
     },
     {
       "path": "scripts/local_images.py",
@@ -2152,7 +2156,7 @@
     },
     {
       "path": "tests/browser_card_images_v513.py",
-      "sha256": "776e3a0f524651f6529b87c6d082294f67fcf253c0bd50f1ed0dcc9723316301"
+      "sha256": "61e6d415f7e5c075a1e1a3d9b08d399737fe312b6cb5f3c5ac74b8b379dcf962"
     },
     {
       "path": "tests/browser_editor_media_v513.py",
@@ -2184,7 +2188,7 @@
     },
     {
       "path": "tests/docker_installation.py",
-      "sha256": "f0d7d965613c1bdd193e2b395e3c15b560365e8fcb05c0f2089ee4d2ec43c96e"
+      "sha256": "b24210d49d8fb097129b6a8dba6f290303b7f7a5ad28ba7cf4647f9e891702a7"
     },
     {
       "path": "tests/docker_same_schema_upgrade.py",
@@ -2320,7 +2324,7 @@
     },
     {
       "path": "tests/test_compose.py",
-      "sha256": "a6c738868f94e6cf6e1b52c27101a6c69cf382f061cfe299a70a5000d9ff959d"
+      "sha256": "82ed29b210a5fee524e36c8c474885de39bfbb0b33c7a0b5a73a9dbb03c2d848"
     },
     {
       "path": "tests/test_container_entrypoint.py",
@@ -2352,7 +2356,7 @@
     },
     {
       "path": "tests/test_editor_media_safety.py",
-      "sha256": "7f1ad7e5eade3f48ade36b533bc5babc1c664fc4255097b846a75af85f1ef780"
+      "sha256": "fce563a10916bc1d226eb3324e364628eebe2d144e56ccc7a1898f523b352afc"
     },
     {
       "path": "tests/test_editor_preview.py",
@@ -2448,7 +2452,7 @@
     },
     {
       "path": "tests/test_index_lifecycle.py",
-      "sha256": "c89c0db1985fa6d646f87dd34a4c97932f7361e008b5bd485c4c0006749e12f0"
+      "sha256": "b05c24411a1ad735c09de30af1c95a20bdad1f5d088da521f1249222bf846948"
     },
     {
       "path": "tests/test_itinerary_editing.py",
@@ -2460,7 +2464,7 @@
     },
     {
       "path": "tests/test_license_evidence.py",
-      "sha256": "bbf5542d015129301c821150b3c1ea577dbe2e05015cefdf8c0669f00befa148"
+      "sha256": "29fd35af93bf3a1477e6d5ec6200f58209e7582386401a11693dfb44a08f17bd"
     },
     {
       "path": "tests/test_life.py",
@@ -2468,7 +2472,7 @@
     },
     {
       "path": "tests/test_lodging_places.py",
-      "sha256": "ce1704608fc021fc2c6cf414f8e7e6aab2eda66ad03ff88f3770f61dfdc7017f"
+      "sha256": "57920e64c9a65db7e3b95d2e6d68a622f304ec2860ce95a7aad12654b365ac95"
     },
     {
       "path": "tests/test_mark_consistency.py",
@@ -2532,7 +2536,7 @@
     },
     {
       "path": "tests/test_public_contract.py",
-      "sha256": "d1c7de59b4859009819ce0075d0bd1bcc03ab17cec654a392d8c39b2eb719916"
+      "sha256": "cca4b0ea12b18d552ea73e665fd9e43e0f479bf3fba8a02a6885be6ecbe815e5"
     },
     {
       "path": "tests/test_publication_gate.py",
@@ -2552,7 +2556,7 @@
     },
     {
       "path": "tests/test_recovery_v512.py",
-      "sha256": "acd3c530855ac9df4cbd1f75ed7e2d0c65888c5b4eababaa2e1a9856fb07f6f4"
+      "sha256": "0de130aa1dd0dd39ed248bab1a6e84831e30fa52728d8b8e0c598aa8c904daf8"
     },
     {
       "path": "tests/test_release_513_authorization.py",
@@ -4364,7 +4368,7 @@
     },
     {
       "path": "third_party/source-review.json",
-      "sha256": "7d9502759ed6a1e1042886244cf7c3a434ebfbd74d8844c7839114415096266d"
+      "sha256": "e4d5b505f054bf6fbcb38286e86897e83f0e8cb20e0d746ad98a3c1e934d83e5"
     },
     {
       "path": "third_party/source-scope.json",

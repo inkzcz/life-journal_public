@@ -1,6 +1,6 @@
 # Life Journal · 私人生活档案
 
-本版本为 **v5.1.13**：生活卡片图片粘贴与展示控制、受保护的文章内媒体管理，以及正文大纲、搜索、位置恢复和 Minimap。保留旧文章、媒体 UUID、历史修订与迁移保护。
+本版本为 **v5.1.13**：七类生活卡片（新增住宿@h）、地点双向联动、HEIC/HEIF本地转换、图片粘贴与展示控制、受保护的文章内媒体管理，以及正文大纲、搜索、位置恢复和 Minimap。保留旧文章、媒体 UUID、历史修订与迁移保护。
 本候选的使用说明见 [编辑器与图片管理](docs/editor-v5.1.13.md)，验证状态见 [开发记录](docs/development/v5.1.13-progress.md)。正式可部署状态以对应 Release 的实际十项附件及校验结果为准。
 正式可部署附件以 [v5.1.13 Release](https://github.com/inkzcz/life-journal_public/releases/tag/v5.1.13) 实际内容为准；页面或业务 TAR 尚不存在时不代表已发布。
 验收边界见 [v5.1.13 验收](docs/development/v5.1.13-progress.md)，正式流程见 [发布规范](docs/release-policy.md)。
@@ -63,4 +63,4 @@ Copyright (C) 2026 inkzcz。所有者有权许可的原创源码及改编文件�
 请先阅读[升级/回滚](docs/upgrade.md)、[隔离分析](docs/upgrade-001.md)、[备份恢复](docs/backup-restore.md)和[已知限制](docs/known-limitations.md)。
 其他文档：[开源说明](docs/open-source.md)、[安装](docs/install.md)、[贡献](CONTRIBUTING.md)、[安全](SECURITY.md)、[本地验收](docs/local-validation.md)、[虚构示例](examples/demo.md)、[变更记录](CHANGELOG.md)。
 
-HEIC/HEIF 上传及本地 JPEG 转换的限制见 [图片说明](docs/heic-upload.md)。MEDIA-002 纳入 v5.1.13，验收共12项；实际发行状态以GitHub Release为准。
+HEIC/HEIF 上传及本地 JPEG 转换的限制见 [图片说明](docs/heic-upload.md)。MEDIA-002 纳入 v5.1.13，加住宿@h及地点双向联动后验收共14项（七类卡片），迁移至0022_lodging_cards，见[住宿说明](docs/lodging-cards.md)；实际发行状态以GitHub Release为准。

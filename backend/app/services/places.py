@@ -174,7 +174,7 @@ def experience_history(db,id):
                 if row['nights'] is not None:total_nights+=row['nights']
                 try:
                     rating=Decimal(fields.get('rating',''));scale=Decimal(fields.get('rating_scale',''))
-                    if rating.is_finite() and scale.is_finite() and 0<scale<=10000 and 0<=rating<=scale:scores.setdefault(str(scale.normalize()),[]).append(rating)
+                    if rating.is_finite() and scale.is_finite() and 0<scale<=10000 and 0<=rating<=scale:scores.setdefault(format(scale.normalize(),'f'),[]).append(rating)
                 except DecimalException:pass
             result[groups[kind]].append(row)
     for rows in result.values():rows.sort(key=lambda r:(r['fields'].get('check_in') or r['fields'].get('date') or r['article_date'],r['record_id'],r['entry_id']),reverse=True)

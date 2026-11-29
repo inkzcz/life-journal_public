@@ -54,6 +54,7 @@ def inventory():
     return {'format': 'life-journal-binary-notice-inventory-v1',
             'debian': debian, 'python': python, 'caddy_go_version': go_version,
             'caddy_modules': modules,
+            'heif_native_notices':[record(p) for p in sorted(Path('/opt/heif/share/licenses').rglob('*')) if p.is_file()],
             'heif_native_build': json.loads(Path('/opt/heif/heif-build.json').read_text()) if Path('/opt/heif/heif-build.json').is_file() else None,
             'caddy_version': subprocess.check_output(['caddy', 'version'], text=True).strip(),
             'browser_notices': record(Path('/srv/legal/browser-notices.json')),

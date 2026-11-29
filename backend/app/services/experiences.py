@@ -42,6 +42,7 @@ def validate(value, *, published=False):
         if not isinstance(mid, str) or str(uuid.UUID(mid)) != mid:raise ValueError('图片标识无效')
     if fields.get('date'):date.fromisoformat(fields['date'])
     if fields.get('place_id'):uuid.UUID(fields['place_id'])
+    if fields.get('place_request_id'):uuid.UUID(fields['place_request_id'])
     if value['kind'] == 'h':
         start=date.fromisoformat(fields['check_in']) if fields.get('check_in') else None
         end=date.fromisoformat(fields['check_out']) if fields.get('check_out') else None

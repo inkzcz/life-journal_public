@@ -70,11 +70,11 @@ jobs:
         run: '"$RUNNER_TEMP/gitleaks" git . --log-opts="--all --full-history" --redact=100 --no-banner --no-color --log-level=error'
       - run: pip install -c backend/constraints-release.txt -r backend/requirements-test.txt
       - name: Complete exported PostgreSQL regression
-        run: python -m pytest -q tests
+        run: python -m pytest -q tests -rs
         env:
           TEST_DATABASE_URL: postgresql+psycopg://test@127.0.0.1:5432/test
       - name: Complete exported SQLite regression
-        run: python -m pytest -q tests
+        run: python -m pytest -q tests -rs
       - name: Frontend tests, TypeScript and production build
         working-directory: frontend
         run: npm ci && node --test bundled-notices-check.mjs && npm test && npm run build
@@ -137,6 +137,12 @@ jobs:
             ${{ runner.temp }}/v513-cards-browser/05-08-image-modes-1440.png
             ${{ runner.temp }}/v513-cards-browser/08-hidden-cards-320-dark.png
             ${{ runner.temp }}/v513-cards-browser/09-image-defaults-1440.png
+            ${{ runner.temp }}/v513-cards-browser/10-lodging-editor-1440.png
+            ${{ runner.temp }}/v513-cards-browser/11-lodging-card-1440.png
+            ${{ runner.temp }}/v513-cards-browser/12-lodging-card-320.png
+            ${{ runner.temp }}/v513-cards-browser/13-same-name-place-choice-1440.png
+            ${{ runner.temp }}/v513-cards-browser/14-meal-place-link-1440.png
+            ${{ runner.temp }}/v513-cards-browser/15-place-stay-history-1440.png
             ${{ runner.temp }}/v513-media-browser/browser-results.json
             ${{ runner.temp }}/v513-media-browser/v513-media-1440-info.png
             ${{ runner.temp }}/v513-media-browser/v513-media-320-dark-shared.png

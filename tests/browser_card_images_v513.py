@@ -1,6 +1,7 @@
 """v5.1.13 real card/form Chromium acceptance with synthetic, memory-only media."""
 import argparse
 import json
+import re
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -26,6 +27,7 @@ def main():
         page.route('**/*',guard)
         page.goto('http://127.0.0.1:5174/v513-cards-preview.html',wait_until='networkidle')
         page.evaluate('''async()=>{
+          document.documentElement.classList.add('lj-theme');document.documentElement.dataset.theme='modern';
           const {createApp,h,reactive,provide,nextTick}=await import('/node_modules/.vite/deps/vue.js');
           const {default:EntryForm}=await import('/src/writing/EntryForm.vue');
           const {default:EntryCard}=await import('/src/writing/EntryCard.vue');
@@ -45,6 +47,7 @@ def main():
             let value;
             if(path==='/api/auth/csrf')value={csrf_token:'synthetic-card-csrf'};
             else if(path==='/api/admin/calendar/notification')value={timezone:'Asia/Shanghai'};
+            else if(path==='/api/admin/archive/places')value={items:window.__placeChoices||[],total:(window.__placeChoices||[]).length};
             else if(path==='/api/admin/status')value={is_admin:true};
             else if(path==='/api/blog/card-image-defaults')value=window.__siteDefaults;
             else if(path==='/api/admin/blog/card-image-defaults'){
@@ -70,7 +73,7 @@ def main():
           const s=reactive({view:'form',draft:entry('m'),showForm:true,record:'synthetic-card-article',bubbled:0,mode:'full',noImages:false});window.__cards=s;
           s.draft.media_ids=[];window.__setCard=kind=>{s.draft=entry(kind);s.draft.media_ids=[];s.showForm=true;s.view='form'};
           document.getElementById('app').__vue_app__?.unmount();document.getElementById('app').innerHTML='';
-          const style=document.createElement('style');style.textContent='.card-acceptance{max-width:1180px;padding:16px;margin:auto;min-width:0}.card-form-stage{max-width:760px;margin:auto}.card-acceptance-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.card-acceptance-grid>section{min-width:0}.card-acceptance h1{font-size:24px}.card-acceptance [role=status]{overflow-wrap:anywhere}@media(max-width:850px){.card-acceptance-grid{grid-template-columns:1fr}.card-acceptance{padding:12px}}';document.head.append(style);
+          const style=document.createElement('style');style.textContent='body{margin:0;background:var(--ui-page);color:var(--ui-ink);font-family:var(--body)}.card-acceptance{max-width:1180px;padding:16px;margin:auto;min-width:0}.card-form-stage{max-width:760px;margin:auto}.card-acceptance-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.card-acceptance-grid>section{min-width:0}.card-acceptance h1{font-size:24px}.card-acceptance [role=status]{overflow-wrap:anywhere}@media(max-width:850px){.card-acceptance-grid{grid-template-columns:1fr}.card-acceptance{padding:12px}}';document.head.append(style);
           window.__cardApp=createApp({setup(){provide(entryImageContextKey,{recordIdentity:()=>s.record,folderId:()=>undefined,uploaded:()=>{}});return()=>h('main',{class:'card-acceptance',onPaste:()=>s.bubbled++},[
             h('h1','v5.1.13 · 合成卡片图片验收'),
             s.view==='form'?h('section',{class:'card-form-stage'},[h('h2',entryNames[s.draft.kind]+'卡片编辑'),s.showForm?h(EntryForm,{key:s.draft.id,value:s.draft,recordDate:'2026-11-13'}):h('p','卡片已取消，正文保持不变')]):null,
@@ -145,6 +148,49 @@ def main():
         page.wait_for_function('window.__defaultWrites.length===1')
         page.screenshot(path=str(args.output/'09-image-defaults-1440.png'),full_page=True)
         checks.append('seven independent SiteConfig defaults: transport hidden initially, explicit CAS save')
+        # Dedicated lodging, reverse place choice and current-history screenshots.
+        page.evaluate("window.__setCard('h');window.__cards.mode='full'")
+        page.get_by_label('入住日期',exact=True).fill('2026-12-30')
+        page.get_by_label('退房日期',exact=True).fill('2027-01-02')
+        assert page.get_by_role('status').filter(has_text='住宿 3 晚').count()==1
+        page.screenshot(path=str(args.output/'10-lodging-editor-1440.png'),full_page=True)
+        page.evaluate("window.__cards.view='matrix';window.__cards.mode='full';window.__cards.noImages=false")
+        page.locator('.card-acceptance-grid').evaluate("el=>{el.style.gridTemplateColumns='1fr';el.style.maxWidth='860px'}")
+        hotel=page.locator('[data-entry-kind=h]')
+        assert hotel.get_by_text('3 晚',exact=True).count()==1
+        hotel.screenshot(path=str(args.output/'11-lodging-card-1440.png'))
+        page.set_viewport_size({'width':320,'height':1000})
+        assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+        hotel.screenshot(path=str(args.output/'12-lodging-card-320.png'))
+        page.set_viewport_size({'width':1440,'height':1100})
+        page.evaluate("window.__setCard('h');window.__cards.draft.fields={lodging_type:'酒店',review:'保留本人编辑'};window.__placeChoices=[{id:'51000000-0000-4000-8000-000000000001',name:'合成同名酒店',city:'甲城',region:'合成地区',address:'甲街1号',category:'酒店'},{id:'51000000-0000-4000-8000-000000000002',name:'合成同名酒店',city:'甲城',region:'合成地区',address:'乙街2号',category:'酒店'}]")
+        page.get_by_role('button',name='查找地点',exact=True).click()
+        page.get_by_label('关联地点',exact=True).select_option('51000000-0000-4000-8000-000000000002')
+        assert page.evaluate("window.__cards.draft.name==='合成同名酒店'&&window.__cards.draft.fields.address==='乙街2号'&&!window.__cards.draft.fields.check_in&&!window.__cards.draft.fields.rating")
+        page.screenshot(path=str(args.output/'13-same-name-place-choice-1440.png'),full_page=True)
+        page.evaluate("window.__setCard('f');window.__placeChoices=[{id:'52000000-0000-4000-8000-000000000001',name:'合成餐厅',city:'合成城市',region:'合成地区',address:'餐厅街1号',category:'餐厅'}]")
+        page.get_by_role('button',name='查找地点',exact=True).click()
+        page.get_by_label('关联地点',exact=True).select_option('52000000-0000-4000-8000-000000000001')
+        assert page.evaluate("window.__cards.draft.fields.place_id==='52000000-0000-4000-8000-000000000001'&&window.__cards.draft.fields.city==='合成城市'&&!window.__cards.draft.fields.date&&!window.__cards.draft.fields.rating")
+        page.screenshot(path=str(args.output/'14-meal-place-link-1440.png'),full_page=True)
+        transformed=page.request.get('http://127.0.0.1:5174/src/admin/PlaceExperiences.vue')
+        router_match=re.search(r"from\s*[\"']([^\"']*vue-router[^\"']+)[\"']",transformed.text())
+        assert transformed.ok and router_match
+        page.evaluate("""async routerUrl=>{
+          const {createApp,h}=await import('/node_modules/.vite/deps/vue.js');
+          const {createRouter,createMemoryHistory}=await import(routerUrl);
+          const {default:History}=await import('/src/admin/PlaceExperiences.vue');
+          document.getElementById('app').__vue_app__?.unmount();
+          const router=createRouter({history:createMemoryHistory(),routes:[{path:'/:all(.*)*',component:{render:()=>null}}]});await router.push('/');await router.isReady();
+          const row={entry_id:'53000000-0000-4000-8000-000000000001',record_id:'54000000-0000-4000-8000-000000000001',article_title:'合成住宿来源文章',name:'合成酒店',status:'published',fields:{check_in:'2026-12-30',check_out:'2027-01-02',room_type:'合成双床房',rating:'4.5',rating_scale:'5',review:'合成体验'+String.fromCharCode(10)+'第二行'},nights:3};
+          const history={visits:[],meals:[],stays:[row],stay_count:1,total_nights:3,rating_groups:[{scale:'5',count:1,average:'4.50'}]};
+          const app=createApp({render:()=>h('main',{class:'card-acceptance'},[h('h1','合成酒店 · 地点详情'),h(History,{history})])});app.use(router);app.mount('#app');
+        }""",router_match[1])
+        assert page.get_by_text('入住 1 次',exact=False).count()==1
+        assert page.get_by_role('link',name='合成住宿来源文章 · 合成酒店').get_attribute('href').endswith('#entry-53000000-0000-4000-8000-000000000001')
+        assert page.get_by_text('用餐记录',exact=True).count()==0
+        page.screenshot(path=str(args.output/'15-place-stay-history-1440.png'),full_page=True)
+        checks.append('lodging dates/3 nights, full-width card/mobile, explicit same-name branch, meal reverse-fill without experience leakage and real history component')
         assert not page.evaluate('window.__unexpectedCardApi'),page.evaluate('window.__unexpectedCardApi')
         assert not blocked,blocked
         assert not errors,errors

@@ -15,6 +15,7 @@ import subprocess
 import sys
 import tempfile
 import urllib.request
+import uuid
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from scripts.command_errors import summarize
@@ -103,6 +104,17 @@ def stop_projects(projects):
         raise RuntimeError('Validation cleanup incomplete; success was not recorded')
 
 
+def normalized_media_files(project,env,id,override=None):
+    # API writes are deliberately private UID10001 files. Inspect via the same
+    # container user, never chmod/chown real data so a runner can browse it.
+    if str(uuid.UUID(id))!=id:raise ValueError('Canonical synthetic media UUID required')
+    probe="import json,sys;from pathlib import Path;p=Path('/data/media/library-v1')/sys.argv[1];items=list(p.iterdir());assert all(x.is_file() and not x.is_symlink() for x in items);print(json.dumps(sorted(x.name for x in items)))"
+    raw=compose(project,env,'exec','--user','10001:10001','-T','maintenance','python','-c',probe,id,override=override)
+    names=json.loads(raw.strip())
+    if names!=['original','preview.webp','thumbnail.webp']:raise RuntimeError('Unexpected normalized media contents')
+    return names
+
+
 def client(project,env):
     port=int(compose(project,env,'port','web','80').strip().rsplit(':',1)[1])
     opener=urllib.request.build_opener(urllib.request.ProxyHandler({}),urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
@@ -180,8 +192,7 @@ def main():
         assert uploaded['mime_type']=='image/jpeg' and (uploaded['width'],uploaded['height'])==(48,64)
         converted={variant:request('/api/library-media/'+uploaded['id']+'/'+variant) for variant in ('original','preview','thumbnail')}
         assert converted['original'].startswith(b'\xff\xd8') and converted['original']!=heif
-        stored=base/'media/library-v1'/uploaded['id']
-        assert {p.name for p in stored.iterdir()}=={'original','preview.webp','thumbnail.webp'}
+        normalized_media_files(project,env,uploaded['id'])
         compose(project,env,'restart');compose(project,env,'up','-d','--pull','never','--wait','--wait-timeout','240')
         request=client(project,env);login(request,password)
         for variant,raw in converted.items():assert request('/api/library-media/'+uploaded['id']+'/'+variant)==raw
@@ -206,7 +217,7 @@ def main():
         compose(restore,restore_env,'up','-d','--pull','never','--wait','--wait-timeout','240',override=restore_override)
         restored_request=client(restore,restore_env);login(restored_request,password)
         for variant,raw in converted.items():assert restored_request('/api/library-media/'+uploaded['id']+'/'+variant)==raw
-        assert {p.name for p in (restore_base/'media/library-v1'/uploaded['id']).iterdir()}=={'original','preview.webp','thumbnail.webp'}
+        normalized_media_files(restore,restore_env,uploaded['id'],override=restore_override)
         upgrade_name='lj_validation_upgrade_'+suffix
         compose(project,env,'exec','-T','db','createdb','-U','lj_validation',upgrade_name)
         for directory in ('upgrade-media','upgrade-backups'):(private/directory).mkdir()

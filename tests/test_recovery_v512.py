@@ -122,7 +122,7 @@ def test_automatic_cleanup_uses_same_leaf_first_core_and_restores_indexes(client
     from datetime import timedelta
     from app.services.recovery import cleanup_batch,db_now
     from app.v5_models import FoodOccurrence
-    t=make_type(client);e=card('f');r=write(client,'/records',{**record_payload(t),'body_format':2,'body':serialize(e),'article':{'travel_enabled':False,'end_date':None}}).json()
+    t=make_type(client);e=card('f',name='合成独立清理-'+uuid.uuid4().hex[:10]);r=write(client,'/records',{**record_payload(t),'body_format':2,'body':serialize(e),'article':{'travel_enabled':False,'end_date':None}}).json()
     d=deleted(client,r)
     with SessionLocal() as db:
         assert not db.get(Experience,(r['id'],e['id'])).active

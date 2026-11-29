@@ -93,9 +93,14 @@ jobs:
                   name=item['path'];assert not name.startswith('/') and '..' not in name.split('/')
                   with archive.extractfile('life-journal-source-and-licenses/'+name) as stream:assert hashlib.file_digest(stream,'sha256').hexdigest()==item['sha256']
               upgrade=json.load(archive.extractfile('life-journal-source-and-licenses/validation/same-schema-upgrade.json'))
+              heif=json.load(archive.extractfile('life-journal-source-and-licenses/validation/heif-relink.json'))
+              runtime=json.load(archive.extractfile('life-journal-source-and-licenses/validation/runtime-probe.json'))
           assert d['binary_redistribution_obligations_completed'] is True and d['source_commit']==os.environ['RELEASE_REVISION']
           assert d['business_tar_sha256']==rows['life-journal-app-'+v+'-amd64.tar']
-          assert upgrade['synthetic_same_schema_upgrade']=='passed' and upgrade['source_commit']==os.environ['RELEASE_REVISION']
+          assert upgrade['synthetic_schema_upgrade']=='passed' and upgrade['source_commit']==os.environ['RELEASE_REVISION']
+          assert upgrade['schema_before']=='0021_anniversary_calendar' and upgrade['schema_after']=='0022_lodging_cards'
+          assert heif['image_tag']==v and heif['modified_libraries_loaded'] is True and heif['pillow_heif_api_compatible'] is True and heif['actual_decode_and_orientation']=='passed'
+          assert runtime['image_tag']==v and runtime['heif_decoder']['libheif']=='1.23.7'
           PY
       - name: Create new draft Release with exactly the verified delivery
         working-directory: ${{ runner.temp }}/release

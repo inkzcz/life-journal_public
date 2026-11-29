@@ -1,5 +1,6 @@
 """Synthetic lifecycle coverage; uses the shared SQLite/PostgreSQL test harness."""
 import copy
+import uuid
 from sqlalchemy import select
 from test_content import client,make_type,record_payload,update_payload,write
 from test_archive import upload
@@ -50,7 +51,7 @@ def test_categories_distinct_counts_and_conservative_cleanup(client):
 
 
 def test_readonly_audit_missing_stale_and_digest_cas(client):
-    e=card();r=record(client,e)
+    e=card();r=record(client,e);original_body=r['body']
     with SessionLocal() as db:
         db.get(Experience,(r['id'],e['id'])).active=False;db.commit()
         before=digest(db);report=preview(db)
@@ -66,7 +67,8 @@ def test_readonly_audit_missing_stale_and_digest_cas(client):
     assert not inspect(client)['records']
     assert apply(client,inspect(client)).status_code==200
     with SessionLocal() as db:
-        assert db.get(ContentRecord,r['id']).body==serialize(e)
+        assert db.get(ContentRecord,r['id']).body==r['body']
+        assert original_body==r['body']==serialize(e)
         assert db.get(Experience,(r['id'],e['id'])).active
 
 
@@ -102,9 +104,9 @@ def test_history_protection_survives_missing_derived_refs_and_rebuild_adds_them(
 
 
 import pytest
-@pytest.mark.parametrize('kind',list('lfmsgt'))
+@pytest.mark.parametrize('kind',list('lfmsgth'))
 def test_rebuild_missing_index_for_each_card_kind_preserves_source_and_history(client,kind):
-    e=card(kind);r=write(client,'/records',{**record_payload(make_type(client)),'status':'draft','body_format':2,'body':serialize(e)}).json()
+    e=card(kind,name='合成独立索引-'+uuid.uuid4().hex[:10]);r=write(client,'/records',{**record_payload(make_type(client)),'status':'draft','body_format':2,'body':serialize(e)}).json()
     with SessionLocal() as db:
         original=copy.deepcopy(db.get(RecordRevision,(r['id'],1)).snapshot)
         db.delete(db.get(Experience,(r['id'],e['id'])));db.commit()
@@ -114,7 +116,8 @@ def test_rebuild_missing_index_for_each_card_kind_preserves_source_and_history(c
     with SessionLocal() as db:
         restored=db.get(Experience,(r['id'],e['id']))
         assert restored.active and restored.kind==kind
-        assert db.get(ContentRecord,r['id']).body==serialize(e)
+        assert db.get(ContentRecord,r['id']).body==r['body']
+        assert original['body']==r['body']
         assert db.get(RecordRevision,(r['id'],1)).snapshot==original
 
 

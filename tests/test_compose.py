@@ -123,3 +123,21 @@ def test_automatic_upgrade_dependency_order_and_mount_boundaries():
         assert services['maintenance']['healthcheck']['start_period']=='30m'
         assert not any('backups' in v or 'docker.sock' in v for v in services['api']['volumes'])
         assert 'ports' not in services['maintenance']
+
+
+def test_heif_storage_validation_uses_existing_private_container_uid_without_relaxing_permissions(monkeypatch,tmp_path):
+    import importlib.util,json
+    spec=importlib.util.spec_from_file_location('installation_uid_probe',Path(__file__).with_name('docker_installation.py'))
+    module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+    calls=[]
+    def compose(*args,**kwargs):calls.append((args,kwargs));return json.dumps(['original','preview.webp','thumbnail.webp'])
+    monkeypatch.setattr(module,'compose',compose)
+    id='50000000-0000-4000-8000-000000000001'
+    assert module.normalized_media_files('lj-restore-0123456789',tmp_path/'.env',id,override=tmp_path/'restore.yaml')==['original','preview.webp','thumbnail.webp']
+    args,kwargs=calls[0]
+    assert args[2:8]==('exec','--user','10001:10001','-T','maintenance','python')
+    assert kwargs=={'override':tmp_path/'restore.yaml'}
+    assert 'chmod' not in ' '.join(str(a) for a in args) and 'chown' not in ' '.join(str(a) for a in args)
+    monkeypatch.setattr(module,'compose',lambda *a,**kw:json.dumps(['original','preview.webp','thumbnail.webp','raw.heic']))
+    import pytest
+    with pytest.raises(RuntimeError,match='Unexpected normalized'):module.normalized_media_files('lj-restore-0123456789',tmp_path/'.env',id)
