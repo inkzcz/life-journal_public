@@ -130,6 +130,8 @@ def test_unprovable_inactive_food_binding_stays_protected(client):
     plan=inspect(client)
     assert identity in {item['id'] for item in plan['blocked_food']}
     assert identity not in {item['id'] for item in plan['food_detach']}
+    detail=client.get('/api/admin/archive/places/'+p['id']).json()
+    assert any(ref.get('source_id')==identity and ref['category']=='system' for ref in detail['usages'])
     response=apply(client,plan,'cleanup');assert response.status_code==200,response.text
     with SessionLocal() as db:
         row=db.get(FoodOccurrence,identity)

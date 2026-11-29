@@ -62,3 +62,12 @@ it('separates mixed purge results into accessible success and failure groups',as
  expect(failure.getAttribute('role')).toBe('alert');expect(failure.textContent).toContain('合成受保护文章');expect(failure.textContent).toContain('dependency_conflict')
  expect(root.textContent).toContain('08:00:00');expect(root.textContent).not.toContain('2026-10-19T00:00:00Z')
 })
+
+it('selects the real alias resolution policy without an extra acknowledgement checkbox',async()=>{
+ await mount(HistoryView,'/admin/history/r1');api.request.mockResolvedValueOnce({number:1,snapshot:structuredClone(record),scope:{content:true,template:true,connections:true,life:true},can_restore_full:true});
+ button('修订 12026-10-18').click();await flush();const scope=root.querySelector<HTMLSelectElement>('[aria-label="恢复范围"]')!;scope.value='full';scope.dispatchEvent(new Event('change',{bubbles:true}));await nextTick();
+ expect(root.querySelector('input[type=checkbox]')).toBeNull();const policy=root.querySelector<HTMLSelectElement>('[aria-label="合并地点处理"]')!;
+ policy.selectedIndex=1;policy.dispatchEvent(new Event('change',{bubbles:true}));await nextTick();button('恢复此版本为新草稿').click();await flush();
+ const call=api.request.mock.calls.find(([path,options])=>path==='/admin/recovery/history/r1/1/restore'&&options)!;
+ expect(JSON.parse(call[1].body)).toEqual({expected_revision:2,scope:'full',resolve_place_aliases:true,confirmation:true})
+})

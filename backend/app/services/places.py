@@ -49,14 +49,14 @@ def usages(db,id):
     from ..v5_models import FoodOccurrence
     rows=[]
     from .experiences import entries
-    source_cache={}
+    source_cache={};source_errors=set()
     def current_entries(record_id):
         if record_id not in source_cache:
             record=db.get(ContentRecord,record_id)
             try:
                 source_cache[record_id]={e['id']:e for e in entries(record.body)} if record and record.body_format==2 else {}
             except HTTPException:
-                source_cache[record_id]={}
+                source_cache[record_id]={};source_errors.add(record_id)
                 rows.append({**reference(record,'来源无法解析，需完成引用审计'),'category':'system','active':False})
         return source_cache[record_id]
     for model,column,kind in [(RecordMarkedPlace,RecordMarkedPlace.place_id,'Markdown地点标记'),(RecordPlace,RecordPlace.place_id,'文章地点'),(TripActivity,TripActivity.place_id,'行程'),(PhotoAnnotation,PhotoAnnotation.place_id,'照片注记')]:
@@ -66,11 +66,23 @@ def usages(db,id):
         rows.append(reference(db.get(ContentRecord,ref.record_id),'历史修订',history=True,revision=ref.number))
     for alias in db.scalars(select(PlaceAlias).where((PlaceAlias.source_id==id)|(PlaceAlias.target_id==id))):
         rows.append({'id':alias.source_id,'title':'合并身份保留','kind':'地点别名','category':'system','active':False,'target_id':alias.target_id})
-    for item in db.scalars(select(FoodOccurrence).where(FoodOccurrence.place_id==id)):
-        rows.append(reference(db.get(ContentRecord,item.record_id),'美食索引',active=item.active and (not item.source_key.startswith('entry:') or item.source_key[6:] in current_entries(item.record_id)),source_id=item.id))
+    food_rows=list(db.scalars(select(FoodOccurrence).where(FoodOccurrence.place_id==id)))
+    detachable=set()
+    inactive=[item for item in food_rows if not item.active]
+    if inactive:
+        # Reuse the exact immutable-source proof of the existing cleanup service;
+        # inactive manual facts are not evidence of a disposable derived edge.
+        from .index_lifecycle import food_detach_candidates
+        records={item.record_id:db.get(ContentRecord,item.record_id) for item in inactive}
+        snapshot={RecordRevision.__tablename__:[dict(row) for row in db.execute(select(RecordRevision.__table__).where(RecordRevision.record_id.in_(records))).mappings()],
+                  'places':[{'id':pid} for pid in db.scalars(select(Place.id))],
+                  'place_aliases':[{'source_id':a.source_id,'target_id':a.target_id} for a in db.scalars(select(PlaceAlias))]}
+        detachable={item['id'] for item in food_detach_candidates(db,records,snapshot,rows=inactive)}
+    for item in food_rows:
+        rows.append(reference(db.get(ContentRecord,item.record_id),'美食索引',active=item.active and (not item.source_key.startswith('entry:') or item.source_key[6:] in current_entries(item.record_id)),stale=item.id in detachable,source_id=item.id))
     for item in db.scalars(select(Experience)):
         if item.fields.get('place_id')==id:
-            rows.append(reference(db.get(ContentRecord,item.record_id),'卡片索引',active=item.active and item.id in current_entries(item.record_id),source_id=item.id))
+            rows.append(reference(db.get(ContentRecord,item.record_id),'卡片索引',active=item.active and item.id in current_entries(item.record_id),stale=item.id not in current_entries(item.record_id) and item.record_id not in source_errors,source_id=item.id))
     # Source is authoritative even if a legacy/missing derived row escaped sync.
     from .experiences import entries
     from .resource_usage import reference

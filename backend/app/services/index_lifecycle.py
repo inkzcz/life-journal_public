@@ -157,7 +157,7 @@ def cleanup_candidates(db, records=None):
     return sorted(candidates, key=lambda x: tuple(x.values()))
 
 
-def food_detach_candidates(db, records=None, snapshot=None):
+def food_detach_candidates(db, records=None, snapshot=None, *, rows=None):
     from .experiences import entries
     from .places import canonical
     candidates=[]
@@ -174,7 +174,8 @@ def food_detach_candidates(db, records=None, snapshot=None):
         return identity
     proven_sources={}
     current_sources={}
-    for row in db.scalars(select(FoodOccurrence).where(FoodOccurrence.active.is_(False),FoodOccurrence.place_id.is_not(None))):
+    for row in (rows if rows is not None else db.scalars(select(FoodOccurrence).where(FoodOccurrence.active.is_(False),FoodOccurrence.place_id.is_not(None)))):
+        if row.active or row.place_id is None:continue
         record=records.get(row.record_id) if records is not None else db.get(ContentRecord,row.record_id)
         if not record or record.deleted_at or not row.source_key.startswith('entry:'):
             continue
