@@ -4,7 +4,7 @@ from typing import Literal
 from pydantic import Field
 from fastapi import APIRouter,Depends
 from ..dependencies import db_dep,require_dynamic_blog
-from ..archive_schemas import StrictModel
+from ..archive_schemas import StrictModel,ResourceDelete
 from ..content_schemas import DeleteIn
 from ..services import places
 from ..services.archive import place,place_data
@@ -15,7 +15,7 @@ class Merge(StrictModel):
     target_revision:int=Field(ge=1)
     confirmation:Confirmed
 @router.delete('/{id}')
-def remove(id:UUID,data:DeleteIn,db=Depends(db_dep)):return places.delete_place(db,str(id),data.expected_revision)
+def remove(id:UUID,data:ResourceDelete,db=Depends(db_dep)):return places.delete_place(db,str(id),data.expected_revision,allow_history=data.allow_history,cleanup_stale=data.cleanup_stale)
 @router.get('/{id}/duplicates')
 def duplicates(id:UUID,db=Depends(db_dep)):return places.duplicates(db,str(id))
 @router.get('/{id}/merge-preview')

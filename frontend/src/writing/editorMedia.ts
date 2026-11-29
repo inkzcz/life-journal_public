@@ -11,5 +11,6 @@ export function mediaProtection(detail:EditorMediaDetail,recordId?:string){
  return {rows,counts:Object.fromEntries(mediaReferenceGroups.map(([key])=>[key,unique(key)])),
   ownSaved:rows.filter(r=>r.category==='current'&&r.id===recordId).length,
   otherSaved:new Set(rows.filter(r=>r.category==='current'&&r.id!==recordId).map(r=>r.id)).size,
+  historyOnly:rows.length>0&&rows.every(r=>r.category==='history'),
   protected:rows.length>0}
 }

@@ -20,9 +20,9 @@ def sync(db,record):
     bindings={r.source_key:r.place_id for r in db.scalars(select(RecordMarkedPlace).where(RecordMarkedPlace.record_id==record.id))}
     plan=db.get(TripPlan,record.id);counts=Counter();legacy_counts=Counter();sources=[]
     for item in document(db,record).food(plan.start_date if plan and plan.start_date else record.display_date,plan.end_date if plan else None,bounded=bool(plan and plan.start_date)):
-        mark=item['mark'];pid=bindings.get(key(mark,mark['region']))
+        mark=item['mark'];pid=bindings.get(key(mark,mark['region'])) if not mark.get('unlinked') else None
         place=db.get(Place,pid) if pid else None
-        if not place:
+        if not place and not mark.get('unlinked'):
             from fastapi import HTTPException
             raise HTTPException(422,'美食标记缺少明确地点绑定，请先编辑保存来源文章；未创建不完整索引')
         identity=mark.get('place_id') or hashlib.sha256((mark['name']+'|'+item['region']).encode()).hexdigest()
@@ -33,7 +33,7 @@ def sync(db,record):
         legacy_counts[legacy]+=1
         sources.append({'source_key':'mark:'+identity+':'+str(counts[identity]),'legacy_source_key':'mark:'+legacy+':'+str(legacy_counts[legacy]),'source_kind':'mark','name':mark['name'],
             'description':'\n'.join(item['description']),'day':item['day'],'place_id':pid,
-            'city':place.city or place.region or item['region'],'city_source':'place' if place.city or place.region else 'markdown_context' if item['region'] else 'unknown'})
+            'city':(place.city or place.region if place else '') or item['region'],'city_source':'place' if place and (place.city or place.region) else 'markdown_context' if item['region'] else 'unknown'})
     for a in db.scalars(select(TripActivity).where(TripActivity.record_id==record.id,TripActivity.active.is_(True))):
         if a.kind!='food' or a.markdown_owned:continue
         p=db.get(Place,a.place_id) if a.place_id else None
@@ -49,7 +49,7 @@ def sync(db,record):
     from .experiences import entries
     for e in entries(record.body) if record.body_format==2 else []:
         if e['kind']!='f':continue
-        f=e['fields'];pid=f.get('place_id') or bindings.get('entry:'+e['id'])
+        f=e['fields'];pid=f.get('place_id') or (bindings.get('entry:'+e['id']) if f.get('place_unlinked')!='true' else None)
         if pid:
             from .places import canonical
             pid=canonical(db,pid)

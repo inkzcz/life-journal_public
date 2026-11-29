@@ -66,7 +66,10 @@ def history(id:UUID,page:int=Query(1,ge=1),db=Depends(db_dep)):
 def version(id:UUID,number:int,db=Depends(db_dep)):
     row=db.get(RecordRevision,(str(id),number))
     if not row:raise HTTPException(404,'历史版本不存在')
-    return revision_data(row)
+    from ..services.history_resources import missing
+    result=revision_data(row)
+    result['missing_resources']={'content':missing(db,row.snapshot,'content'),'full':missing(db,row.snapshot,'full') if result['can_restore_full'] else []}
+    return result
 
 @router.post('/history/{id}/{number}/restore')
 def restore_version(id:UUID,number:int,data:HistoryRestore,db=Depends(db_dep),actor=Depends(require_dynamic_blog)):

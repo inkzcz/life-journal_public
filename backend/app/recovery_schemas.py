@@ -14,9 +14,20 @@ class TrashBatch(StrictModel):
     def unique(self):
         if len({x.id for x in self.items})!=len(self.items):raise ValueError('记录重复')
         return self
+class ResourceResolution(StrictModel):
+    kind:Literal['media','place']
+    id:UUID
+    action:Literal['skip','replace']
+    target_id:UUID|None=None
+    @model_validator(mode='after')
+    def target(self):
+        if (self.action=='replace')!=(self.target_id is not None):raise ValueError('替换必须选择具体资源，跳过不能携带目标')
+        return self
+
 class HistoryRestore(RevisionIn):
     resolve_place_aliases:bool=False
     scope:Literal['content','full']='content'
+    resources:list[ResourceResolution]=Field(default_factory=list,max_length=1000)
     confirmation:Confirmed
 class RecoverySettings(StrictModel):
     retention_days:Literal[7,30,90,'never']=30

@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import {confirmAction} from '../ui/confirm'
+import {deletionPlan} from './resourceDeletion'
 import {ref} from 'vue'
 import {request} from '../api'
 const props=defineProps<{place:any;disabled:boolean}>(),emit=defineEmits<{(e:'changed'):void;(e:'busy',value:boolean):void}>()
 const candidates=ref<any[]>([]),target=ref<any>(null),preview=ref<any>(null),error=ref(''),busy=ref(false)
 async function run(fn:()=>Promise<void>){if(busy.value)return;busy.value=true;emit('busy',true);error.value='';try{await fn()}catch(e){error.value=String(e)}finally{busy.value=false;emit('busy',false)}}
-async function remove(){if(!await confirmAction('直接删除此地点？不进入回收站；任何当前或历史引用都会阻止删除。'))return;void run(async()=>{await request('/admin/archive/places/'+props.place.id,{method:'DELETE',body:JSON.stringify({expected_revision:props.place.revision})});emit('changed')})}
+async function remove(){if(props.disabled||busy.value)return;void run(async()=>{const fresh=await request('/admin/archive/places/'+props.place.id);const plan=deletionPlan(fresh.usages||fresh.references||[],'place',fresh.name);if(!plan.allowed)throw Error(plan.blockedMessage);if(!await confirmAction(plan.message))return;await request('/admin/archive/places/'+fresh.id,{method:'DELETE',body:JSON.stringify({expected_revision:fresh.revision,allow_history:plan.allow_history,cleanup_stale:plan.cleanup_stale})});emit('changed')})}
 function find(){void run(async()=>{candidates.value=await request('/admin/archive/places/'+props.place.id+'/duplicates')})}
 function choose(p:any){void run(async()=>{target.value=p;preview.value=await request('/admin/archive/places/'+props.place.id+'/merge-preview?target_id='+p.id)})}
 async function merge(){if(!preview.value||!await confirmAction('确认合并到「'+target.value.name+'」？当前文章将生成新修订；旧地点UUID和历史保留，操作不能用简单取消撤销。'))return;void run(async()=>{await request('/admin/archive/places/'+props.place.id+'/merge',{method:'POST',body:JSON.stringify({target_id:target.value.id,expected_revision:preview.value.source.revision,target_revision:preview.value.target.revision,confirmation:true})});preview.value=null;emit('changed')})}

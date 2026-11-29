@@ -169,7 +169,8 @@ def revision_data(row):
 
 def restore_history(db,r,row,data,actor):
     check_revision(r,data.expected_revision)
-    s=deepcopy(row.snapshot)
+    from .history_resources import resolve as resolve_resources
+    s,recovery_notes=resolve_resources(db,row.snapshot,data.scope,data.resources)
     if s.get('type_id')!=r.type_id:raise HTTPException(422,'历史类型不匹配，停止恢复')
     if data.scope=='full' and not revision_data(row)['can_restore_full']:
         raise HTTPException(422,'此早期版本未保存全部结构化资源，只能恢复正文和动态字段')
@@ -232,5 +233,5 @@ def restore_history(db,r,row,data,actor):
     revision_snapshot(db,r,actor)
     from ..tag_models import Tag
     deleted_tags=[t.name for t in db.scalars(select(Tag).where(Tag.id.in_(s.get('tag_ids',[])),Tag.deleted_at.is_not(None)))]
-    notes=warnings(db,r)+(['历史标签已全局删除，未自动复活：'+ '、'.join(deleted_tags)] if deleted_tags else [])
+    notes=recovery_notes+warnings(db,r)+(['历史标签已全局删除，未自动复活：'+ '、'.join(deleted_tags)] if deleted_tags else [])
     return {**record_data(db,r),'recovery_warnings':notes}

@@ -14,6 +14,7 @@ from fastapi import HTTPException
 # Compact names stop at whitespace/@; brackets give an explicit end boundary.
 MARK = re.compile(r'(?:(?<![\w@])|(?<=[\u3400-\u9fff]))@([lfshtcp])(?:\[([^\]\n\x00]+)\]|([^\S\n]+[^\n@\x00]+)|([^\s@\[\]{}\x00]+))(?:[ \t]*\{#place:[^}\n]*\})?')
 IDENTITY = re.compile(r'\s*\{#place:([0-9a-f-]{36})\}\s*$')
+UNLINKED = re.compile(r'\s*\{#place:none\}\s*$')
 
 
 def marks(text):
@@ -23,9 +24,9 @@ def marks(text):
         if re.search(r'\S*(?:https?://|www\.|mailto:)\S*$', text[:match.start()], re.I):
             continue
         name = next(group for group in (match[2], match[3], match[4]) if group is not None).strip()
-        identity = IDENTITY.search(match[0])
+        identity = IDENTITY.search(match[0]);unlinked=bool(UNLINKED.search(match[0]))
         pid = None
-        if '{#place:' in match[0] and not identity:
+        if '{#place:' in match[0] and not identity and not unlinked:
             raise HTTPException(422, '地点标记身份格式无效，请重新选择已有地点')
         if identity:
             try:
@@ -33,9 +34,10 @@ def marks(text):
             except ValueError:
                 raise HTTPException(422, '地点标记 UUID 无效') from None
             name = IDENTITY.sub('',name).strip()
+        if unlinked:name=UNLINKED.sub('',name).strip()
         if not name or len(name) > 200:
             raise HTTPException(422, '地点标记名称需为1至200字')
-        result.append({'kind': match[1], 'name': name, 'place_id': pid})
+        result.append({'kind': match[1], 'name': name, 'place_id': pid,**({'unlinked':True} if unlinked else {})})
     return result
 
 

@@ -4,7 +4,7 @@ from uuid import UUID
 from typing import Literal
 from fastapi import APIRouter,Depends,HTTPException,Query
 from fastapi.responses import FileResponse
-from pydantic import Field,model_validator
+from pydantic import Field,model_validator,StrictBool
 from sqlalchemy import select
 from sqlalchemy.orm import undefer_group
 from ..archive_schemas import StrictModel,BatchItem
@@ -21,9 +21,12 @@ class Action(StrictModel):
     request_key:UUID
     confirmation:Confirmed
     confirm_count:int=Field(ge=1,le=100)
+    allow_history:StrictBool=False
+    cleanup_stale:StrictBool=False
     @model_validator(mode='after')
     def valid(self):
         if len(set(i.id for i in self.items))!=len(self.items) or self.confirm_count!=len(self.items):raise ValueError('必须确认实际图片数量且不能重复')
+        if self.action=='restore' and (self.allow_history or self.cleanup_stale):raise ValueError('恢复操作不能携带删除范围授权')
         return self
 class Resume(StrictModel):
     action:Literal['retry','cancel']
@@ -34,7 +37,7 @@ class Resume(StrictModel):
 
 @router.get('/media-trash')
 def trash(page:int=Query(1,ge=1),page_size:int=Query(24,ge=1,le=100),db=Depends(db_dep)):
-    return page_result(db,select(MediaAsset).options(undefer_group('media_management')).where(MediaAsset.deleted_at.is_not(None)),page,page_size,lambda m:{**asset_data(m),'deleted_at':m.deleted_at.isoformat(),'purge_operation_id':m.purge_operation_id},[MediaAsset.deleted_at.desc(),MediaAsset.id])
+    return page_result(db,select(MediaAsset).options(undefer_group('media_management')).where(MediaAsset.deleted_at.is_not(None),MediaAsset.purged_at.is_(None)),page,page_size,lambda m:{**asset_data(m),'deleted_at':m.deleted_at.isoformat(),'purge_operation_id':m.purge_operation_id},[MediaAsset.deleted_at.desc(),MediaAsset.id])
 
 @router.get('/media-trash/{id}')
 def detail(id:UUID,db=Depends(db_dep)):
@@ -56,14 +59,14 @@ def actions(data:Action,db=Depends(db_dep),user=Depends(require_dynamic_blog),se
     for item in data.items:
         try:
             if data.action=='restore':r=restore_media(db,str(item.id),item.expected_revision,settings.media_dir)
-            else:r=purge_media(db,str(item.id),item.expected_revision,user.id,str(uuid.uuid5(data.request_key,str(item.id))),settings.media_dir)
+            else:r=purge_media(db,str(item.id),item.expected_revision,user.id,str(uuid.uuid5(data.request_key,str(item.id))),settings.media_dir,allow_history=data.allow_history,cleanup_stale=data.cleanup_stale)
             results.append({'media_id':str(item.id),**r})
         except Exception as e:
             db.rollback()
             code=e.detail if isinstance(e,HTTPException) else '文件或数据库操作失败，未标记完成；请查看操作日志后重试'
             op=db.scalar(select(MediaPurgeOperation).where(MediaPurgeOperation.actor_id==user.id,MediaPurgeOperation.request_key==str(uuid.uuid5(data.request_key,str(item.id)))))
-            if op:op.error_code='operation_interrupted';db.commit()
-            results.append({'media_id':str(item.id),'state':'blocked' if not op else op.state,'reason':code,'operation_id':op.id if op else None})
+            if op and op.state not in ('completed','cancelled'):op.error_code='operation_interrupted';db.commit()
+            results.append({'media_id':str(item.id),'state':'blocked' if not op or op.state in ('completed','cancelled') else op.state,'reason':code,'operation_id':op.id if op else None})
     return {'items':results,'note':'仅completed表示文件已实际清理；已有备份不会因本次删除而清除'}
 
 @router.get('/media-purge-operations')

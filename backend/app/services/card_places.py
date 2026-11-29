@@ -7,6 +7,7 @@ import json
 import uuid
 from fastapi import HTTPException
 from sqlalchemy import select
+from sqlalchemy.orm import undefer_group
 from ..archive_models import Place,PlaceAlias,ResourceReferenceAudit
 from ..content_models import RecordRevision
 from .places import canonical,norm
@@ -21,11 +22,12 @@ def resolve(db,record):
     prior=db.scalar(select(RecordRevision).where(RecordRevision.record_id==record.id,RecordRevision.number==record.revision-1))
     old={e['id']:e for e in entries(prior.snapshot.get('body',''))} if prior and prior.snapshot.get('body_format')==2 else {}
     aliases=set(db.scalars(select(PlaceAlias.source_id)));catalog={}
-    for place in db.scalars(select(Place)):
-        if place.id not in aliases:catalog.setdefault(norm(place.name),[]).append(place)
+    for place in db.scalars(select(Place).options(undefer_group('place_lifecycle'))):
+        if place.id not in aliases and place.deleted_at is None:catalog.setdefault(norm(place.name),[]).append(place)
     deleted=[r.value for r in db.scalars(select(ResourceReferenceAudit).where(ResourceReferenceAudit.key.like('dp:%')))];changes={};intents={}
     for value in relevant:
         fields=dict(value['fields']);previous=old.get(value['id']);pid=fields.get('place_id');decision=fields.get('place_resolution','')
+        if fields.get('place_unlinked')=='true' and not pid:continue
         def conflict(message):
             candidates=[{key:getattr(p,key) for key in ('id','name','city','region','address','category','active')} for p in catalog.get(norm(value['name']),[])]
             prior_id=previous['fields'].get('place_id') if previous else fields.get('place_id')
@@ -48,7 +50,7 @@ def resolve(db,record):
             if unchanged:pid=previous['fields']['place_id']
         if pid:
             place=db.get(Place,canonical(db,pid))
-            if not place:conflict('关联地点不存在，不会自动复活')
+            if not place or place.deleted_at:conflict('关联地点不存在，不会自动复活')
             if decision=='selected' and (norm(value['name'])!=norm(place.name) or any(fields.get(k) and norm(fields[k])!=norm(getattr(place,k)) for k in ('city','region','address'))):conflict('选择地点后身份信息再次改变，需要重新选择')
             old_id=previous['fields'].get('place_id') if previous else None
             if not place.active and (not old_id or canonical(db,old_id)!=place.id):conflict('不能新增停用地点关联')

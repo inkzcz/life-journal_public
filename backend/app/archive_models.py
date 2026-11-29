@@ -15,6 +15,7 @@ class MediaAsset(Base):
     preview_height:Mapped[int|None]=mapped_column(Integer,nullable=True,server_default=text('NULL'))
     thumbnail_sha256:Mapped[str|None]=mapped_column(String(64),nullable=True,server_default=text('NULL'))
     folder_id:Mapped[str|None]=mapped_column(Uuid(as_uuid=False),ForeignKey('media_folders.id'),nullable=True,server_default=text('NULL'),deferred=True,deferred_group='media_management',index=True)
+    purged_at:Mapped[datetime|None]=mapped_column(DateTime(timezone=True),nullable=True,server_default=text('NULL'),deferred=True,deferred_group='media_management')
     purge_operation_id:Mapped[str|None]=mapped_column(Uuid(as_uuid=False),nullable=True,server_default=text('NULL'),deferred=True,deferred_group='media_management')
     category:Mapped[str]=mapped_column(String(100),server_default='',deferred=True,deferred_group='media_management')
     id:Mapped[str]=mapped_column(Uuid(as_uuid=False),primary_key=True)
@@ -36,8 +37,11 @@ class MediaAsset(Base):
 
 class Place(Base):
     __tablename__='places'
+    __mapper_args__={'eager_defaults':False}
     id:Mapped[str]=mapped_column(Uuid(as_uuid=False),primary_key=True)
     name:Mapped[str]=mapped_column(String(200),index=True)
+    branch_name:Mapped[str|None]=mapped_column(String(200),nullable=True,server_default=text('NULL'),deferred=True,deferred_group='place_lifecycle')
+    deleted_at:Mapped[datetime|None]=mapped_column(DateTime(timezone=True),nullable=True,server_default=text('NULL'),deferred=True,deferred_group='place_lifecycle')
     country:Mapped[str]=mapped_column(String(100),default='')
     region:Mapped[str]=mapped_column(String(100),default='')
     city:Mapped[str]=mapped_column(String(100),default='')
@@ -107,6 +111,7 @@ class MediaPurgeOperation(Base):
     actor_id:Mapped[int]=mapped_column(ForeignKey('users.id',ondelete='RESTRICT'))
     request_key:Mapped[str]=mapped_column(String(36))
     state:Mapped[str]=mapped_column(String(20))
+    allow_history:Mapped[bool]=mapped_column(Boolean,default=False,server_default=text('false'),deferred=True)
     manifest:Mapped[dict]=mapped_column(json_type)
     error_code:Mapped[str]=mapped_column(String(80),default='')
     created_at:Mapped[datetime]=mapped_column(DateTime(timezone=True),default=now)

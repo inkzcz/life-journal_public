@@ -102,16 +102,24 @@ def usages(db,id):
                 rows.append(reference(db.get(ContentRecord,revision.record_id),'历史修订（待补齐保护索引）',history=True,revision=revision.number))
     return rows
 
-def delete_place(db,id,revision):
-    write_lock(db);p=place(db,id)
+def delete_place(db,id,revision,*,allow_history=False,cleanup_stale=False):
+    write_lock(db)
+    retained=db.get(Place,id)
+    if (retained and retained.deleted_at) or (retained is None and db.get(ResourceReferenceAudit,'dp:'+id)):
+        return {'ok':True,'state':'already_deleted','historical_identity_retained':bool(retained)}
+    p=place(db,id)
     if p.revision!=revision:raise HTTPException(409,'地点版本已改变')
     gate=db.get(ResourceReferenceAudit,'places')
     if not gate or gate.value.get('issues') or gate.value.get('version')!=1:raise HTTPException(409,'地点引用审计未完成，禁止删除')
+    from .resource_lifecycle import prune_proven_edges,require_deletable
+    if cleanup_stale:prune_proven_edges(db,'place',id)
     refs=usages(db,id)
     if not refs:refs=unbound_marker_references(db,p)
-    if refs:raise HTTPException(409,{'message':'地点仍被引用，不能删除','references':refs})
+    require_deletable(refs,allow_history=allow_history)
     db.add(ResourceReferenceAudit(key='dp:'+p.id,value={'name':norm(p.name),'category':norm(p.category),'region':norm(p.region),'city':norm(p.city)}))
-    db.delete(p);db.commit();return {'ok':True}
+    if refs:p.deleted_at=now();p.active=False;p.revision+=1
+    else:db.delete(p)
+    db.commit();return {'ok':True,'historical_identity_retained':bool(refs)}
 
 def norm(s):return unicodedata.normalize('NFKC',s).casefold().strip()
 def duplicates(db,id):

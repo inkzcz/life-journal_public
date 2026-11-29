@@ -98,9 +98,11 @@ def media_usage(db,id):
         results.append({'id':album.id,'title':album.name,'kind':'手工相册','category':'system','active':False})
     return results
 
-def assert_media_unused(db,id):
+def assert_media_unused(db,id,*,allow_history=False):
+    from .resource_lifecycle import require_deletable
     usage=media_usage(db,id)
-    if usage:raise HTTPException(409,{'message':'图片仍被当前或历史内容引用，不能删除','references':usage})
+    require_deletable(usage,allow_history=allow_history)
+    return usage
 
 def require_audit(db):
     row=db.get(ResourceReferenceAudit,'media')

@@ -96,3 +96,9 @@ class MediaBatch(StrictModel):
     def unique(self):
         if len({i.id for i in self.items})!=len(self.items):raise ValueError('图片重复')
         return self
+
+
+class ResourceDelete(StrictModel):
+    expected_revision:int=Field(ge=1)
+    allow_history:StrictBool=False
+    cleanup_stale:StrictBool=False
