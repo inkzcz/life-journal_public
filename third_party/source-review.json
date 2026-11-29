@@ -3551,9 +3551,10 @@
         "J001",
         "P006",
         "P011",
-        "P017"
+        "P017",
+        "V513001"
       ],
-      "sha256_canonical": "dfb68bfaec6e0e413c6350024e4bb63ddc2c2c91b9321a8d9295a6b851ecf1d1"
+      "sha256_canonical": "4962aea5ed7611595b706bf0fbaefe991ba0eac44467f792c5ceea195a14587e"
     },
     {
       "path": "frontend/src/writing/BodyEditor.vue",
