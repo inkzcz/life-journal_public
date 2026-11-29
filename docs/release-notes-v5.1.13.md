@@ -27,3 +27,7 @@
 - 真实 NAS、Windows Docker Desktop、实际移动设备剪贴板、真实 AI/通知渠道待所有者本地验收；UPGRADE-001 历史原因仍未确认。
 
 升级前验证完整备份及独立恢复，保留 v5.1.12 镜像和原配置。详见 UPGRADE.md、KNOWN_LIMITATIONS.md、docs/editor-v5.1.13.md 与本版验证记录。
+
+## MEDIA-002：HEIC/HEIF
+
+支持正文、六类卡片和媒体库统一上传 iPhone 静态 HEIC/HEIF；服务器本地转 JPEG95，规范化方向及支持的 SDR 色彩，不重复保存原HEIC。10MiB输入、6400万解码像素和独立进程资源限制；安全范围内超2000万像素等比例缩小。多帧及不支持HDR配置安全拒绝。详见[图片说明](heic-upload.md)。原11项需求不减，现共12项，Schema仍为0021_anniversary_calendar。

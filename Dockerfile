@@ -30,7 +30,7 @@ RUN --mount=type=secret,id=build_ca,mode=0444 \
     printf '#!/bin/sh\nexit 101\n' > /usr/sbin/policy-rc.d; chmod 755 /usr/sbin/policy-rc.d; \
     apt-get update; apt-get install -y --no-install-recommends postgresql-common; \
     printf '\ncreate_main_cluster = false\n' >> /etc/postgresql-common/createcluster.conf; \
-    apt-get install -y --no-install-recommends postgresql-17 postgresql-client-17; \
+    apt-get install -y --no-install-recommends postgresql-17 postgresql-client-17 libstdc++6; \
     test -z "$(pg_lsclusters -h)"; \
     # postgresql-common depends on ssl-cert, whose postinst generates a key. \
     # Remove it in THIS RUN, before any layer is committed; no role uses it. \
@@ -44,18 +44,25 @@ ENV PATH=/opt/venv/bin:/usr/lib/postgresql/17/bin:$PATH PYTHONDONTWRITEBYTECODE=
     XDG_CONFIG_HOME=/tmp/caddy-config XDG_DATA_HOME=/tmp/caddy-data
 FROM runtime-base AS python-build
 COPY backend/requirements.txt backend/constraints-release.txt ./
+COPY scripts/build_heif_native.py /tmp/heif-tools/
+COPY third_party/heif-sources.json /tmp/heif-tools/
 RUN --mount=type=secret,id=build_ca \
     set -eu; \
-    if [ -f /run/secrets/build_ca ]; then export PIP_CERT=/run/secrets/build_ca; \
+    if [ -f /run/secrets/build_ca ]; then export PIP_CERT=/run/secrets/build_ca SSL_CERT_FILE=/run/secrets/build_ca; \
       printf 'Acquire::https::CaInfo "/run/secrets/build_ca";\n' > /etc/apt/apt.conf.d/99build-ca; fi; \
     apt-get update; \
     libpq_version="$(dpkg-query -W -f='${Version}' libpq5)"; \
-    apt-get install -y --no-install-recommends gcc libc6-dev "libpq-dev=$libpq_version"; \
-    pip install --no-cache-dir --no-binary=psycopg-c --report=/python-install-report.json -c constraints-release.txt -r requirements.txt; \
+    apt-get install -y --no-install-recommends gcc g++ cmake pkg-config libc6-dev "libpq-dev=$libpq_version"; \
+    python /tmp/heif-tools/build_heif_native.py --sources /tmp/heif-tools/heif-sources.json --work /tmp/heif-native-build --prefix /opt/heif; \
+    export CC=gcc CXX=g++ LIBHEIF_ROOT=/opt/heif PKG_CONFIG_PATH=/opt/heif/lib/pkgconfig LD_LIBRARY_PATH=/opt/heif/lib; \
+    pip install --no-cache-dir --no-binary=psycopg-c,pillow-heif --report=/python-install-report.json -c constraints-release.txt -r requirements.txt; \
     python -c 'import psycopg; assert psycopg.pq.__impl__ == "c"'; \
     gcc --version > /compiler-version.txt; pg_config --configure > /libpq-configure.txt
 
 FROM runtime-base AS business
+ENV LD_LIBRARY_PATH=/opt/heif/lib
+COPY --from=python-build /opt/heif /opt/heif
+COPY --from=python-build /opt/heif/heif-build.json /usr/share/doc/life-journal/heif-build.json
 COPY --from=python-build /opt/venv /opt/venv
 COPY --from=python-build /python-install-report.json /usr/share/doc/life-journal/python-install-report.json
 COPY --from=python-build /compiler-version.txt /libpq-configure.txt /usr/share/doc/life-journal/
@@ -67,6 +74,7 @@ COPY --from=frontend-build /src/dist /srv
 COPY --from=caddy-runtime /usr/bin/caddy /usr/bin/caddy
 COPY frontend/Caddyfile /etc/caddy/Caddyfile
 COPY LICENSE COPYRIGHT.md /usr/share/doc/life-journal/
+COPY third_party/heif-notice-index.json /usr/share/doc/life-journal/
 COPY third_party/BINARY_NOTICE.md third_party/LGPL_REPLACEMENT.md third_party/SOURCE_BUILD.md third_party/notice-index.json /usr/share/doc/life-journal/
 COPY third_party/licenses /usr/share/doc/life-journal/licenses
 COPY scripts/binary_notices.py scripts/license_evidence.py /tmp/legal-tools/

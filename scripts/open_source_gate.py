@@ -22,7 +22,7 @@ from scripts.release_authorization import RELEASES, read_authorization
 
 FORBIDDEN_SUFFIXES = frozenset({'.db','.sqlite','.sqlite3','.sql','.dump','.backup','.bak',
     '.pyc','.pyo','.key','.pem','.p12','.pfx','.tar','.tgz','.gz','.zip','.7z',
-    '.jpg','.jpeg','.png','.webp','.gif','.heic','.tif','.tiff','.woff','.woff2','.ttf','.otf',
+    '.jpg','.jpeg','.png','.webp','.gif','.heic','.heif','.tif','.tiff','.woff','.woff2','.ttf','.otf',
     '.exe','.dll','.so','.o','.a','.wasm','.class','.jar','.whl','.mp3','.mp4','.mov','.avi'})
 SECRET_SHAPES = {
     'github-token': re.compile(rb'\b(?:gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{40,})\b'),
@@ -284,22 +284,23 @@ def scan(root, *, snapshot=False, changed_since=None, require_license=False,
     findings=[]
     binary_workflows=reviewed_binary_workflows(root)
     public_notices={}
-    notice_index=root/'third_party/notice-index.json'
-    if notice_index.exists():
-        try:
-            if notice_index.is_symlink() or any(p.is_symlink() for p in notice_index.parents) or notice_index.stat().st_size>MAX_BYTES:
-                raise ValueError('Invalid copyright notice index')
-            document=json.loads(notice_index.read_text())
-            if document['format']!='life-journal-reviewed-notices-v1':raise ValueError('Invalid format')
-            for entry in document['files']:
-                path,value=entry['path'],entry['sha256']
-                if (not valid_path(path) or not path.startswith('third_party/licenses/')
-                        or path in public_notices or not re.fullmatch('[0-9a-f]{64}',value)):
-                    raise ValueError('Invalid notice registration')
-                public_notices[path]=value
-        except (OSError,ValueError,KeyError,TypeError):
-            findings.append({'type':'invalid-public-notice-index','path':'third_party/notice-index.json','line':1})
-            public_notices={}
+    for index_name in ('notice-index.json','heif-notice-index.json'):
+        notice_index=root/'third_party'/index_name
+        if notice_index.exists():
+            try:
+                if notice_index.is_symlink() or any(p.is_symlink() for p in notice_index.parents) or notice_index.stat().st_size>MAX_BYTES:
+                    raise ValueError('Invalid copyright notice index')
+                document=json.loads(notice_index.read_text())
+                if document['format']!='life-journal-reviewed-notices-v1':raise ValueError('Invalid format')
+                for entry in document['files']:
+                    path,value=entry['path'],entry['sha256']
+                    if (not valid_path(path) or not path.startswith('third_party/licenses/')
+                            or path in public_notices or not re.fullmatch('[0-9a-f]{64}',value)):
+                        raise ValueError('Invalid notice registration')
+                    public_notices[path]=value
+            except (OSError,ValueError,KeyError,TypeError):
+                findings.append({'type':'invalid-public-notice-index','path':'third_party/'+index_name,'line':1})
+                public_notices={}
     if snapshot:
         names=[]
         for directory,dirs,files in os.walk(root,followlinks=False):

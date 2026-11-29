@@ -113,6 +113,7 @@ def image_evidence(archive_path, output, notices):
     selected = {}
     links = {}
     binary_libraries = set()
+    heif_libraries = {}
     with tarfile.open(archive_path) as archive:
         manifests = json.load(archive.extractfile('manifest.json'))
         if len(manifests) != 1:
@@ -130,12 +131,18 @@ def image_evidence(archive_path, output, notices):
                     if path.name.startswith('.wh.'):
                         prefix = str(path.parent) + '/' if str(path.parent) != '.' else ''
                         removed = prefix if path.name == '.wh..wh..opq' else prefix + path.name[4:]
-                        for mapping in (selected, links):
+                        for mapping in (selected, links, heif_libraries):
                             for candidate in list(mapping):
                                 if candidate == removed or candidate.startswith(removed.rstrip('/') + '/'):
                                     mapping.pop(candidate)
                         binary_libraries = {p for p in binary_libraries if p != removed and not p.startswith(removed.rstrip('/') + '/')}
                         continue
+                    if name.startswith('opt/heif/lib/') and '.so' in path.name and entry.isfile():
+                        native_hash=hashlib.sha256()
+                        native_stream=layer.extractfile(entry)
+                        for chunk in iter(lambda:native_stream.read(1024*1024),b''):
+                            native_hash.update(chunk)
+                        heif_libraries[name]=native_hash.hexdigest()
                     if '.libs/' in name and entry.isfile():
                         binary_libraries.add(name)
                     wanted = (name == 'var/lib/dpkg/status' or name == 'usr/bin/caddy'
@@ -143,10 +150,12 @@ def image_evidence(archive_path, output, notices):
                               or name in {'usr/share/doc/life-journal/python-install-report.json',
                                           'usr/share/doc/life-journal/compiler-version.txt',
                                           'usr/share/doc/life-journal/libpq-configure.txt',
-                                          'usr/share/doc/life-journal/binary-inventory.json'}
+                                          'usr/share/doc/life-journal/binary-inventory.json',
+                                          'usr/share/doc/life-journal/heif-build.json'}
                               or '/site-packages/' in name and '.dist-info/sboms/' in name and name.endswith('.json')
                               or '/site-packages/' in name and (path.name == 'METADATA' and '.dist-info/' in name or NOTICE.fullmatch(path.name))
                               or name.startswith('usr/share/doc/') and (path.name == 'copyright' or NOTICE.fullmatch(path.name))
+                              or name.startswith('opt/heif/share/licenses/')
                               or name.startswith('usr/share/common-licenses/')
                               or name == 'usr/local/lib/python3.12/LICENSE.txt'
                               or name.endswith('/pip/_vendor/vendor.txt'))
@@ -208,7 +217,9 @@ def image_evidence(archive_path, output, notices):
                       'python_source': dict(value.split('=',1) for value in config.get('config',{}).get('Env',[])
                                             if value.split('=',1)[0] in {'PYTHON_VERSION','PYTHON_SHA256'}),
                       'archive_sha256': hashlib.file_digest(archive_path.open('rb'), 'sha256').hexdigest()},
-            'packages': packages, 'go_version': go_version, 'go_modules': go_modules, 'bundled_native_libraries': sorted(binary_libraries)}
+            'packages': packages, 'go_version': go_version, 'go_modules': go_modules, 'bundled_native_libraries': sorted(binary_libraries),
+            'heif_native_build':json.loads(selected['usr/share/doc/life-journal/heif-build.json']) if 'usr/share/doc/life-journal/heif-build.json' in selected else None,
+            'heif_native_libraries':heif_libraries}
 
 
 def retain_source(source_dir, ecosystem, data):

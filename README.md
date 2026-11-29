@@ -62,3 +62,5 @@ Copyright (C) 2026 inkzcz。所有者有权许可的原创源码及改编文件�
 **UPGRADE-001：历史 v5.1.8 → v5.1.9 Maintenance 失败原因尚未确认，不能直接据新安装成功宣称生产升级已通过。**
 请先阅读[升级/回滚](docs/upgrade.md)、[隔离分析](docs/upgrade-001.md)、[备份恢复](docs/backup-restore.md)和[已知限制](docs/known-limitations.md)。
 其他文档：[开源说明](docs/open-source.md)、[安装](docs/install.md)、[贡献](CONTRIBUTING.md)、[安全](SECURITY.md)、[本地验收](docs/local-validation.md)、[虚构示例](examples/demo.md)、[变更记录](CHANGELOG.md)。
+
+HEIC/HEIF 上传及本地 JPEG 转换的限制见 [图片说明](docs/heic-upload.md)。MEDIA-002 纳入 v5.1.13，验收共12项；实际发行状态以GitHub Release为准。

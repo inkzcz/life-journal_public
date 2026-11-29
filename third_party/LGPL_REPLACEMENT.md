@@ -44,3 +44,8 @@ recombination/install path must accompany the reviewed release. See the binary
 obligation matrix in REDISTRIBUTION.md. No source offer or release is made by
 this test or documentation. Pillow's separate LGPL shim is covered by actual
 modified-source recompilation/relink and source delivery; see SOURCE_BUILD.md.
+
+
+## v5.1.13 MEDIA-002 增补
+
+HEIC/HEIF新增 pillow-heif BSD-3-Clause、libheif/libde265 LGPL-3.0-or-later，以及Pillow13实际组件的来源、版权、源码与动态替换义务，见 [HEIF.md](HEIF.md)。保留既有410份法律文本；新增独立索引，不将旧版本验收复用为新增组件已通过。最终镜像必须从校验过的原生源码构建，并通过HEIF实际解码、备份恢复、对应源码和两个库的修改替换门禁。

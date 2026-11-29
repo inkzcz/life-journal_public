@@ -38,6 +38,8 @@ def test_actual_upgrade_seed_preserves_current_history_trash_and_stale_media_cat
         with SessionLocal() as db:db.execute(text(query));db.commit()
     (shared,historical,current,history,trashed_record,trash,appearance,typography,stale_record,stale_media)=drill.seed_protected_media_fixture(request,execute_sql,payload,media)
     assert media[0]['id'] in shared['body']
+    assert stale_media in shared['body_media_ids'] and stale_media not in shared['body']
+    assert request('/api/admin/content/records/'+shared['id'])==shared
     assert media[1]['id'] in historical['body'] and media[1]['id'] not in current['body']
     assert history['snapshot']['body']==historical['body']
     assert trash['id']==trashed_record['id'] and trash['body']==shared['body']

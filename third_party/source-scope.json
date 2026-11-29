@@ -67,6 +67,12 @@
       "included": "read-only workflow source",
       "category": "D",
       "condition": "Unavailable Actions is not recorded as passed; local results and platform limits recorded separately."
+    },
+    {
+      "component": "MEDIA-002 codec legal notices",
+      "included": "verbatim legal text only, no native binary or vendored implementation",
+      "category": "A",
+      "condition": "heif-notice-index.json preserves exact upstream source-archive legal texts; native implementation remains externally referenced and corresponding archives required for binary delivery. Original 410 texts unchanged."
     }
   ],
   "source_blockers": [

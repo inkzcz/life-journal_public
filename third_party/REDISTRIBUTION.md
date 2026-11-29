@@ -165,3 +165,8 @@ Alembic模板骨架按MIT保留Michael Bayer版权；13个图标使用固定Luci
 这是本次源码义务，已处理；未来镜像须把适用声明实际带入产物，仍属C类，不据源码目录存在就宣称镜像已履约。
 
 </details>
+
+
+## v5.1.13 MEDIA-002 增补
+
+HEIC/HEIF新增 pillow-heif BSD-3-Clause、libheif/libde265 LGPL-3.0-or-later，以及Pillow13实际组件的来源、版权、源码与动态替换义务，见 [HEIF.md](HEIF.md)。保留既有410份法律文本；新增独立索引，不将旧版本验收复用为新增组件已通过。最终镜像必须从校验过的原生源码构建，并通过HEIF实际解码、备份恢复、对应源码和两个库的修改替换门禁。

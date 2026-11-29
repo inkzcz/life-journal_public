@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {imageInputAccept} from '../imageUploads'
 import { ref, computed, nextTick, defineAsyncComponent, onMounted, onUnmounted, inject } from 'vue'
 import { routerKey } from 'vue-router'
 import PrivatePreview from '../admin/PrivatePreview.vue'
@@ -235,7 +236,7 @@ onUnmounted(()=>{listGeneration++;clearImages();window.removeEventListener('sess
           </template>
           <div v-if="selected" class="photos">
             <h3>私人照片</h3>
-            <label>上传照片<input type="file" accept="image/jpeg,image/png,image/webp" multiple :disabled="busy" @change="upload" /></label>
+            <label>上传照片<input type="file" :accept="imageInputAccept" multiple :disabled="busy" @change="upload" /></label>
             <div class="photoGrid"><a v-for="p in photos" :key="p.id" :href="'/api/media/'+encodeURIComponent(p.id)" target="_blank" rel="noopener noreferrer"><PrivatePreview :id="p.id" :alt="p.filename" family="legacy" /></a></div>
           </div>
           <p v-else class="muted">保存日记后可以上传照片。</p>

@@ -54,6 +54,7 @@ def inventory():
     return {'format': 'life-journal-binary-notice-inventory-v1',
             'debian': debian, 'python': python, 'caddy_go_version': go_version,
             'caddy_modules': modules,
+            'heif_native_build': json.loads(Path('/opt/heif/heif-build.json').read_text()) if Path('/opt/heif/heif-build.json').is_file() else None,
             'caddy_version': subprocess.check_output(['caddy', 'version'], text=True).strip(),
             'browser_notices': record(Path('/srv/legal/browser-notices.json')),
             'native_database_library': 'psycopg-c built from published source; dynamically linked Debian/PGDG libpq; no psycopg-binary bundle',

@@ -108,7 +108,7 @@ def client(project,env):
     opener=urllib.request.build_opener(urllib.request.ProxyHandler({}),urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
     def request(path,data=None,headers=None):
         req=urllib.request.Request('http://127.0.0.1:'+str(port)+path,
-            data=None if data is None else json.dumps(data).encode(),
+            data=data if isinstance(data,bytes) else None if data is None else json.dumps(data).encode(),
             headers=({'Content-Type':'application/json'} if data is not None else {})|(headers or {}))
         with opener.open(req,timeout=15) as response:
             body=response.read()
@@ -171,6 +171,20 @@ def main():
         compose(project,env,'up','-d','--pull','never','--wait','--wait-timeout','240')
         request=client(project,env);login(request,password)
         assert request('/api/setup/status')['required'] is False
+        # Real HEIF container bytes, own synthetic pixels, existing media API.
+        from heif_samples import heif_sample
+        boundary='heif-'+secrets.token_hex(12)
+        heif=heif_sample(orientation=6,nclx={'color_primaries':12,'transfer_characteristics':13})
+        multipart=('--'+boundary+'\r\nContent-Disposition: form-data; name="file"; filename="IMG_2147.HEIC"\r\nContent-Type: image/heic\r\n\r\n').encode()+heif+('\r\n--'+boundary+'--\r\n').encode()
+        uploaded=request('/api/admin/archive/media',multipart,{'Content-Type':'multipart/form-data; boundary='+boundary,'x-csrf-token':request('/api/auth/csrf')['csrf_token']})
+        assert uploaded['mime_type']=='image/jpeg' and (uploaded['width'],uploaded['height'])==(48,64)
+        converted={variant:request('/api/library-media/'+uploaded['id']+'/'+variant) for variant in ('original','preview','thumbnail')}
+        assert converted['original'].startswith(b'\xff\xd8') and converted['original']!=heif
+        stored=base/'media/library-v1'/uploaded['id']
+        assert {p.name for p in stored.iterdir()}=={'original','preview.webp','thumbnail.webp'}
+        compose(project,env,'restart');compose(project,env,'up','-d','--pull','never','--wait','--wait-timeout','240')
+        request=client(project,env);login(request,password)
+        for variant,raw in converted.items():assert request('/api/library-media/'+uploaded['id']+'/'+variant)==raw
         # Supply the existing probe as code; only the runner's synthetic service
         # is used. No additional host directory is mounted for this check.
         probe=(ROOT/'tests/lgpl_replacement_probe.py').read_text()
@@ -191,6 +205,8 @@ def main():
         restored=json.loads(output.strip().splitlines()[-1]);assert restored['database_restore']=='passed' and restored['media_restore']=='passed'
         compose(restore,restore_env,'up','-d','--pull','never','--wait','--wait-timeout','240',override=restore_override)
         restored_request=client(restore,restore_env);login(restored_request,password)
+        for variant,raw in converted.items():assert restored_request('/api/library-media/'+uploaded['id']+'/'+variant)==raw
+        assert {p.name for p in (restore_base/'media/library-v1'/uploaded['id']).iterdir()}=={'original','preview.webp','thumbnail.webp'}
         upgrade_name='lj_validation_upgrade_'+suffix
         compose(project,env,'exec','-T','db','createdb','-U','lj_validation',upgrade_name)
         for directory in ('upgrade-media','upgrade-backups'):(private/directory).mkdir()
@@ -205,7 +221,7 @@ def main():
         report={'four_container_health':'passed','api_health_http_200':True,'web_static_and_proxy':'passed',
             'initial_setup_and_login':'passed','restart_and_database_persistence':'passed',
             'ordinary_backup_and_independent_restore':'passed','restored_login':'passed','synthetic_upgrade':upgrade,
-            'lgpl_replacement':lgpl,
+            'lgpl_replacement':lgpl,'heif_upload_conversion_restart_backup_and_independent_restore':'passed',
             'production_or_nas_accessed':False,'image_tag':args.image_tag}
         validation_complete=True
     finally:

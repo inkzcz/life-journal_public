@@ -50,7 +50,8 @@ async def upload(file:UploadFile=File(...),db=Depends(db_dep),user=Depends(requi
     if len(data)>10*1024*1024:raise HTTPException(413,'单张图片最多10MB')
     from ..services.image_upload import prepare_image
     from ..services.uploads import save_upload
-    files,metadata=prepare_image(data,file.filename)
+    from starlette.concurrency import run_in_threadpool
+    files,metadata=await run_in_threadpool(prepare_image,data,file.filename)
     return save_upload(db,user,settings,upload_key,files,metadata,folder_id=folder_id,auto_archive=auto_archive)
 
 @admin.get('/media/{id}')

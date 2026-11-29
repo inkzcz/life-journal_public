@@ -115,6 +115,11 @@ def seed_protected_media_fixture(request,execute_sql,payload,media_items):
     stale_record=str(uuid.UUID(shared['id']));stale_media=str(uuid.UUID(media_items[2]['id']))
     stale_sql="INSERT INTO record_body_media (record_id,media_id) VALUES ('"+stale_record+"','"+stale_media+"')"
     execute_sql(stale_sql)
+    # The deliberate derived index edit changes the API's body_media_ids. Capture
+    # the actual pre-upgrade baseline after that edit, rather than comparing the
+    # upgraded response with an earlier, already-obsolete POST response.
+    shared=request('/api/admin/content/records/'+shared['id'])
+    assert stale_media in shared['body_media_ids'] and stale_media not in shared['body']
     return (shared, history_record, history_current, historic, trash_record, trashed, saved_appearance, typography, stale_record, stale_media)
 
 

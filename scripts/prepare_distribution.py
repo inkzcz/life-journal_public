@@ -70,6 +70,14 @@ def require_sources(inventory,source_report,browser):
         raise ValueError('Expected source-built database accelerator')
     if any('psycopg_binary' in p for p in inventory['bundled_native_libraries']):
         raise ValueError('Unreviewed bundled database libraries remain')
+    if any(name=='pillow-heif' for name,_ in python):
+        native=inventory.get('heif_native_build') or {}
+        actual=inventory.get('heif_native_libraries',{})
+        required={(p['name'],p['version'],p['sha256']) for p in native.get('components',[])}
+        supplied={(p['name'],p['version'],f['sha256']) for p in records if p['ecosystem']=='heif-native' for f in p['files']}
+        if len(required)!=2 or not required<=supplied or not actual:raise ValueError('HEIF native corresponding source missing')
+        if any(actual.get('opt/heif/'+p['path'])!=p['sha256'] for p in native.get('libraries',[])):raise ValueError('HEIF native build bytes differ')
+        if any('pillow_heif.libs/' in p for p in inventory['bundled_native_libraries']):raise ValueError('Unreviewed bundled HEIF wheel libraries remain')
     needed={(p['name'],p['version']) for p in browser['packages']}
     supplied_browser={(p['name'],p['version']) for p in records if p['ecosystem']=='browser-preferred-source'}
     if not needed <= supplied_browser:
@@ -239,6 +247,13 @@ def package(args):
     if installation.get('image_tag')!=version or debian.get('image_tag')!=version:
         raise ValueError('Runtime validation belongs to another image tag')
     require_sources(inventory,source_report,browser)
+    heif=getattr(args,'heif',None)
+    if any(p['ecosystem']=='pypi' and p['name'].lower().replace('_','-')=='pillow-heif' for p in inventory['packages']):
+        if not heif:raise ValueError('HEIF LGPL replacement receipt required')
+        replacement=read(heif)
+        expected={(p['name'],p['sha256']) for p in inventory['heif_native_build']['components']}
+        actual={(p['name'],p['source_sha256']) for p in replacement.get('replacement_sources',[])}
+        if not (replacement.get('image_tag')==version and replacement.get('modified_libraries_loaded') is True and replacement.get('pillow_heif_api_compatible') is True and replacement.get('actual_decode_and_orientation')=='passed' and expected==actual):raise ValueError('HEIF dynamic replacement failed or belongs to another native source/image')
     verify_source_files(args.sources,source_report)
     verify_evidence_files(args.evidence,inventory)
     verify_python_receipt(args.evidence,source_report)
@@ -304,6 +319,7 @@ def package(args):
     for name,path in [('installation.json',args.installation),('pillow-relink.json',args.pillow),
                       ('layer-scan.json',args.layers),('runtime-probe.json',args.debian)]:
         target=work/'validation'/name;target.parent.mkdir(exist_ok=True);shutil.copyfile(path,target)
+    if heif:shutil.copyfile(heif,work/'validation/heif-relink.json')
     if upgrade:shutil.copyfile(upgrade,work/'validation/same-schema-upgrade.json')
     shutil.copyfile(root/'third_party/BINARY_NOTICE.md',work/'NOTICE.md')
     shutil.copyfile(orchestration/'third_party/SOURCE_BUILD.md',work/'BUILD_AND_REPLACE.md')
@@ -349,6 +365,7 @@ def main():
     for name in ('root','bundle','evidence','sources','installation','pillow','layers','debian','output'):
         parser.add_argument('--'+name,type=Path,required=True)
     parser.add_argument('--orchestration-root',type=Path)
+    parser.add_argument('--heif',type=Path)
     parser.add_argument('--upgrade',type=Path)
     parser.add_argument('--validate-only',action='store_true',help='Verify development candidate receipts; create no distributable assets or authorization')
     args=parser.parse_args()
