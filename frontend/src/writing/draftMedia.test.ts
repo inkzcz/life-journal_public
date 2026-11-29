@@ -1,5 +1,6 @@
-import {describe, expect, it} from 'vitest'
-import {draftMediaOccurrences} from './draftMedia'
+import {describe, expect, it, vi} from 'vitest'
+import {marked} from 'marked'
+import {draftMediaOccurrences,createDraftMediaCounter} from './draftMedia'
 import {serializeEntry, type Entry} from './entries'
 import {serializeMedia} from './body'
 
@@ -19,4 +20,9 @@ describe('current article media preview', () => {
     expect(draftMediaOccurrences(id+'\n\n```md\n![example](/api/library-media/'+id+')\n```',2,id)).toBe(0)
     expect(draftMediaOccurrences('![other](/api/library-media/10000000-0000-4000-8000-000000000002)',1,id)).toBe(0)
   })
+})
+
+it('parses once for many image controls and invalidates when article bytes change',()=>{
+ const counter=createDraftMediaCounter(),spy=vi.spyOn(marked,'lexer')
+ try{const body=serializeEntry(card);expect(counter(body,2,id)).toBe(1);const initial=spy.mock.calls.length;for(let n=0;n<200;n++)expect(counter(body,2,id)).toBe(1);expect(spy).toHaveBeenCalledTimes(initial);expect(counter('',2,id)).toBe(0);expect(spy.mock.calls.length).toBeGreaterThan(initial);expect(counter(body,2,id,{...card,media_ids:[]})).toBe(0)}finally{spy.mockRestore()}
 })

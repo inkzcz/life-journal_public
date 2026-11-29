@@ -5,14 +5,14 @@ import {entryImageContextKey} from './entryImageContext'
 import {editorMediaContextKey} from './editorMediaContext'
 import EditorMediaActions from './EditorMediaActions.vue'
 import {entryDraftStateKey} from './entryTransfer'
-import {imageDisplay,imageDisplayNames,type ImageDisplay} from './imagePreferences'
+import {imageDisplay,imageDisplayNames,cardImageDefaults,type ImageDisplay} from './imagePreferences'
 import InlineMedia from '../reading/InlineMedia.vue'
 import TransportTimeFields from './TransportTimeFields.vue'
 import {entryFields,entryNames,transportTypes,transportType,transportSpecific,type Entry,type TransportType} from './entries'
 import PrivatePreview from '../admin/PrivatePreview.vue'
 import {request,uploadImage} from '../api'
 import type {Asset} from '../admin/archive'
-const props=defineProps<{value:Entry;disabled?:boolean;recordDate?:string}>()
+const props=defineProps<{value:Entry;disabled?:boolean;recordDate?:string;creating?:boolean}>()
 const emit=defineEmits<{(e:'validity',value:boolean):void}>()
 const formRoot=ref<HTMLElement>(),fileInput=ref<HTMLInputElement>(),lightbox=ref<InstanceType<typeof InlineMedia>>()
 const mediaContext=inject(editorMediaContextKey,undefined),mediaBusy=ref(false),mediaOwner=Symbol('card-media-mutation')
@@ -22,7 +22,10 @@ function photoOccurrences(id:string){return mediaContext?.occurrences(id,props.v
 function removePhoto(id:string){const at=props.value.media_ids.indexOf(id);if(at<0)return false;props.value.media_ids.splice(at,1);return true}
 function mediaDeleted(id:string){photos.value=photos.value.filter(p=>p.id!==id)}
 const imageContext=inject(entryImageContextKey,undefined),reportPending=inject(entryDraftStateKey,undefined),uploadOwner=Symbol('card-image-upload')
-const display=computed({get:()=>imageDisplay(props.value),set:(value:ImageDisplay)=>{props.value.fields.image_display=value}})
+const displayTouched=ref(false)
+const display=computed({get:()=>imageDisplay(props.value),set:(value:ImageDisplay)=>{displayTouched.value=true;props.value.fields.image_display=value}})
+watch(()=>props.value.id,()=>{displayTouched.value=false})
+watch(()=>props.value.kind,kind=>{if(props.creating&&!displayTouched.value)props.value.fields.image_display=cardImageDefaults.value.values[kind]})
 type UploadJob={key:string;file?:File;filename:string;folderId?:string;autoArchive:boolean;status:'uploading'|'error'|'done';message:string;progress:number;generation:number;entryId:string;recordId?:string}
 const jobs=ref<UploadJob[]>([]),controllers=new Map<string,AbortController>();let uploadGeneration=0
 const uploadBusy=computed(()=>jobs.value.some(j=>j.status==='uploading'))

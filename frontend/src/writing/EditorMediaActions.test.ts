@@ -2,7 +2,7 @@
 import {createApp,h,nextTick,reactive,type App} from 'vue'
 import {afterEach,beforeEach,describe,expect,it,vi} from 'vitest'
 import EditorMediaActions from './EditorMediaActions.vue'
-import {mediaProtection} from './media/editorMedia'
+import {mediaProtection} from './editorMedia'
 const api=vi.hoisted(()=>({request:vi.fn()}))
 vi.mock('../api',()=>api)
 vi.mock('../admin/PrivatePreview.vue',()=>({default:{props:['id','alt'],template:'<span class="synthetic-preview">synthetic preview</span>'}}))

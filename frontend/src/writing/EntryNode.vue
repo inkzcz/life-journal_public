@@ -23,10 +23,10 @@ onBeforeUnmount(()=>reportDraft?.(draftOwner,false))
 watch(opened,()=>{draft.value=JSON.parse(JSON.stringify(props.node.attrs.value));error.value=''})
 function save(){if(!props.editor.isEditable)return;if(draftGuard?.(draftOwner)===false){error.value='请先保存或取消其他卡片编辑';return;}if(!timeValid.value){error.value='请先处理时间与时区提示';return;}if(!validEntry(draft.value)){error.value='请填写名称并核对字段';return}if(draft.value.kind!==props.node.attrs.value.kind){error.value='修改已有卡片的类型请新增另一张卡片';return}props.updateAttributes({value:JSON.parse(JSON.stringify(draft.value))});opened.value=false}
 
-const positionRevision=ref(0)
-function refreshPosition(){positionRevision.value++}
+const bounds=ref(cardBounds(props.editor,props.node.attrs.value.id))
+function refreshPosition({transaction}:{transaction:{docChanged:boolean}}){if(!transaction.docChanged)return;const next=cardBounds(props.editor,props.node.attrs.value.id);if(next.up!==bounds.value.up||next.down!==bounds.value.down)bounds.value=next}
 onMounted(()=>props.editor.on('transaction',refreshPosition));onBeforeUnmount(()=>props.editor.off('transaction',refreshPosition))
-const bounds=computed(()=>{void positionRevision.value;return cardBounds(props.editor,props.node.attrs.value.id)})
+
 function reorder(direction:'up'|'down'){if(localReady())moveCard(props.editor,props.node.attrs.value.id,direction)}
 async function action(key:string){if(key==='edit'&&!opened.value){opened.value=true;return}if(!localReady())return;if(key==='edit'){opened.value=!opened.value}else if(key==='duplicate')duplicate();else if(key==='copy'||key==='move')transferCard(key);else if(key==='up'||key==='down')reorder(key);else if(key==='delete'&&await confirmAction('仅删除正文中的这张卡片？关联媒体和历史记录将保留。'))deleteCard(props.editor,props.node.attrs.value.id)}
 </script>

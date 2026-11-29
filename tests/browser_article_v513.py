@@ -44,17 +44,19 @@ def main():
           const {blankSite}=await import('/src/blog/types.ts');
           document.getElementById('app').__vue_app__?.unmount();
           window.__articleWrites=[]; window.__articleStored=null;
+          window.__articleVueErrors=[];
           window.__articleCreateFailure=0;window.__articleUpdateFailure=0;
           window.fetch=async(input,options={})=>{
             const url=new URL(typeof input==='string'?input:input.url,location.origin),path=url.pathname;
             let data,status=200;
             const type={id:'10000000-0000-4000-8000-000000000001',name:'合成文章类型',slug:'life-journal-article',active:true,version:1,revision:1,fields:[]};
             if(path==='/api/auth/csrf')data={csrf_token:'synthetic-browser-token'};
+            else if(path==='/api/auth/me')data={username:'synthetic-editor'};
             else if(path==='/api/blog/site')data=blankSite();
             else if(path==='/api/admin/content/types')data=[type];
             else if(path==='/api/admin/content/types/default-article')data=type;
             else if(path==='/api/admin/templates')data=[];
-            else if(path==='/api/admin/tags')data=[];
+            else if(path==='/api/admin/tags')data={items:[],total:0};
             else if(path==='/api/admin/content/records'&&options.method==='POST'){
               const payload=JSON.parse(options.body);window.__articleWrites.push({method:'POST',payload});
               if(payload.type_id!==type.id||'expected_revision' in payload)throw Error('Invalid creation identity');
@@ -80,7 +82,9 @@ def main():
             window.__articleStored=null;window.__articleWrites=[];window.__articleCreateFailure=0;window.__articleUpdateFailure=0;
             const router=createRouter({history:createMemoryHistory(),routes:[{path:'/write/:id?',component:WritePage}]});
             await router.push('/write');await router.isReady();window.__articleRouter=router;
-            window.__articleApp=createApp({render:()=>h(RouterView)}).use(router);window.__articleApp.mount('#app');
+            window.__articleApp=createApp({render:()=>h(RouterView)}).use(router);
+            window.__articleApp.config.errorHandler=(error,instance,info)=>{window.__articleVueErrors.push({message:String(error),component:instance?.$?.type?.__file,info});};
+            window.__articleApp.mount('#app');
           };
           await window.__mountArticle();
         }''', router_match.group(1))
@@ -111,6 +115,7 @@ def main():
 
         # A failed creation retains the unsaved draft and new-record route.
         page.evaluate('window.__mountArticle()')
+        assert not page.evaluate('window.__articleVueErrors'), page.evaluate('window.__articleVueErrors')
         start('首次创建失败仍完整保留的合成正文。')
         page.evaluate('window.__articleCreateFailure=404')
         page.get_by_role('button', name='保存文章', exact=True).click()
@@ -153,6 +158,7 @@ def main():
             page.screenshot(path=str(args.output/f'01-recording-mode-switch-published-{width}.png'), full_page=True)
         assert not blocked, blocked
         assert not errors, errors
+        assert not page.evaluate('window.__articleVueErrors'), page.evaluate('window.__articleVueErrors')
         result = {'browser':browser.version, 'production_components':['WritePage','AdminContent','BodyEditor'],
                   'create_mode_switch_publish':True, 'creation_404_diagnostic_and_retained_draft':True,
                   'failed_creation_explicit_retry_is_post':True, 'saved_record_404_409_protections':True,

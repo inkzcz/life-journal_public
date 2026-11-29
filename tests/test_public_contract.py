@@ -27,6 +27,31 @@ def test_four_roles_reuse_one_business_image_and_never_pull_implicitly():
     assert services['web']['depends_on']['api']['condition']=='service_healthy'
 
 
+
+def test_product_build_and_runtime_version_constants_are_identical():
+    # Check the actual committed source identities, not a browser fixture. A
+    # stale frontend VERSION otherwise makes real About/build-info diagnostics
+    # report a mismatch even when Vite correctly injected the package version.
+    import ast
+    expected=(ROOT/'VERSION').read_text().strip()
+    assert re.fullmatch(r'\d+\.\d+\.\d+',expected)
+    frontend=(ROOT/'frontend/src/version.ts').read_text()
+    match=re.fullmatch(r"export const VERSION=['\"]([0-9]+\.[0-9]+\.[0-9]+)['\"];?\s*",frontend)
+    assert match,'frontend/src/version.ts must expose its explicit product version'
+    identities={'frontend/src/version.ts':match[1],
+        'frontend/package.json':json.loads((ROOT/'frontend/package.json').read_text())['version']}
+    lock=json.loads((ROOT/'frontend/package-lock.json').read_text())
+    identities['frontend/package-lock.json/version']=lock['version']
+    identities['frontend/package-lock.json/packages/root']=lock['packages']['']['version']
+    for name,variable in [('backend/app/version.py','__version__'),('scripts/release_local.py','TOOL_VERSION')]:
+        tree=ast.parse((ROOT/name).read_text())
+        assignments=[node for node in tree.body if isinstance(node,ast.Assign)
+            and any(isinstance(target,ast.Name) and target.id==variable for target in node.targets)]
+        assert len(assignments)==1,name+' must define one explicit version'
+        identities[name]=ast.literal_eval(assignments[0].value)
+    for name,actual in identities.items():
+        assert actual==expected,name+' differs from VERSION'
+
 def test_candidate_features_and_migrations_are_present():
     assert (ROOT/'VERSION').read_text().strip()=='5.1.13'
     for name in ('backend/app/calendar','backend/app/exchange','backend/app/routers/experiences.py',
@@ -68,9 +93,10 @@ def test_public_workflow_is_read_only_pinned_and_cannot_publish():
     expected_visual.update('ai-browser-preview/'+p for p in ('ai-services-1440-light.png','ai-services-320-dark.png','ai-missing-summary-default-320.png','browser-results.json'))
     expected_visual.update('v512-browser-preview/'+p for p in ('v512-1440-light-full.png','v512-320-dark-full.png','browser-results.json'))
     expected_visual.update('v513-'+module+'-browser/browser-results.json' for module in ('article','cards','media','navigation'))
-    expected_visual.update({'v513-navigation-browser/nav-search.png', 'v513-navigation-browser/nav-source.png', 'v513-article-browser/01-recording-mode-switch-published-1440.png', 'v513-article-browser/01-create-failure-preserves-draft-1440.png', 'v513-navigation-browser/nav-long-50000.png', 'v513-article-browser/01-recording-mode-switch-published-390.png', 'v513-navigation-browser/nav-320-dark.png', 'v513-article-browser/01-recording-mode-switch-published-320.png', 'v513-navigation-browser/nav-1440-light.png', 'v513-navigation-browser/performance.json', 'v513-navigation-browser/nav-minimap-drag.png'})
+    expected_visual.update({'v513-navigation-browser/19-search-highlight-minimap-1440.png', 'v513-navigation-browser/27-markdown-navigation-1440.png', 'v513-article-browser/01-recording-mode-switch-published-1440.png', 'v513-article-browser/01-create-failure-preserves-draft-1440.png', 'v513-navigation-browser/31-long-travel-50000-200-1440.png', 'v513-article-browser/01-recording-mode-switch-published-390.png', 'v513-navigation-browser/32-navigation-custom-320.png', 'v513-article-browser/01-recording-mode-switch-published-320.png', 'v513-navigation-browser/20-navigation-layout-1440.png', 'v513-navigation-browser/performance.json', 'v513-navigation-browser/23-minimap-drag-1440.png'})
     expected_visual.update(('v513-media-browser/v513-media-1440-info.png', 'v513-media-browser/v513-media-320-dark-shared.png', 'v513-media-browser/v513-media-1440-history.png', 'v513-media-browser/v513-media-320-dark-trash.png', 'v513-media-browser/v513-media-320-dark-failure.png', 'v513-media-browser/v513-media-1440-draft-preserved.png'))
-    assert len(visual_paths)==35 and set(visual_paths)=={'${{ runner.temp }}/'+p for p in expected_visual}
+    expected_visual.update('v513-cards-browser/'+p for p in ('02-card-paste-1440.png','04-card-upload-failure-320.png','05-08-image-modes-1440.png','08-hidden-cards-320-dark.png','09-image-defaults-1440.png'))
+    assert len(visual_paths)==40 and set(visual_paths)=={'${{ runner.temp }}/'+p for p in expected_visual}
     assert not any('*' in p or '..' in p for p in visual_paths)
     assert all(p.endswith(('.png','.json')) for p in visual_paths)
     assert "steps.package.outputs.delivery_ready == 'true'" in upload['if']

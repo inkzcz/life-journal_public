@@ -4,7 +4,7 @@ import {request} from '../api'
 import PrivatePreview from '../admin/PrivatePreview.vue'
 import {newId} from '../ids'
 import {confirmAction} from '../ui/confirm'
-import {mediaProtection,mediaReferenceGroups,type EditorMediaDetail} from './media/editorMedia'
+import {mediaProtection,mediaReferenceGroups,type EditorMediaDetail} from './editorMedia'
 
 const props=defineProps<{
  mediaId:string;recordId?:string;draftOccurrences:number;disabled?:boolean

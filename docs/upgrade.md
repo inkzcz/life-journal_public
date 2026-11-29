@@ -98,3 +98,11 @@
 - 不将新版普通备份强制导入旧构建；构建/Schema/PG匹配门禁继续生效。真实生产操作由所有者决定和执行，自动发布不连接 NAS。
 
 </details>
+
+## v5.1.12 → v5.1.13（同 Schema）
+
+Head 保持 `0021_anniversary_calendar`；不要求新增环境变量、重新配置站点、改动 NAS 卷映射或重建索引。既有卡片无图片展示字段时仍采用完整展示，新建交通默认隐藏。原卡片及媒体不批量改写。
+
+先停止写入，保存原 Compose、私密 .env、目录/卷映射和 v5.1.12 镜像，完成原版本完整备份并在独立空目标验证恢复。核对本版正式 `SHA256SUMS.txt` 后导入 `life-journal-app-v5.1.13-amd64.tar`，仅修改业务 `IMAGE_TAG=v5.1.13`，保留原 PG17 镜像和所有路径。`docker compose --env-file .env config --quiet` 检查后 `docker compose --env-file .env up -d --pull never`，等待 DB → Maintenance → API → Web。
+
+核对 build-info 的版本/来源、Schema、旧文章/修订/多图/隐藏图/共享引用、站点默认、编辑保存及新完整备份。发布附件未正式提供前，不把这些目标命令描述为已完成生产升级。失败时停止写入，保全新增内容；旧构建和升级前备份先恢复至独立空目标再验证切换。不得 `down -v`、stamp 或承诺升级后有新写入时直接换回旧镜像无损。

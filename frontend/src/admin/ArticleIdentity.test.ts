@@ -47,7 +47,7 @@ beforeEach(async()=>{
    const payload=JSON.parse(String(options.body));expect(payload.expected_revision).toBe(stored.revision);expect(payload).not.toHaveProperty('type_id')
    stored={...stored,...payload,revision:stored.revision+1};return structuredClone(stored)
   }
-  if(path==='/admin/tags')return []
+  if(path.startsWith('/admin/tags'))return {items:[],total:0}
   throw Error('Unexpected request: '+path)
  })
  root=document.createElement('div');document.body.append(root)

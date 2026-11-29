@@ -66,14 +66,12 @@ export class NavigationLayout {
    if (entry) index = candidates.findIndex((n, i) => i >= cursor && n.type === 'lifeEntry' && n.id === entry.id)
    else if (media) index = candidates.findIndex((n, i) => i >= cursor && n.type === 'privateMedia' && n.id === media.id)
    else if (block.kind === 'heading') index = candidates.findIndex((n, i) => i >= cursor && n.type === 'heading' && n.text.trim() === block.text.trim())
-   else index = candidates.findIndex((n, i) => i >= cursor && !['heading', 'lifeEntry', 'privateMedia'].includes(n.type) && (block.text.includes(n.text) || n.text.includes(block.text)))
+   else index = candidates.findIndex((n, i) => i >= cursor && !['heading', 'lifeEntry', 'privateMedia'].includes(n.type) && n.text.replace(/\s+/g,'').trim() === block.text.replace(/\s+/g,'').trim())
    const candidate = index < 0 ? undefined : candidates[index]
    if (!candidate) continue
-   let end = index
-   // List/blockquote source tokens can span several rendered paragraph nodes.
-   if (!entry && !media && block.kind === 'text') {
-    while (end + 1 < candidates.length && candidates[end + 1]!.type === 'paragraph' && block.text.includes(candidates[end + 1]!.text) && candidates[end + 1]!.text) end++
-   }
+   // parseNavigation already flattens list/quote children. One source paragraph
+   // maps to one rendered paragraph; consuming identical neighbours loses targets.
+   const end = index
    const rect = candidate.el.getBoundingClientRect(), bottom = candidates[end]!.el.getBoundingClientRect().bottom
    const top = Math.max(lastBottom, rect.top - rootRect.top)
    const hidden = entry?.fields.image_display === 'hidden'
@@ -99,10 +97,15 @@ export class NavigationLayout {
   fragments.append(document.createTextNode(source.value.slice(offset) + '\u200b')); mirror.append(fragments)
   this.host.append(mirror)
   const rect = mirror.getBoundingClientRect(), line = parseFloat(style.lineHeight) || parseFloat(style.fontSize) * 1.65 || 24
+  let fallbackLines=0, fallbackAt=0
   const result = blocks.map((b, i) => {
    const span = spans[i]!, range = document.createRange(); range.selectNodeContents(span)
    const rects = (typeof range.getClientRects==='function'?Array.from(range.getClientRects()):[]), first = rects[0], last = rects.at(-1)
-   const fallback = source.value.slice(0, b.at).split('\n').length - 1
+   // No Range rects in DOM-only runtimes (e.g. jsdom): line-based, deliberately
+   // approximate fallback. Real browsers use measured wrapped Range rectangles.
+   for(let p=fallbackAt;p<b.at;p++)if(source.value[p]==='\n')fallbackLines++
+   fallbackAt=b.at
+   const fallback = fallbackLines
    return { ...b, top: Math.max(0, first ? first.top - rect.top : fallback * line), height: Math.max(line, first && last ? last.bottom - first.top : Math.max(1, source.value.slice(b.at, b.to).split('\n').length - 1) * line) }
   })
   this.sourceBlocks = result
@@ -113,7 +116,9 @@ export class NavigationLayout {
   if (!this.visual) return viewportRange(0, 1, 1)
   const rect = this.visual.getBoundingClientRect(), parent = this.scrollParent
   const parentRect = parent?.getBoundingClientRect()
-  const visibleTop = parentRect ? Math.max(0, parentRect.top) : 0
+  const toolbar = this.host.closest('.body-editor')?.querySelector<HTMLElement>('.writing-toolbar')
+  const stickyBottom = Math.max(0, toolbar?.getBoundingClientRect().bottom || 0)
+  const visibleTop = Math.max(stickyBottom, parentRect ? Math.max(0, parentRect.top) : 0)
   const visibleBottom = parentRect ? Math.min(innerHeight, parentRect.bottom) : innerHeight
   // Sticky editor chrome remains outside the measured body and is accounted for at scroll time.
   return viewportRange(Math.max(0, visibleTop - rect.top), Math.max(1, visibleBottom - Math.max(visibleTop, rect.top)), Math.max(rect.height, this.visual.scrollHeight))
@@ -125,7 +130,7 @@ export class NavigationLayout {
   const rect = this.visual.getBoundingClientRect()
   const toolbar = this.host.closest('.body-editor')?.querySelector<HTMLElement>('.writing-toolbar')
   const sticky = Math.max(0, toolbar?.getBoundingClientRect().bottom || 0)
-  if (this.scrollParent) this.scrollParent.scrollTop += rect.top - this.scrollParent.getBoundingClientRect().top + target - sticky
+  if (this.scrollParent) this.scrollParent.scrollTop += rect.top + target - Math.max(this.scrollParent.getBoundingClientRect().top, sticky)
   else window.scrollTo({ top: window.scrollY + rect.top + target - sticky, behavior: 'instant' })
  }
  scrollBlock(key: string) { const block = this.sourceBlocks.find(b => b.key === key); if (block) this.scroll(block.top) }

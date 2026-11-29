@@ -1,13 +1,14 @@
 # Life Journal · 私人生活档案
 
-当前版本为 **v5.1.12**：六类紧凑生活卡片、显式插入与取消保护、三种阅读模式、安全永久删除与引用维护，以及可选 AI 服务商/多模型管理，保留旧文章、模板 API、媒体 UUID、行程与迁移保护。
-正式可部署附件以 [v5.1.12 Release](https://github.com/inkzcz/life-journal_public/releases/tag/v5.1.12) 实际内容为准；页面或业务 TAR 尚不存在时不代表已发布。
-验收边界见 [v5.1.12 验收](docs/development/v5.1.12-progress.md)，正式流程见 [发布规范](docs/release-policy.md)。
+本版本为 **v5.1.13**：生活卡片图片粘贴与展示控制、受保护的文章内媒体管理，以及正文大纲、搜索、位置恢复和 Minimap。保留旧文章、媒体 UUID、历史修订与迁移保护。
+本候选的使用说明见 [编辑器与图片管理](docs/editor-v5.1.13.md)，验证状态见 [开发记录](docs/development/v5.1.13-progress.md)。正式可部署状态以对应 Release 的实际十项附件及校验结果为准。
+正式可部署附件以 [v5.1.13 Release](https://github.com/inkzcz/life-journal_public/releases/tag/v5.1.13) 实际内容为准；页面或业务 TAR 尚不存在时不代表已发布。
+验收边界见 [v5.1.13 验收](docs/development/v5.1.13-progress.md)，正式流程见 [发布规范](docs/release-policy.md)。
 
 Life Journal 是可自行部署的私人 Blog，包含文章与草稿、TipTap/Markdown 编辑、旅行/地点/行程、照片流与相册、公历/农历纪念日、主题及后台管理。
 前端 Vue 3，后端 FastAPI，数据库 PostgreSQL 17。一个 Debian Linux/amd64 业务镜像通过 `api`、`web`、`maintenance` 三个命令运行三个独立容器，数据库为独立第四容器。
 
-v5.1.12 采用一个 Debian 业务镜像。正式附件以 [v5.1.12 Release](https://github.com/inkzcz/life-journal_public/releases/tag/v5.1.12) 为准；若页面或附件尚不存在，表示发行工作流还未完成，测试候选不能当作正式镜像。
+v5.1.13 采用一个 Debian 业务镜像。正式附件以 [v5.1.13 Release](https://github.com/inkzcz/life-journal_public/releases/tag/v5.1.13) 为准；若页面或附件尚不存在，表示发行工作流还未完成，测试候选不能当作正式镜像。
 公开仓库：https://github.com/inkzcz/life-journal_public 。首次公开提交为 `cd3182450f6163d40f1e5221c9e4483850546884`，以全新历史发布；维护变更通过分支和 PR 审核。
 
 ## 安装

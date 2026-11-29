@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
-import {createApp,h,nextTick,type App} from 'vue'
+import {createApp,h,nextTick,reactive,type App} from 'vue'
 import {afterEach,beforeEach,expect,it,vi} from 'vitest'
 import EntryCard from './EntryCard.vue'
+import EntryForm from './EntryForm.vue'
 import {blankEntry,entryNames,serializeEntry,readEntry,type EntryKind} from './entries'
 import {cardImageDefaults,defaultCardImages,imageDisplay,loadCardImageDefaults} from './imagePreferences'
 vi.mock('../api',()=>({request:vi.fn(async()=>({is_admin:false})),uploadImage:vi.fn()}))
@@ -33,4 +34,12 @@ it('loads and validates current site defaults without overwriting historical car
  const {request}=await import('../api');const historical=blankEntry('t');delete historical.fields.image_display
  vi.mocked(request).mockResolvedValueOnce({values:{...defaultCardImages(),t:'thumbnail',f:'hidden'},revision:9});await loadCardImageDefaults();expect(blankEntry('t').fields.image_display).toBe('thumbnail');expect(blankEntry('f').fields.image_display).toBe('hidden');expect(imageDisplay(historical)).toBe('full')
  vi.mocked(request).mockRejectedValueOnce(new Error('synthetic offline'));expect(await loadCardImageDefaults()).toBe(false);expect(cardImageDefaults.value.revision).toBe(9)
+})
+
+for(const creating of [true,false])it(`type selection applies defaults only to new cards: ${creating}`,async()=>{
+ const entry=reactive(blankEntry('l'));entry.name='合成名称';entry.fields.review='保留备注';entry.media_ids=[ids[0]!]
+ root=document.createElement('div');document.body.append(root);app=createApp({render:()=>h(EntryForm,{value:entry,creating})});app.mount(root)
+ const select=root.querySelector<HTMLSelectElement>('select[aria-label="记录类型"]')!;select.value='t';select.dispatchEvent(new Event('change',{bubbles:true}));await nextTick()
+ expect(entry.fields.image_display).toBe(creating?'hidden':'full');expect(entry.name).toBe('合成名称');expect(entry.fields.review).toBe('保留备注');expect(entry.media_ids).toEqual([ids[0]])
+ if(creating){const display=root.querySelector<HTMLSelectElement>('select[aria-label="卡片图片展示方式"]')!;display.value='thumbnail';display.dispatchEvent(new Event('change',{bubbles:true}));await nextTick();select.value='m';select.dispatchEvent(new Event('change',{bubbles:true}));await nextTick();expect(entry.fields.image_display).toBe('thumbnail')}
 })
