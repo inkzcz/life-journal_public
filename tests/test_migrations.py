@@ -150,7 +150,7 @@ def test_downgrade_is_blocked_and_keeps_authorization_data(migration_db):
     with bind.begin() as c:
         c.execute(text('INSERT INTO admin_users(user_id) VALUES (17)'))
     before=snapshot(bind,legacy.tables)
-    with pytest.raises(RuntimeError,match='禁止删除纪念日和提醒发送记录'):
+    with pytest.raises(RuntimeError,match='禁止删除经历及历史正文'):
         with bind.begin() as c:
             command.downgrade(config(c),'base')
     require_current_schema(bind)
@@ -329,7 +329,7 @@ def test_phase3a_to_phase3b_additive_upgrade(migration_db):
         assert c.scalar(text('SELECT user_id FROM admin_users'))==17
         assert c.scalar(text('SELECT count(*) FROM content_records'))==0
         assert c.scalar(text('SELECT version_num FROM alembic_version'))==HEAD
-        with pytest.raises(RuntimeError,match='禁止删除纪念日和提醒发送记录'):
+        with pytest.raises(RuntimeError,match='禁止删除经历及历史正文'):
             command.downgrade(config(c),'0002_admin_users')
     require_current_schema(bind)
 
@@ -443,7 +443,7 @@ def test_phase3d_to_phase3e_preserves_all_rows_and_files(migration_db,tmp_path):
     with bind.connect() as c:
         assert all(c.scalar(text('SELECT count(*) FROM '+name))==0 for name in TEMPLATE_TABLES)
         command.check(config(c))
-    with pytest.raises(RuntimeError,match='禁止删除纪念日和提醒发送记录'):
+    with pytest.raises(RuntimeError,match='禁止删除经历及历史正文'):
         with bind.begin() as c:command.downgrade(config(c),'0005_blog_presentation')
     require_current_schema(bind)
 
@@ -482,7 +482,7 @@ def test_phase3e_to_phase3f_preserves_template_bindings_and_all_rows(migration_d
     with bind.connect() as c:
         assert all(c.scalar(text('SELECT count(*) FROM '+n))==0 for n in LIFE_TABLES)
         command.check(config(c))
-    with pytest.raises(RuntimeError,match='禁止删除纪念日和提醒发送记录'):
+    with pytest.raises(RuntimeError,match='禁止删除经历及历史正文'):
         with bind.begin() as c:command.downgrade(config(c),'0006_content_templates')
 
 
@@ -578,7 +578,38 @@ def test_v410_to_v420_preserves_all_original_columns_and_files(migration_db,tmp_
     with bind.connect() as c:
         assert c.scalar(text('SELECT count(*) FROM record_marked_places'))==0
         command.check(config(c))
-    with pytest.raises(RuntimeError,match='禁止删除纪念日和提醒发送记录'):
+    with pytest.raises(RuntimeError,match='禁止删除经历及历史正文'):
         with bind.begin() as c:command.downgrade(config(c),'0015_travel_editing')
     assert rows()==original
     require_current_schema(bind)
+
+
+def test_lodging_constraint_upgrade_preserves_existing_sources_media_and_both_dependent_tables(migration_db):
+    from lodging_migration_fixture import seed,rows
+    from app.experience_models import Experience
+    bind=migration_db
+    with bind.begin() as connection:
+        command.upgrade(config(connection),'0021_anniversary_calendar')
+        identities=seed(connection)
+    before=rows(bind)
+    upgrade(bind)
+    assert rows(bind)==before
+    require_current_schema(bind)
+    check=next(c for c in inspect(bind).get_check_constraints('experiences') if c['name']=='ck_experience_kind')
+    assert "'h'" in check['sqltext']
+    with bind.begin() as connection:
+        connection.execute(Experience.__table__.insert().values(record_id=identities['record_id'],id='00000000-0000-4000-8000-000000000022',kind='h',name='合成住宿',fields={},position=1,active=True))
+    upgrade(bind)
+    if bind.dialect.name=='sqlite':
+        with bind.connect() as connection:
+            assert connection.exec_driver_sql('PRAGMA foreign_keys').scalar_one()==1
+            assert connection.exec_driver_sql('PRAGMA foreign_key_check').all()==[]
+    with pytest.raises(RuntimeError,match='禁止删除经历及历史正文'):
+        with bind.begin() as connection:
+            command.downgrade(config(connection),'0021_anniversary_calendar')
+    assert 'h' in [r['kind'] for r in _lodging_experience_rows(bind)]
+
+
+def _lodging_experience_rows(bind):
+    table=Table('experiences',MetaData(),autoload_with=bind)
+    with bind.connect() as connection:return list(connection.execute(select(table)).mappings())

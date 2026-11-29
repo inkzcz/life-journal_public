@@ -28,3 +28,14 @@ def test_new_512_cleanup_retains_run_and_exact_artifact_identity_guards():
     for key,value in [('version','v5.1.13'),('run_id',457),('name',name+'-other'),('revision','b'*40)]:
         values={'artifact_id':123,'run_id':456,'name':name,'version':version,'revision':revision};values[key]=value
         with pytest.raises(ValueError):validate_artifact(metadata,**values)
+
+
+def test_new_513_artifact_cleanup_cannot_delete_old_release_or_other_run():
+    from scripts.release_artifact_cleanup import validate_artifact
+    import pytest
+    revision='a'*40;version='v5.1.13';name='life-journal-delivery-'+version+'-'+revision
+    metadata={'id':15,'name':name,'expired':False,'workflow_run':{'id':25,'head_sha':revision}}
+    parameters=dict(artifact_id=15,run_id=25,name=name,version=version,revision=revision)
+    validate_artifact(metadata,**parameters)
+    for patch in ({'version':'v5.1.14'},{'version':'v5.1.12'},{'run_id':26},{'artifact_id':16},{'revision':'b'*40}):
+        with pytest.raises(ValueError):validate_artifact(metadata,**{**parameters,**patch})

@@ -49,7 +49,7 @@ def sync(db,record):
     from .experiences import entries
     for e in entries(record.body) if record.body_format==2 else []:
         if e['kind']!='f':continue
-        f=e['fields'];pid=f.get('place_id')
+        f=e['fields'];pid=f.get('place_id') or bindings.get('entry:'+e['id'])
         if pid:
             from .places import canonical
             pid=canonical(db,pid)

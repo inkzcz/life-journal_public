@@ -177,7 +177,7 @@ def test_publisher_supplement_is_exactly_bound_and_does_not_rewrite_owner_grant(
 def test_512_publication_scope_never_opens_arbitrary_versions_or_privileged_operations():
     raw=b'permissions:\n  contents: write\nrun: gh release create synthetic\n'
     assert not gate.scan_bytes('.github/workflows/release.yml',raw,binary_workflow_scope='v5.1.12-release')
-    for scope in (None,'v5.1.13-release','candidate-artifacts'):
+    for scope in (None,'v5.1.14-release','candidate-artifacts'):
         assert gate.scan_bytes('.github/workflows/release.yml',raw,binary_workflow_scope=scope)
     for forbidden in (b'pull_request_target',b'permissions: write-all',b'packages: write',b'docker push synthetic',b'gh repo create synthetic',b'run: printenv'):
         assert gate.scan_bytes('.github/workflows/release.yml',forbidden,binary_workflow_scope='v5.1.12-release')

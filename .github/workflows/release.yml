@@ -1,7 +1,7 @@
 name: Formal versioned delivery
 on:
   push:
-    tags: ['v5.1.12']
+    tags: ['v5.1.13']
   workflow_dispatch:
 permissions:
   contents: read
@@ -48,7 +48,7 @@ jobs:
     outputs:
       publication_verified: ${{ steps.public-check.outputs.verified }}
     needs: [preflight, build]
-    if: github.repository == 'inkzcz/life-journal_public' && (github.ref == 'refs/tags/v5.1.12' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'))
+    if: github.repository == 'inkzcz/life-journal_public' && (github.ref == 'refs/tags/v5.1.13' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'))
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -70,7 +70,7 @@ jobs:
           python - <<'PY'
           import hashlib,json,os,re,tarfile
           from pathlib import Path
-          v=os.environ['RELEASE_VERSION'];assert v=='v5.1.12'
+          v=os.environ['RELEASE_VERSION'];assert v=='v5.1.13'
           names={'life-journal-app-'+v+'-amd64.tar','life-journal-source-and-licenses-'+v+'.tar.gz','life-journal-deploy-'+v+'.zip','manifest.json','images.json','SHA256SUMS.txt','INSTALL.md','UPGRADE.md','KNOWN_LIMITATIONS.md','RELEASE_NOTES.md'}
           assert {p.name for p in Path('.').iterdir()}==names
           rows={}
@@ -93,14 +93,19 @@ jobs:
                   name=item['path'];assert not name.startswith('/') and '..' not in name.split('/')
                   with archive.extractfile('life-journal-source-and-licenses/'+name) as stream:assert hashlib.file_digest(stream,'sha256').hexdigest()==item['sha256']
               upgrade=json.load(archive.extractfile('life-journal-source-and-licenses/validation/same-schema-upgrade.json'))
+              heif=json.load(archive.extractfile('life-journal-source-and-licenses/validation/heif-relink.json'))
+              runtime=json.load(archive.extractfile('life-journal-source-and-licenses/validation/runtime-probe.json'))
           assert d['binary_redistribution_obligations_completed'] is True and d['source_commit']==os.environ['RELEASE_REVISION']
           assert d['business_tar_sha256']==rows['life-journal-app-'+v+'-amd64.tar']
-          assert upgrade['synthetic_same_schema_upgrade']=='passed' and upgrade['source_commit']==os.environ['RELEASE_REVISION']
+          assert upgrade['synthetic_schema_upgrade']=='passed' and upgrade['source_commit']==os.environ['RELEASE_REVISION']
+          assert upgrade['schema_before']=='0021_anniversary_calendar' and upgrade['schema_after']=='0022_lodging_cards'
+          assert heif['image_tag']==v and heif['modified_libraries_loaded'] is True and heif['pillow_heif_api_compatible'] is True and heif['actual_decode_and_orientation']=='passed'
+          assert runtime['image_tag']==v and runtime['heif_decoder']['libheif']=='1.23.7'
           PY
       - name: Create new draft Release with exactly the verified delivery
         working-directory: ${{ runner.temp }}/release
         run: |
-          test "$RELEASE_VERSION" = v5.1.12
+          test "$RELEASE_VERSION" = v5.1.13
           test "$(gh api "repos/$GH_REPO/git/ref/tags/$RELEASE_VERSION" --jq .object.sha)" = "$ANNOTATED_TAG_SHA"
           gh release create "$RELEASE_VERSION" --verify-tag --target "$RELEASE_REVISION" --title "Life Journal $RELEASE_VERSION" --notes-file RELEASE_NOTES.md --draft=true --prerelease=false "life-journal-app-$RELEASE_VERSION-amd64.tar" "life-journal-source-and-licenses-$RELEASE_VERSION.tar.gz" "life-journal-deploy-$RELEASE_VERSION.zip" manifest.json images.json SHA256SUMS.txt INSTALL.md UPGRADE.md KNOWN_LIMITATIONS.md RELEASE_NOTES.md
       - name: Download draft attachments and verify bytes, image identity and architecture
@@ -139,7 +144,7 @@ jobs:
           python - <<'PY'
           import hashlib,json,os,time,urllib.request
           from pathlib import Path
-          version=os.environ['RELEASE_VERSION'];assert version=='v5.1.12'
+          version=os.environ['RELEASE_VERSION'];assert version=='v5.1.13'
           expected={}
           for line in Path('SHA256SUMS.txt').read_text().splitlines():
               sha,name=line.split('  ',1);expected[name]=sha

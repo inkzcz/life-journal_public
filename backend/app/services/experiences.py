@@ -15,7 +15,7 @@ from ..models import now
 from ..experience_models import Experience, ArticleOptions, ExperienceMedia
 
 MARKER = ':::lj-entry-v1'
-KINDS = {'l': '地点', 'f': '美食', 'm': '电影', 's': '演出', 'g': '礼物', 't': '交通'}
+KINDS = {'l': '地点', 'f': '美食', 'm': '电影', 's': '演出', 'g': '礼物', 't': '交通', 'h': '住宿'}
 TEXT_FIELDS = {'date','time','cinema','screen','review','rating','show_type','performer','venue','seat',
                'direction','person','occasion','description','transport_type','departure','destination',
                'departure_at','arrival_at','departure_zone','arrival_zone','departure_station','arrival_station',
@@ -42,6 +42,12 @@ def validate(value, *, published=False):
         if not isinstance(mid, str) or str(uuid.UUID(mid)) != mid:raise ValueError('图片标识无效')
     if fields.get('date'):date.fromisoformat(fields['date'])
     if fields.get('place_id'):uuid.UUID(fields['place_id'])
+    if fields.get('place_request_id'):uuid.UUID(fields['place_request_id'])
+    if value['kind'] == 'h':
+        start=date.fromisoformat(fields['check_in']) if fields.get('check_in') else None
+        end=date.fromisoformat(fields['check_out']) if fields.get('check_out') else None
+        if start and end and end<start:raise ValueError('退房日期不能早于入住日期')
+        if fields.get('lodging_type') and fields['lodging_type'] not in {'酒店','民宿','公寓','青旅','其他'}:raise ValueError('住宿类型无效')
     if value['kind'] == 't':
         required = ('transport_type','departure','destination','departure_at','arrival_at','departure_zone','arrival_zone')
         if published and any(not fields.get(k) for k in required):
@@ -88,7 +94,7 @@ def entries(body, *, published=False):
         if len({x['id'] for x in found}) != len(found):raise ValueError('正文卡片ID重复，请使用编辑器复制卡片以分配新身份')
         return found
     except (ValueError,TypeError,KeyError,ZoneInfoNotFoundError):
-        raise HTTPException(422,'结构化卡片无效、身份重复或交通信息不完整，请检查卡片；原正文未覆盖') from None
+        raise HTTPException(422,'结构化卡片无效、身份重复或日期/交通信息不完整，请检查卡片；原正文未覆盖') from None
 
 
 def serialize(value):return MARKER+'\n'+json.dumps(value, ensure_ascii=False, separators=(',',':'))+'\n:::'
@@ -129,6 +135,10 @@ def sync(db, record):
     if record.deleted_at:return
     for pos, value in enumerate(found):
         fields=dict(value['fields'])
+        if value['kind'] in {'l','f','h'} and not fields.get('place_id'):
+            from ..archive_models import RecordMarkedPlace
+            binding=db.get(RecordMarkedPlace,(record.id,'entry:'+value['id']))
+            if binding:fields['place_id']=binding.place_id
         if fields.get('place_id'):
             from .places import canonical
             fields['place_id']=canonical(db,fields['place_id'])

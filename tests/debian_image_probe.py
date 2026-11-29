@@ -62,6 +62,19 @@ from PIL import features
 pillow_features={name:features.version(name) for name in features.get_supported()}
 assert features.check('jpg') and features.check('webp') and features.check('avif')
 assert not features.check('libimagequant'), 'Unexpected optional GPL imagequant build requires separate source review'
+import pillow_heif,_pillow_heif
+heif_info=pillow_heif.libheif_info()
+assert heif_info['libheif']=='1.23.7' and '1.1.3' in heif_info['decoders']['libde265']
+assert not heif_info['HEIF'] and 'x265' not in heif_info['encoders']
+heif_linkage=run('ldd',_pillow_heif.__file__)
+assert '/opt/heif/lib/libheif.so' in heif_linkage and '/opt/heif/lib/libde265.so' in heif_linkage
+assert 'not found' not in heif_linkage and 'pillow_heif.libs' not in heif_linkage and 'x265' not in heif_linkage
+heif_build=json.loads((legal/'heif-build.json').read_text())
+assert len(heif_build['libraries'])==2
+for library in heif_build['libraries']:
+    assert hashlib.sha256((Path('/opt/heif')/library['path']).read_bytes()).hexdigest()==library['sha256']
+for notice in json.loads((legal/'heif-notice-index.json').read_text())['files']:
+    assert hashlib.sha256((legal/Path(notice['path']).relative_to('third_party')).read_bytes()).hexdigest()==notice['sha256']
 caddy = run('caddy', 'version')
 linked = subprocess.run(['ldd', '/usr/bin/caddy'], text=True, capture_output=True)
 linkage = linked.stdout + linked.stderr
@@ -88,7 +101,7 @@ with ThreadingHTTPServer(('127.0.0.1', 0), Healthy) as server:
         server.shutdown()
         thread.join(timeout=5)
 packages = run('dpkg-query', '-W', '-f=${Package}=${Version}\n', 'libc6', 'libpq5', 'postgresql-17', 'postgresql-client-17', 'ca-certificates')
-print(json.dumps({'python': sys.version, 'executable': sys.executable, 'libc': platform.libc_ver(), 'os': release, 'tools': tools, 'caddy': caddy, 'caddy_linkage': linkage.strip(), 'wget_compose_healthcheck': 'passed', 'packages': packages, 'uid': os.getuid(), 'gid': os.getgid(), 'preserved_legal_texts':len(notices), 'browser_packages':len(browser['packages']), 'binary_source_closure':'verified-by-companion-package-only', 'psycopg_c_linkage':pq_linkage,'pillow_features':pillow_features}, ensure_ascii=False))
+print(json.dumps({'python': sys.version, 'executable': sys.executable, 'libc': platform.libc_ver(), 'os': release, 'tools': tools, 'caddy': caddy, 'caddy_linkage': linkage.strip(), 'wget_compose_healthcheck': 'passed', 'packages': packages, 'uid': os.getuid(), 'gid': os.getgid(), 'preserved_legal_texts':len(notices), 'browser_packages':len(browser['packages']), 'binary_source_closure':'verified-by-companion-package-only', 'psycopg_c_linkage':pq_linkage,'pillow_features':pillow_features,'heif_decoder':heif_info,'heif_linkage':heif_linkage}, ensure_ascii=False))
 '''
 
 if __name__ == '__main__':

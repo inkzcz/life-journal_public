@@ -114,3 +114,17 @@ class Typography(StrictModel):
         return v
 class TypographyEdit(Typography):
     expected_revision:int=Field(ge=0)
+
+
+class CardImageDefaults(StrictModel):
+    l:Literal['full','thumbnail','hidden']='full'
+    f:Literal['full','thumbnail','hidden']='full'
+    m:Literal['full','thumbnail','hidden']='full'
+    s:Literal['full','thumbnail','hidden']='full'
+    g:Literal['full','thumbnail','hidden']='full'
+    t:Literal['full','thumbnail','hidden']='hidden'
+    h:Literal['full','thumbnail','hidden']='full'
+
+class CardImageDefaultsEdit(StrictModel):
+    values:CardImageDefaults
+    expected_revision:int=Field(ge=0)

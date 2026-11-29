@@ -211,3 +211,22 @@ def update_typography(data:TypographyEdit,db=Depends(db_dep)):
     save_config(db,'typography',values,data.expected_revision)
     commit(db)
     return typography_data(db)
+
+
+# Defaults are copied into new body cards only. No existing body/revision is rewritten.
+from ..blog_schemas import CardImageDefaults,CardImageDefaultsEdit
+
+def card_image_defaults_data(db):
+    row=db.scalar(select(SiteConfig).where(SiteConfig.key=='card_image_defaults'))
+    return {'values':CardImageDefaults.model_validate(row.value if row else {}).model_dump(),'revision':row.revision if row else 0}
+
+@router.get('/card-image-defaults')
+def card_image_defaults(db=Depends(db_dep)):
+    return card_image_defaults_data(db)
+
+@admin.put('/card-image-defaults')
+def update_card_image_defaults(data:CardImageDefaultsEdit,db=Depends(db_dep)):
+    write_lock(db)
+    save_config(db,'card_image_defaults',data.values.model_dump(),data.expected_revision)
+    commit(db)
+    return card_image_defaults_data(db)

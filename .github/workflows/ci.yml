@@ -30,7 +30,7 @@ env:
 jobs:
   source-and-tests:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 40
     services:
       postgres:
         image: postgres:17-alpine
@@ -70,11 +70,11 @@ jobs:
         run: '"$RUNNER_TEMP/gitleaks" git . --log-opts="--all --full-history" --redact=100 --no-banner --no-color --log-level=error'
       - run: pip install -c backend/constraints-release.txt -r backend/requirements-test.txt
       - name: Complete exported PostgreSQL regression
-        run: python -m pytest -q tests
+        run: python -m pytest -q tests -rs
         env:
           TEST_DATABASE_URL: postgresql+psycopg://test@127.0.0.1:5432/test
       - name: Complete exported SQLite regression
-        run: python -m pytest -q tests
+        run: python -m pytest -q tests -rs
       - name: Frontend tests, TypeScript and production build
         working-directory: frontend
         run: npm ci && node --test bundled-notices-check.mjs && npm test && npm run build
@@ -102,6 +102,10 @@ jobs:
           python tests/browser_writing_preview.py --chromium /usr/bin/google-chrome --output "$RUNNER_TEMP/browser-preview"
           python tests/browser_ai_v512.py --base-url http://127.0.0.1:5174 --chromium /usr/bin/google-chrome --output "$RUNNER_TEMP/ai-browser-preview"
           python tests/browser_v512.py --chromium /usr/bin/google-chrome --output "$RUNNER_TEMP/v512-browser-preview"
+          python tests/browser_article_v513.py --chromium /usr/bin/google-chrome --output "$RUNNER_TEMP/v513-article-browser"
+          python tests/browser_card_images_v513.py --chromium /usr/bin/google-chrome --output "$RUNNER_TEMP/v513-cards-browser"
+          python tests/browser_editor_media_v513.py --chromium /usr/bin/google-chrome --output "$RUNNER_TEMP/v513-media-browser"
+          python tests/browser_navigation_v513.py --chromium /usr/bin/google-chrome --output "$RUNNER_TEMP/v513-navigation-browser"
       - name: Small synthetic visual review evidence, PR only
         if: github.event_name == 'pull_request' && github.repository == 'inkzcz/life-journal_public'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
@@ -126,11 +130,43 @@ jobs:
             ${{ runner.temp }}/v512-browser-preview/v512-1440-light-full.png
             ${{ runner.temp }}/v512-browser-preview/v512-320-dark-full.png
             ${{ runner.temp }}/v512-browser-preview/browser-results.json
+            ${{ runner.temp }}/v513-article-browser/browser-results.json
+            ${{ runner.temp }}/v513-cards-browser/browser-results.json
+            ${{ runner.temp }}/v513-cards-browser/02-card-paste-1440.png
+            ${{ runner.temp }}/v513-cards-browser/04-card-upload-failure-320.png
+            ${{ runner.temp }}/v513-cards-browser/05-08-image-modes-1440.png
+            ${{ runner.temp }}/v513-cards-browser/08-hidden-cards-320-dark.png
+            ${{ runner.temp }}/v513-cards-browser/09-image-defaults-1440.png
+            ${{ runner.temp }}/v513-cards-browser/10-lodging-editor-1440.png
+            ${{ runner.temp }}/v513-cards-browser/11-lodging-card-1440.png
+            ${{ runner.temp }}/v513-cards-browser/12-lodging-card-320.png
+            ${{ runner.temp }}/v513-cards-browser/13-same-name-place-choice-1440.png
+            ${{ runner.temp }}/v513-cards-browser/14-meal-place-link-1440.png
+            ${{ runner.temp }}/v513-cards-browser/15-place-stay-history-1440.png
+            ${{ runner.temp }}/v513-media-browser/browser-results.json
+            ${{ runner.temp }}/v513-media-browser/v513-media-1440-info.png
+            ${{ runner.temp }}/v513-media-browser/v513-media-320-dark-shared.png
+            ${{ runner.temp }}/v513-media-browser/v513-media-1440-history.png
+            ${{ runner.temp }}/v513-media-browser/v513-media-320-dark-trash.png
+            ${{ runner.temp }}/v513-media-browser/v513-media-320-dark-failure.png
+            ${{ runner.temp }}/v513-media-browser/v513-media-1440-draft-preserved.png
+            ${{ runner.temp }}/v513-navigation-browser/browser-results.json
+            ${{ runner.temp }}/v513-article-browser/01-recording-mode-switch-published-1440.png
+            ${{ runner.temp }}/v513-article-browser/01-create-failure-preserves-draft-1440.png
+            ${{ runner.temp }}/v513-article-browser/01-recording-mode-switch-published-390.png
+            ${{ runner.temp }}/v513-article-browser/01-recording-mode-switch-published-320.png
+            ${{ runner.temp }}/v513-navigation-browser/20-navigation-layout-1440.png
+            ${{ runner.temp }}/v513-navigation-browser/32-navigation-custom-320.png
+            ${{ runner.temp }}/v513-navigation-browser/23-minimap-drag-1440.png
+            ${{ runner.temp }}/v513-navigation-browser/19-search-highlight-minimap-1440.png
+            ${{ runner.temp }}/v513-navigation-browser/27-markdown-navigation-1440.png
+            ${{ runner.temp }}/v513-navigation-browser/31-long-travel-50000-200-1440.png
+            ${{ runner.temp }}/v513-navigation-browser/performance.json
       - name: Four-container Compose contract with synthetic configuration only
         run: docker compose --env-file .env.example config --quiet
         env:
           POSTGRES_PASSWORD: synthetic-ci-test-only
-          IMAGE_TAG: v5.1.12-candidate.ci
+          IMAGE_TAG: v5.1.13-candidate.ci
           POSTGRES_IMAGE: postgres:17-alpine
       - name: Tests must leave tracked source and example directories unchanged
         run: |
@@ -153,8 +189,8 @@ jobs:
           python-version: '3.12'
       - name: Native Windows CMD/PowerShell and process-tree/log/source/TAR automation
         run: |
-          python -m pip install 'pytest>=8,<10' 'PyYAML>=6,<7'
-          python -m pytest -q -p no:cacheprovider tests/test_windows_launchers.py tests/test_command_output.py tests/test_command_errors.py tests/test_release_source.py tests/test_unified_images.py tests/test_image_private_keys.py
+          python -m pip install 'pytest>=8,<10' 'PyYAML>=6,<7' 'Pillow==13.0.0' 'pillow-heif==1.9.0' 'fastapi>=0.115,<1'
+          python -m pytest -q -p no:cacheprovider tests/test_windows_launchers.py tests/test_command_output.py tests/test_command_errors.py tests/test_release_source.py tests/test_unified_images.py tests/test_image_private_keys.py tests/test_heif_codec.py
       - name: Launchers and tests must not modify tracked source
         run: git diff --exit-code
   docker-installation:
@@ -185,7 +221,7 @@ jobs:
           tag="v${product_version}-candidate.${revision:0:7}"
           if [ -n "$RELEASE_VERSION" ]; then
             test "$RELEASE_VERSION" = "v$product_version"
-            test "$RELEASE_VERSION" = v5.1.12
+            test "$RELEASE_VERSION" = v5.1.13
             test "$(git cat-file -t "$ANNOTATED_TAG_SHA")" = tag
             test "$(git rev-parse "$ANNOTATED_TAG_SHA^{commit}")" = "$SOURCE_REVISION"
             app_root="$RUNNER_TEMP/approved-tag-source"
@@ -207,18 +243,18 @@ jobs:
           python -c "import json,os; from pathlib import Path; d=json.loads((Path(os.environ['RUNNER_TEMP'])/'binary-evidence/inventory.json').read_text()); print(json.dumps({'binary_package_identities':[{k:p.get(k) for k in ('ecosystem','name','version','source_package')} for p in d['packages'] if p['ecosystem'] in ('deb','pypi')], 'caddy_go_version':d['go_version'],'go_modules':len(d['go_modules']),'bundled_native_libraries':d['bundled_native_libraries'],'corresponding_source_complete':d['corresponding_source_complete']},indent=2))"
       - name: Real BuildKit context excludes private files
         run: |
-          python -m pip install 'pytest>=8,<10'
+          python -m pip install 'pytest>=8,<10' 'Pillow==13.0.0' 'pillow-heif==1.9.0'
           TEST_BUILDX_BUILDER=default python -m pytest -q -p no:cacheprovider tests/test_docker_context.py
       - name: Prepare official database image separately from the business delivery
         run: docker pull postgres:17-alpine
       - name: Isolated installation, restart, backup, restore and synthetic upgrade
         run: python tests/docker_installation.py --image-tag "$IMAGE_TAG" --output "$RUNNER_TEMP/installation-report.json"
-      - name: Released v5.1.11 to v5.1.12, synthetic same-schema upgrade only
-        if: env.IMAGE_TAG == 'v5.1.12' || startsWith(env.IMAGE_TAG, 'v5.1.12-candidate.')
+      - name: Released v5.1.12 to v5.1.13, qualified 0021 to 0022 migration and isolated restore
+        if: env.IMAGE_TAG == 'v5.1.13' || startsWith(env.IMAGE_TAG, 'v5.1.13-candidate.')
         run: |
           mkdir "$RUNNER_TEMP/previous-release"
-          curl --fail --location --silent --show-error --retry 3 --connect-timeout 20 --max-time 180 --proto '=https' --proto-redir '=https' https://github.com/inkzcz/life-journal_public/releases/download/v5.1.11/life-journal-app-v5.1.11-amd64.tar -o "$RUNNER_TEMP/previous-release/life-journal-app-v5.1.11-amd64.tar"
-          python tests/docker_same_schema_upgrade.py --image-tag "$IMAGE_TAG" --previous-tar "$RUNNER_TEMP/previous-release/life-journal-app-v5.1.11-amd64.tar" --output "$RUNNER_TEMP/same-schema-upgrade.json"
+          curl --fail --location --silent --show-error --retry 3 --connect-timeout 20 --max-time 180 --proto '=https' --proto-redir '=https' https://github.com/inkzcz/life-journal_public/releases/download/v5.1.12/life-journal-app-v5.1.12-amd64.tar -o "$RUNNER_TEMP/previous-release/life-journal-app-v5.1.12-amd64.tar"
+          python tests/docker_same_schema_upgrade.py --image-tag "$IMAGE_TAG" --previous-tar "$RUNNER_TEMP/previous-release/life-journal-app-v5.1.12-amd64.tar" --output "$RUNNER_TEMP/same-schema-upgrade.json"
       - name: Exact corresponding source, patches and preferred browser source
         env:
           GH_TOKEN: ${{ github.token }}
@@ -226,6 +262,8 @@ jobs:
           python scripts/corresponding_sources.py --inventory "$RUNNER_TEMP/binary-evidence/inventory.json" --browser-notices "$RUNNER_TEMP/binary-evidence/image/srv/legal/browser-notices.json" --output "$RUNNER_TEMP/exact-sources"
       - name: Real LGPL Pillow shim source modification and relink
         run: python scripts/test_pillow_relink.py --image-tag "$IMAGE_TAG" --sources "$RUNNER_TEMP/exact-sources" --output "$RUNNER_TEMP/pillow-relink.json"
+      - name: Real LGPL HEIF and HEVC source modifications and dynamic replacement
+        run: python scripts/test_heif_relink.py --image-tag "$IMAGE_TAG" --sources "$RUNNER_TEMP/exact-sources" --output "$RUNNER_TEMP/heif-relink.json"
       - name: Bind one business TAR to complete sources, notices and validation
         id: package
         env:
@@ -233,21 +271,21 @@ jobs:
         run: |
           mode=()
           upgrade=()
-          if [[ "$IMAGE_TAG" == v5.1.12 || "$IMAGE_TAG" == v5.1.12-candidate.* ]]; then
+          if [[ "$IMAGE_TAG" == v5.1.13 || "$IMAGE_TAG" == v5.1.13-candidate.* ]]; then
             upgrade=(--upgrade "$RUNNER_TEMP/same-schema-upgrade.json")
           fi
           delivery_ready=false
           if [[ -z "$RELEASE_VERSION" ]]; then
             mode=(--validate-only)
           else
-            test "$IMAGE_TAG" = v5.1.12
+            test "$IMAGE_TAG" = v5.1.13
             delivery_ready=true
           fi
-          python scripts/prepare_distribution.py --root "$APP_ROOT" --orchestration-root . --bundle "$RUNNER_TEMP/delivery/$IMAGE_TAG" --evidence "$RUNNER_TEMP/binary-evidence" --sources "$RUNNER_TEMP/exact-sources" --installation "$RUNNER_TEMP/installation-report.json" --pillow "$RUNNER_TEMP/pillow-relink.json" --layers "$RUNNER_TEMP/layer-report.json" --debian "$RUNNER_TEMP/debian-probe.json" --output "$RUNNER_TEMP/release-assets" "${mode[@]}" "${upgrade[@]}"
+          python scripts/prepare_distribution.py --root "$APP_ROOT" --orchestration-root . --bundle "$RUNNER_TEMP/delivery/$IMAGE_TAG" --evidence "$RUNNER_TEMP/binary-evidence" --sources "$RUNNER_TEMP/exact-sources" --installation "$RUNNER_TEMP/installation-report.json" --pillow "$RUNNER_TEMP/pillow-relink.json" --heif "$RUNNER_TEMP/heif-relink.json" --layers "$RUNNER_TEMP/layer-report.json" --debian "$RUNNER_TEMP/debian-probe.json" --output "$RUNNER_TEMP/release-assets" "${mode[@]}" "${upgrade[@]}"
           echo "delivery_ready=$delivery_ready" >> "$GITHUB_OUTPUT"
       - name: Preserve only complete, explicitly named candidate delivery assets
         id: delivery-upload
-        if: steps.package.outputs.delivery_ready == 'true' && github.repository == 'inkzcz/life-journal_public' && github.workflow == 'Formal versioned delivery' && inputs.release_version == 'v5.1.12' && inputs.source_revision != '' && inputs.annotated_tag_sha != ''
+        if: steps.package.outputs.delivery_ready == 'true' && github.repository == 'inkzcz/life-journal_public' && github.workflow == 'Formal versioned delivery' && inputs.release_version == 'v5.1.13' && inputs.source_revision != '' && inputs.annotated_tag_sha != ''
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: ${{ steps.identity.outputs.artifact_name }}

@@ -70,6 +70,14 @@ def require_sources(inventory,source_report,browser):
         raise ValueError('Expected source-built database accelerator')
     if any('psycopg_binary' in p for p in inventory['bundled_native_libraries']):
         raise ValueError('Unreviewed bundled database libraries remain')
+    if any(name=='pillow-heif' for name,_ in python):
+        native=inventory.get('heif_native_build') or {}
+        actual=inventory.get('heif_native_libraries',{})
+        required={(p['name'],p['version'],p['sha256']) for p in native.get('components',[])}
+        supplied={(p['name'],p['version'],f['sha256']) for p in records if p['ecosystem']=='heif-native' for f in p['files']}
+        if len(required)!=2 or not required<=supplied or not actual:raise ValueError('HEIF native corresponding source missing')
+        if any(actual.get('opt/heif/'+p['path'])!=p['sha256'] for p in native.get('libraries',[])):raise ValueError('HEIF native build bytes differ')
+        if any('pillow_heif.libs/' in p for p in inventory['bundled_native_libraries']):raise ValueError('Unreviewed bundled HEIF wheel libraries remain')
     needed={(p['name'],p['version']) for p in browser['packages']}
     supplied_browser={(p['name'],p['version']) for p in records if p['ecosystem']=='browser-preferred-source'}
     if not needed <= supplied_browser:
@@ -162,23 +170,35 @@ def require_release_authorization(authority,version):
 
 
 def require_upgrade_receipt(report,version,revision):
-    current=release_version(version);previous={'v5.1.10':'5.1.9','v5.1.11':'5.1.10','v5.1.12':'5.1.11'}.get(current)
-    if previous is None:raise ValueError('Unknown same-schema upgrade route')
-    if (report.get('synthetic_same_schema_upgrade')!='passed'
+    current=release_version(version);previous={'v5.1.10':'5.1.9','v5.1.11':'5.1.10','v5.1.12':'5.1.11','v5.1.13':'5.1.12'}.get(current)
+    if previous is None:raise ValueError('Unknown reviewed upgrade route')
+    status='synthetic_schema_upgrade' if current=='v5.1.13' else 'synthetic_same_schema_upgrade'
+    target_schema='0022_lodging_cards' if current=='v5.1.13' else '0021_anniversary_calendar'
+    if (report.get(status)!='passed'
             or report.get('from_version')!=previous or report.get('to_version')!=current[1:]
             or report.get('image_tag')!=version or report.get('source_commit')!=revision
             or report.get('schema_before')!='0021_anniversary_calendar'
-            or report.get('schema_after')!='0021_anniversary_calendar'
+            or report.get('schema_after')!=target_schema
             or report.get('old_backup_created_and_verified') is not True
             or report.get('existing_article_fields_cards_media_itinerary')!='preserved'
             or report.get('new_default_type_and_travel_toggles')!='passed'
             or report.get('candidate_restart_persistence')!='passed'
             or report.get('production_or_nas_accessed') is not False):
-        raise ValueError('Exact same-schema upgrade receipt missing or failed')
+        raise ValueError('Exact reviewed upgrade receipt missing or failed')
     if current=='v5.1.11' and (report.get('old_business_tar_sha256')!='ac766b4619db3bb5883de1bf18289993c07d3c452cbfea2ea175af16fbabef7a' or report.get('legacy_get_notification_configuration_and_logs')!='preserved' or report.get('six_historical_card_kinds')!='preserved' or report.get('old_template_binding_and_explicit_daily_mode')!='preserved'):
         raise ValueError('Historical v5.1.10 cards/notification receipt missing')
     if current=='v5.1.12' and (report.get('old_business_tar_sha256')!='fcf1971553ba1cc4ef9056ac41b73d907a22772446031e3ce1aed93f4677fae0' or any(report.get(key)!='preserved' for key in ('legacy_get_notification_configuration_and_logs','six_historical_card_kinds','old_template_binding_and_explicit_daily_mode','old_ai_configuration_and_secret_references'))):
         raise ValueError('Historical v5.1.11 cards/notification/AI receipt missing')
+    if current=='v5.1.13':
+        preserved=('legacy_get_notification_configuration_and_logs','six_historical_card_kinds',
+            'old_template_binding_and_explicit_daily_mode','old_ai_configuration_and_secret_references',
+            'old_multi_image_and_shared_media','old_revision_and_trash_media','old_stale_index_identity',
+            'old_site_settings_and_custom_theme','old_long_article','legacy_missing_image_display')
+        passed=('new_card_image_defaults','old_history_restore','upgraded_backup_and_independent_restore','new_lodging_heif_place_restart_and_restore')
+        if (report.get('old_business_tar_sha256')!='f7d7b4614eaac88321ffb1c69eb034b45e68782efcee0acc68fc19c8fffe3c7e'
+                or any(report.get(key)!='preserved' for key in preserved)
+                or any(report.get(key)!='passed' for key in passed)):
+            raise ValueError('Historical v5.1.12 image/media/history/settings and independent restore receipt missing')
 
 
 def require_candidate_identity(version,product_version,revision):
@@ -223,12 +243,19 @@ def package(args):
     installation,pillow,layers,debian=map(read,[args.installation,args.pillow,args.layers,args.debian])
     require_receipts(installation,pillow,layers,debian)
     upgrade=getattr(args,'upgrade',None)
-    if version in ('v5.1.10','v5.1.11','v5.1.12') or version.startswith(('v5.1.10-candidate.','v5.1.11-candidate.','v5.1.12-candidate.')):
+    if version in ('v5.1.10','v5.1.11','v5.1.12','v5.1.13') or version.startswith(('v5.1.10-candidate.','v5.1.11-candidate.','v5.1.12-candidate.','v5.1.13-candidate.')):
         if not upgrade:raise ValueError('Same-schema upgrade receipt required')
         require_upgrade_receipt(read(upgrade),version,revision)
     if installation.get('image_tag')!=version or debian.get('image_tag')!=version:
         raise ValueError('Runtime validation belongs to another image tag')
     require_sources(inventory,source_report,browser)
+    heif=getattr(args,'heif',None)
+    if any(p['ecosystem']=='pypi' and p['name'].lower().replace('_','-')=='pillow-heif' for p in inventory['packages']):
+        if not heif:raise ValueError('HEIF LGPL replacement receipt required')
+        replacement=read(heif)
+        expected={(p['name'],p['sha256']) for p in inventory['heif_native_build']['components']}
+        actual={(p['name'],p['source_sha256']) for p in replacement.get('replacement_sources',[])}
+        if not (replacement.get('image_tag')==version and replacement.get('modified_libraries_loaded') is True and replacement.get('pillow_heif_api_compatible') is True and replacement.get('actual_decode_and_orientation')=='passed' and expected==actual):raise ValueError('HEIF dynamic replacement failed or belongs to another native source/image')
     verify_source_files(args.sources,source_report)
     verify_evidence_files(args.evidence,inventory)
     verify_python_receipt(args.evidence,source_report)
@@ -294,6 +321,7 @@ def package(args):
     for name,path in [('installation.json',args.installation),('pillow-relink.json',args.pillow),
                       ('layer-scan.json',args.layers),('runtime-probe.json',args.debian)]:
         target=work/'validation'/name;target.parent.mkdir(exist_ok=True);shutil.copyfile(path,target)
+    if heif:shutil.copyfile(heif,work/'validation/heif-relink.json')
     if upgrade:shutil.copyfile(upgrade,work/'validation/same-schema-upgrade.json')
     shutil.copyfile(root/'third_party/BINARY_NOTICE.md',work/'NOTICE.md')
     shutil.copyfile(orchestration/'third_party/SOURCE_BUILD.md',work/'BUILD_AND_REPLACE.md')
@@ -339,6 +367,7 @@ def main():
     for name in ('root','bundle','evidence','sources','installation','pillow','layers','debian','output'):
         parser.add_argument('--'+name,type=Path,required=True)
     parser.add_argument('--orchestration-root',type=Path)
+    parser.add_argument('--heif',type=Path)
     parser.add_argument('--upgrade',type=Path)
     parser.add_argument('--validate-only',action='store_true',help='Verify development candidate receipts; create no distributable assets or authorization')
     args=parser.parse_args()

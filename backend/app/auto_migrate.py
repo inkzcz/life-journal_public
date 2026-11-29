@@ -68,6 +68,16 @@ APPROVED = {
     },
 }
 
+# CARD-018: actual synthetic PG17 SELECT-only dump, independent restore and trial,
+# unchanged 59 existing tables/sequences/media, plus SQLite+PG populated-FK
+# migration tests: docs/development/v5.1.13/lodging-migration-qualification.json.
+# Existing reviewed paths are composed with this precise constraint-only edge;
+# runtime still repeats backup, isolated restore/trial and fingerprints before DDL.
+_LODGING_EDGE={'0022_lodging_cards.py': '921d02c26d7a7fe7fc6612f2ba986938e46568f170b822b46567217da9942159'}
+APPROVED[('0021_anniversary_calendar','0022_lodging_cards')]=dict(_LODGING_EDGE)
+for _source in ('0016_markdown_travel','0017_v5_organization','0018_content_exchange'):
+    APPROVED[(_source,'0022_lodging_cards')]={**APPROVED[(_source,'0021_anniversary_calendar')],**_LODGING_EDGE}
+
 class GateError(RuntimeError):
     """Only fixed, public diagnostic messages; no driver exception interpolation."""
 

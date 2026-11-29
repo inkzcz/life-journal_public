@@ -1,0 +1,50 @@
+{
+  "format": "life-journal-reviewed-notices-v1",
+  "scope": "MEDIA-002 codec additions, separate from preserved historical 410 texts",
+  "files": [
+    {
+      "path": "third_party/licenses/heif/libde265-COPYING.txt",
+      "sha256": "02cc1585a20677992e0ba578fa692635dc193735f2691dc81de924b51c4e8020",
+      "source": "https://github.com/strukturag/libde265/releases/download/v1.1.3/libde265-1.1.3.tar.gz",
+      "upstream_path": "COPYING",
+      "license": "LGPL-3.0-or-later",
+      "document_scope": "Upstream GPL-3.0 legal text; unbuilt command-line tools. The shipped library uses its libde265/COPYING LGPL grant."
+    },
+    {
+      "path": "third_party/licenses/heif/libde265-libde265-COPYING.txt",
+      "sha256": "da7eabb7bafdf7d3ae5e9f223aa5bdc1eece45ac569dc21b3b037520b4464768",
+      "source": "https://github.com/strukturag/libde265/releases/download/v1.1.3/libde265-1.1.3.tar.gz",
+      "upstream_path": "libde265/COPYING",
+      "license": "LGPL-3.0-or-later"
+    },
+    {
+      "path": "third_party/licenses/heif/libde265-AUTHORS.txt",
+      "sha256": "0cc86790616c939cbf1d422790160fde068205b9771e687bd8572afe417a0c8f",
+      "source": "https://github.com/strukturag/libde265/releases/download/v1.1.3/libde265-1.1.3.tar.gz",
+      "upstream_path": "AUTHORS",
+      "license": "LGPL-3.0-or-later"
+    },
+    {
+      "path": "third_party/licenses/heif/libheif-COPYING.txt",
+      "sha256": "fa81ce652315b013359d6e8e4744335f31a50c7c192907176d3632f78a3b4596",
+      "source": "https://github.com/strukturag/libheif/releases/download/v1.23.7/libheif-1.23.7.tar.gz",
+      "upstream_path": "COPYING",
+      "license": "LGPL-3.0-or-later"
+    },
+    {
+      "path": "third_party/licenses/heif/pillow-heif-LICENSE.txt.txt",
+      "sha256": "9e2635f155b00af5a46cb2f2c9b052072ec546d59837ee74efc9cba2cbb83f3d",
+      "source": "https://files.pythonhosted.org/packages/46/b8/bef426073bdb089d30e053bcc6b2800d2be756ff2cf93eea34fa68bc92f0/pillow_heif-1.9.0.tar.gz",
+      "upstream_path": "LICENSE.txt",
+      "license": "BSD-3-Clause"
+    },
+    {
+      "path": "third_party/licenses/heif/pillow-heif-LICENSES_bundled.txt.txt",
+      "sha256": "9f02c84b28a25746433eb8cc92ddcec3fbe31429d457cfb468bd436775b1d9f2",
+      "source": "https://files.pythonhosted.org/packages/46/b8/bef426073bdb089d30e053bcc6b2800d2be756ff2cf93eea34fa68bc92f0/pillow_heif-1.9.0.tar.gz",
+      "upstream_path": "LICENSES_bundled.txt",
+      "license": "BSD-3-Clause",
+      "document_scope": "Upstream wheel notice superset retained verbatim, not a claim its bundled codecs are present in the source-built business image."
+    }
+  ]
+}

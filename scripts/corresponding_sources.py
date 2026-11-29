@@ -28,7 +28,7 @@ MAX_METADATA = 32 * 1024 * 1024
 HOSTS = frozenset({'snapshot.debian.org', 'apt.postgresql.org', 'apt-archive.postgresql.org',
     'pypi.org', 'files.pythonhosted.org', 'static.crates.io', 'go.dev', 'dl.google.com',
     'raw.githubusercontent.com', 'codeload.github.com', 'api.github.com', 'www.python.org',
-    'registry.npmjs.org', 'code.haverbeke.berlin'})
+    'registry.npmjs.org', 'code.haverbeke.berlin', 'github.com', 'release-assets.githubusercontent.com'})
 
 
 def checked_url(url):
@@ -355,6 +355,28 @@ def go_runtime_source(version, output):
         output/'sources/go-runtime'/item['filename'], sha256=item['sha256'], size=item['size'])
 
 
+def heif_native_sources(inventory,output):
+    """Bind actual installed shared-library bytes to the reviewed upstream archives."""
+    packages={p['name'].lower().replace('_','-') for p in inventory['packages'] if p['ecosystem']=='pypi'}
+    if 'pillow-heif' not in packages:return []
+    actual=inventory.get('heif_native_build')
+    pins=json.loads((Path(__file__).resolve().parents[1]/'third_party/heif-sources.json').read_text())
+    if not actual or actual.get('format')!='life-journal-heif-native-build-v1':raise ValueError('Missing actual HEIF native build receipt')
+    if any(actual.get(k) is not False for k in ('hevc_encoder_included','uncompressed_codec_enabled','plugin_loading_enabled')):raise ValueError('Unreviewed native HEIF features')
+    supplied={p['name']:p for p in actual['components']}
+    libraries=inventory.get('heif_native_libraries',{})
+    for library in actual['libraries']:
+        if libraries.get('opt/heif/'+library['path'])!=library['sha256']:raise ValueError('Actual HEIF native library bytes differ from build receipt')
+    if not actual['libraries']:raise ValueError('No dynamically replaceable HEIF native libraries')
+    records=[]
+    for component in pins['components']:
+        built=supplied.get(component['name'],{})
+        if any(built.get(k)!=component[k] for k in ('version','url','sha256','license')):raise ValueError('Native source version/digest not reviewed')
+        record=save_download(component['url'],output/'sources/heif'/component['archive'],sha256=component['sha256'])
+        records.append({'ecosystem':'heif-native','name':component['name'],'version':component['version'],'license':component['license'],'files':[record]})
+    return records
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--inventory', type=Path, required=True)
@@ -385,6 +407,8 @@ def main():
         for name, version in python:
             records.append(pypi_source(name, version, args.output))
             print(json.dumps({'source_complete': name, 'version': version}), flush=True)
+        phase = 'heif-native-corresponding-source'
+        records.extend(heif_native_sources(inventory,args.output))
         phase = 'cargo-source-checksums'
         records.extend(cargo_sources(records, args.output))
         phase = 'cpython-source-checksum'

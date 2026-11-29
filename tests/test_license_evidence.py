@@ -190,3 +190,18 @@ def test_parallel_duplicate_sources_are_stored_once_without_overwrite(tmp_path):
     assert len(set(paths))==1
     assert (tmp_path/paths[0]).read_bytes()==source
     assert len(list((tmp_path/'sources').rglob('*.tgz')))==1
+
+
+def test_actual_heif_shared_library_hashes_and_prefixed_lgpl_notice_are_retained(tmp_path):
+    library=b'synthetic-native-library-not-executable'
+    native={'format':'life-journal-heif-native-build-v1','libraries':[{'path':'lib/libheif.so.1.23.7','sha256':hashlib.sha256(library).hexdigest()}]}
+    layer=tar_bytes({'opt/heif/lib/libheif.so.1.23.7':library,'opt/heif/share/licenses/libde265/libde265-COPYING':b'Synthetic LGPL library grant\n','opt/heif/share/licenses/libde265/AUTHORS':b'Synthetic Author\n','usr/share/doc/life-journal/heif-build.json':json.dumps(native).encode()})
+    config=json.dumps({'architecture':'amd64','os':'linux'}).encode()
+    manifest=json.dumps([{'Config':'config.json','RepoTags':['synthetic:one'],'Layers':['layer.tar']}]).encode()
+    path=tmp_path/'business.tar';path.write_bytes(tar_bytes({'config.json':config,'manifest.json':manifest,'layer.tar':layer}))
+    output=tmp_path/'evidence';output.mkdir();notices=[]
+    report=review.image_evidence(path,output,notices)
+    assert report['heif_native_libraries']=={'opt/heif/lib/libheif.so.1.23.7':hashlib.sha256(library).hexdigest()}
+    assert report['heif_native_build']==native
+    assert (output/'image/opt/heif/share/licenses/libde265/libde265-COPYING').read_bytes()==b'Synthetic LGPL library grant\n'
+    assert any(p['path']=='image/opt/heif/share/licenses/libde265/libde265-COPYING' for p in notices)

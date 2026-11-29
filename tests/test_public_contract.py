@@ -27,8 +27,33 @@ def test_four_roles_reuse_one_business_image_and_never_pull_implicitly():
     assert services['web']['depends_on']['api']['condition']=='service_healthy'
 
 
+
+def test_product_build_and_runtime_version_constants_are_identical():
+    # Check the actual committed source identities, not a browser fixture. A
+    # stale frontend VERSION otherwise makes real About/build-info diagnostics
+    # report a mismatch even when Vite correctly injected the package version.
+    import ast
+    expected=(ROOT/'VERSION').read_text().strip()
+    assert re.fullmatch(r'\d+\.\d+\.\d+',expected)
+    frontend=(ROOT/'frontend/src/version.ts').read_text()
+    match=re.fullmatch(r"export const VERSION=['\"]([0-9]+\.[0-9]+\.[0-9]+)['\"];?\s*",frontend)
+    assert match,'frontend/src/version.ts must expose its explicit product version'
+    identities={'frontend/src/version.ts':match[1],
+        'frontend/package.json':json.loads((ROOT/'frontend/package.json').read_text())['version']}
+    lock=json.loads((ROOT/'frontend/package-lock.json').read_text())
+    identities['frontend/package-lock.json/version']=lock['version']
+    identities['frontend/package-lock.json/packages/root']=lock['packages']['']['version']
+    for name,variable in [('backend/app/version.py','__version__'),('scripts/release_local.py','TOOL_VERSION')]:
+        tree=ast.parse((ROOT/name).read_text())
+        assignments=[node for node in tree.body if isinstance(node,ast.Assign)
+            and any(isinstance(target,ast.Name) and target.id==variable for target in node.targets)]
+        assert len(assignments)==1,name+' must define one explicit version'
+        identities[name]=ast.literal_eval(assignments[0].value)
+    for name,actual in identities.items():
+        assert actual==expected,name+' differs from VERSION'
+
 def test_candidate_features_and_migrations_are_present():
-    assert (ROOT/'VERSION').read_text().strip()=='5.1.12'
+    assert (ROOT/'VERSION').read_text().strip()=='5.1.13'
     for name in ('backend/app/calendar','backend/app/exchange','backend/app/routers/experiences.py',
                  'backend/app/services/experiences.py','backend/app/routers/photo_albums.py',
                  'backend/app/services/photo_stream.py',
@@ -67,13 +92,18 @@ def test_public_workflow_is_read_only_pinned_and_cannot_publish():
     expected_visual={'browser-preview/'+p for p in ('cards-1440-light.png','cards-375-dark.png','cards-custom-theme.png','editor-menu-320.png','editor-time-form-320.png','geometry.json','browser-results.json')}
     expected_visual.update('ai-browser-preview/'+p for p in ('ai-services-1440-light.png','ai-services-320-dark.png','ai-missing-summary-default-320.png','browser-results.json'))
     expected_visual.update('v512-browser-preview/'+p for p in ('v512-1440-light-full.png','v512-320-dark-full.png','browser-results.json'))
-    assert len(visual_paths)==14 and set(visual_paths)=={'${{ runner.temp }}/'+p for p in expected_visual}
+    expected_visual.update('v513-'+module+'-browser/browser-results.json' for module in ('article','cards','media','navigation'))
+    expected_visual.update({'v513-navigation-browser/19-search-highlight-minimap-1440.png', 'v513-navigation-browser/27-markdown-navigation-1440.png', 'v513-article-browser/01-recording-mode-switch-published-1440.png', 'v513-article-browser/01-create-failure-preserves-draft-1440.png', 'v513-navigation-browser/31-long-travel-50000-200-1440.png', 'v513-article-browser/01-recording-mode-switch-published-390.png', 'v513-navigation-browser/32-navigation-custom-320.png', 'v513-article-browser/01-recording-mode-switch-published-320.png', 'v513-navigation-browser/20-navigation-layout-1440.png', 'v513-navigation-browser/performance.json', 'v513-navigation-browser/23-minimap-drag-1440.png'})
+    expected_visual.update(('v513-media-browser/v513-media-1440-info.png', 'v513-media-browser/v513-media-320-dark-shared.png', 'v513-media-browser/v513-media-1440-history.png', 'v513-media-browser/v513-media-320-dark-trash.png', 'v513-media-browser/v513-media-320-dark-failure.png', 'v513-media-browser/v513-media-1440-draft-preserved.png'))
+    expected_visual.update('v513-cards-browser/'+p for p in ('02-card-paste-1440.png','04-card-upload-failure-320.png','05-08-image-modes-1440.png','08-hidden-cards-320-dark.png','09-image-defaults-1440.png'))
+    expected_visual.update('v513-cards-browser/'+p for p in ('10-lodging-editor-1440.png', '11-lodging-card-1440.png', '12-lodging-card-320.png', '13-same-name-place-choice-1440.png', '14-meal-place-link-1440.png', '15-place-stay-history-1440.png'))
+    assert len(visual_paths)==46 and set(visual_paths)=={'${{ runner.temp }}/'+p for p in expected_visual}
     assert not any('*' in p or '..' in p for p in visual_paths)
     assert all(p.endswith(('.png','.json')) for p in visual_paths)
     assert "steps.package.outputs.delivery_ready == 'true'" in upload['if']
     assert "github.repository == 'inkzcz/life-journal_public'" in upload['if']
     assert "github.workflow == 'Formal versioned delivery'" in upload['if']
-    assert "inputs.release_version == 'v5.1.12'" in upload['if']
+    assert "inputs.release_version == 'v5.1.13'" in upload['if']
     assert upload['with']['retention-days']==1
     paths=upload['with']['path'].splitlines()
     assert len(paths)==10 and all(p.startswith('${{ runner.temp }}/release-assets/') for p in paths)
@@ -83,7 +113,7 @@ def test_public_workflow_is_read_only_pinned_and_cannot_publish():
     steps=data['jobs']['docker-installation']['steps']
     assert next(i for i,s in enumerate(steps) if 'prepare_distribution.py' in s.get('run',''))<steps.index(upload)
     assert '--require-license' in text and '--redact=100' in text
-    assert '--validate-only' in text and 'Released v5.1.11 to v5.1.12' in text
+    assert '--validate-only' in text and 'Released v5.1.12 to v5.1.13' in text
 
 
 def test_formal_release_is_scoped_to_owner_tag_and_isolates_write_token():
@@ -96,7 +126,7 @@ def test_formal_release_is_scoped_to_owner_tag_and_isolates_write_token():
     assert jobs['build']['with']['annotated_tag_sha']=='${{ needs.preflight.outputs.tag_sha }}'
     publish=jobs['publish']
     assert publish['needs']==['preflight','build'] and publish['permissions']=={'contents':'write','actions':'read'}
-    assert "github.ref == 'refs/tags/v5.1.12'" in publish['if']
+    assert "github.ref == 'refs/tags/v5.1.13'" in publish['if']
     assert "github.ref == 'refs/heads/main'" in publish['if'] and "github.event_name == 'workflow_dispatch'" in publish['if']
     assert not any(s.get('uses','').startswith('actions/checkout') for s in publish['steps'])
     for job in jobs.values():
@@ -129,10 +159,11 @@ def test_formal_reusable_workflow_runs_full_source_and_browser_regression():
     text='\n'.join(s.get('run','') for s in source['steps'])
     assert 'Complete exported' not in text or 'pytest' in text
     assert sum('pytest -q tests' in s.get('run','') for s in source['steps'])==2
+    assert all(script in text for script in ('browser_article_v513.py','browser_card_images_v513.py','browser_editor_media_v513.py','browser_navigation_v513.py'))
     assert 'browser_writing_preview.py' in text and 'browser_ai_v512.py' in text and 'browser_v512.py' in text and 'playwright==1.64.0' in text
     steps=data['jobs']['docker-installation']['steps']
     upgrade=next(s for s in steps if 'docker_same_schema_upgrade.py' in s.get('run',''))
-    assert "env.IMAGE_TAG == 'v5.1.12'" in upgrade['if']
+    assert "env.IMAGE_TAG == 'v5.1.13'" in upgrade['if']
     package=next(s for s in steps if s.get('id')=='package')
     assert '--upgrade' in package['run'] and '--validate-only' in package['run']
 
