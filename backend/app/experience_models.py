@@ -25,7 +25,7 @@ class Experience(Base):
     active: Mapped[bool] = mapped_column(Boolean)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
-    __table_args__ = (CheckConstraint("kind IN ('l','f','m','s','g','t')", name='ck_experience_kind'),)
+    __table_args__ = (CheckConstraint("kind IN ('l','f','m','s','g','t','h')", name='ck_experience_kind'),)
 
 from sqlalchemy import ForeignKeyConstraint
 class ExperienceMedia(Base):

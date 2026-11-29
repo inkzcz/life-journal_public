@@ -123,6 +123,7 @@ class CardImageDefaults(StrictModel):
     s:Literal['full','thumbnail','hidden']='full'
     g:Literal['full','thumbnail','hidden']='full'
     t:Literal['full','thumbnail','hidden']='hidden'
+    h:Literal['full','thumbnail','hidden']='full'
 
 class CardImageDefaultsEdit(StrictModel):
     values:CardImageDefaults

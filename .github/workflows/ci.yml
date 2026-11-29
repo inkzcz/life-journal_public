@@ -243,7 +243,7 @@ jobs:
         run: docker pull postgres:17-alpine
       - name: Isolated installation, restart, backup, restore and synthetic upgrade
         run: python tests/docker_installation.py --image-tag "$IMAGE_TAG" --output "$RUNNER_TEMP/installation-report.json"
-      - name: Released v5.1.12 to v5.1.13, synthetic same-schema upgrade only
+      - name: Released v5.1.12 to v5.1.13, qualified 0021 to 0022 migration and isolated restore
         if: env.IMAGE_TAG == 'v5.1.13' || startsWith(env.IMAGE_TAG, 'v5.1.13-candidate.')
         run: |
           mkdir "$RUNNER_TEMP/previous-release"

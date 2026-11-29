@@ -27,7 +27,7 @@ it('legacy missing or unknown values render full without applying changed global
  const value=blankEntry('t');delete value.fields.image_display;expect(imageDisplay(value)).toBe('full');cardImageDefaults.value.values.t='thumbnail';expect(imageDisplay(value)).toBe('full');value.fields.image_display='future-mode';expect(imageDisplay(value)).toBe('full')
 })
 it('new defaults are copied per card, while copies/serialization keep explicit display and unknown fields',()=>{
- expect(blankEntry('t').fields.image_display).toBe('hidden');for(const kind of ['l','f','m','s','g'] as const)expect(blankEntry(kind).fields.image_display).toBe('full')
+ expect(blankEntry('t').fields.image_display).toBe('hidden');for(const kind of ['l','f','m','s','g','h'] as const)expect(blankEntry(kind).fields.image_display).toBe('full')
  cardImageDefaults.value.values.m='thumbnail';const entry=blankEntry('m');entry.name='合成电影';entry.fields.future='保留';cardImageDefaults.value.values.m='hidden';expect(entry.fields.image_display).toBe('thumbnail');expect(readEntry(serializeEntry(entry)+'\n')?.attrs.fields).toEqual(entry.fields)
 })
 it('loads and validates current site defaults without overwriting historical cards and retains safe defaults on failure',async()=>{

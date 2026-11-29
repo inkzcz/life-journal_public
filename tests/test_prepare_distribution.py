@@ -211,9 +211,9 @@ def test_reviewed_lgpl_drill_preserves_source_and_platform_binding(version,candi
 
 def test_513_upgrade_receipt_binds_published_512_and_all_new_compatibility_evidence():
     version='v5.1.13';revision='a'*40
-    report={'synthetic_same_schema_upgrade':'passed','from_version':'5.1.12','to_version':'5.1.13',
+    report={'synthetic_schema_upgrade':'passed','from_version':'5.1.12','to_version':'5.1.13',
         'image_tag':version,'source_commit':revision,'schema_before':'0021_anniversary_calendar',
-        'schema_after':'0021_anniversary_calendar','old_backup_created_and_verified':True,
+        'schema_after':'0022_lodging_cards','old_backup_created_and_verified':True,
         'existing_article_fields_cards_media_itinerary':'preserved','new_default_type_and_travel_toggles':'passed',
         'candidate_restart_persistence':'passed','production_or_nas_accessed':False,
         'old_business_tar_sha256':'f7d7b4614eaac88321ffb1c69eb034b45e68782efcee0acc68fc19c8fffe3c7e'}

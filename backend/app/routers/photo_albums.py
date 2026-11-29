@@ -14,7 +14,7 @@ router=APIRouter(prefix='/api/photos',dependencies=[Depends(current_user)])
 admin=APIRouter(prefix='/api/admin/photo-albums',dependencies=[Depends(require_dynamic_blog)])
 
 @router.get('')
-def photos(page:int=Query(1,ge=1,le=100000),year:int|None=Query(None,ge=1,le=9999),month:int|None=Query(None,ge=1,le=12),record_id:UUID|None=None,place_id:UUID|None=None,kind:Literal['l','f','m','s','g','t']|None=None,album_id:UUID|None=None,db=Depends(db_dep)):
+def photos(page:int=Query(1,ge=1,le=100000),year:int|None=Query(None,ge=1,le=9999),month:int|None=Query(None,ge=1,le=12),record_id:UUID|None=None,place_id:UUID|None=None,kind:Literal['l','f','m','s','g','t','h']|None=None,album_id:UUID|None=None,db=Depends(db_dep)):
     return stream(db,page=page,year=year,month=month,record_id=record_id,place_id=place_id,kind=kind,album_id=album_id)
 
 @router.get('/albums')

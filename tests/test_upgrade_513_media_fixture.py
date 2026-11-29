@@ -53,3 +53,14 @@ def test_actual_upgrade_seed_preserves_current_history_trash_and_stale_media_cat
     assert restored['body']==historical['body'] and restored['status']=='draft'
     assert request('/api/admin/blog/appearance')==appearance
     assert request('/api/blog/typography')==typography
+
+
+def test_upgrade_binding_comparison_preserves_all_content_and_every_other_field():
+    value={'id':str(uuid.uuid4()),'kind':'h','name':'合成住宿','fields':{'review':'原体验'},'media_ids':[str(uuid.uuid4())]}
+    before='原正文\n\n:::lj-entry-v1\n'+json.dumps(value,ensure_ascii=False)+'\n:::\n尾正文'
+    bound={**value,'fields':{**value['fields'],'place_id':str(uuid.uuid4())}}
+    after='原正文\n\n:::lj-entry-v1\n'+json.dumps(bound,ensure_ascii=False)+'\n:::\n尾正文'
+    drill.assert_only_place_bindings_added(before,after)
+    import pytest
+    for changed in (after.replace('尾正文','丢失正文'),after.replace('原体验','覆盖体验'),after.replace(value['media_ids'][0],str(uuid.uuid4()))):
+        with pytest.raises(AssertionError):drill.assert_only_place_bindings_added(before,changed)

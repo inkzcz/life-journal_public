@@ -209,7 +209,7 @@ def sync_record(db, record):
             if not mark.get('place_id') and not bindings.get(marked_places.key(mark,mark['region'])):
                 raise HTTPException(409,{'code':'missing_legacy_place_binding','message':'旧版标记缺少稳定地点绑定；请明确选择原地点 UUID 后再重建，不能按当前同名地点推断身份'})
         places_before=set(db.scalars(select(Place.id)))
-        resolved=marked_places.sync(db,record)
+        resolved=marked_places.sync(db,record,resolve_cards=False)
         if set(db.scalars(select(Place.id)))!=places_before:
             raise HTTPException(409,'缺少可证明的原地点绑定，禁止重建时创建新地点身份')
         plan=db.get(TripPlan,record.id)

@@ -7,7 +7,7 @@ from .places import norm,canonical
 from .markdown_marks import parse,document
 
 KINDS={'l':'地点','f':'餐厅','s':'景点','h':'住宿','t':'交通','c':'咖啡','p':'购物'}
-CATEGORIES={'l':{'','地点','地区','城市','region','city'},'f':{'餐厅','美食','restaurant','food'},'s':{'景点','sight'},'h':{'住宿','酒店','hotel'},'t':{'交通','transport'},'c':{'咖啡','饮品','cafe'},'p':{'购物','shopping'}}
+CATEGORIES={'l':{'','地点','地区','城市','region','city'},'f':{'餐厅','美食','restaurant','food'},'s':{'景点','sight'},'h':{'住宿','酒店','民宿','公寓','青旅','其他','hotel','lodging'},'t':{'交通','transport'},'c':{'咖啡','饮品','cafe'},'p':{'购物','shopping'}}
 
 def find_existing(mark,catalog,aliases,deleted_names,address=''):
     """Read-only half of the existing resolver; shared by save and preview."""
@@ -26,7 +26,10 @@ def document_marks(body):
 def key(mark,region):return hashlib.sha256((mark['kind']+'|'+norm(region)+'|'+norm(mark['name'])+'|'+str(mark.get('place_id') or '')).encode()).hexdigest()
 
 
-def sync(db,record):
+def sync(db,record,*,resolve_cards=True):
+    if resolve_cards:
+        from .card_places import resolve
+        resolve(db,record)
     previous={x.source_key:x.place_id for x in db.scalars(select(RecordMarkedPlace).where(RecordMarkedPlace.record_id==record.id))}
     resolved={};bindings={};cache={};catalog=None;aliases=None;deleted_names=None
     associated=set(db.scalars(select(RecordPlace.place_id).where(RecordPlace.record_id==record.id)))
@@ -59,10 +62,10 @@ def sync(db,record):
             db.add(RecordPlace(record_id=record.id,place_id=p.id,markdown_owned=True));associated.add(p.id);db.flush()
     from .experiences import entries
     for entry in entries(record.body) if record.body_format==2 else []:
-        pid=entry['fields'].get('place_id')
+        pid=entry['fields'].get('place_id') or previous.get('entry:'+entry['id'])
         if pid:
             pid=canonical(db,pid);p=db.get(Place,pid)
-            if not p or not p.active:raise HTTPException(422,'卡片关联地点不存在或已停用')
+            if not p or not p.active and previous.get('entry:'+entry['id'])!=pid:raise HTTPException(422,'卡片关联地点不存在或已停用')
             bindings['entry:'+entry['id']]=pid
             if pid not in associated:
                 if len(associated)>=100:raise HTTPException(422,'单篇最多关联100个地点')

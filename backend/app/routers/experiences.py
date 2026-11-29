@@ -10,12 +10,12 @@ from ..services.blog import readable
 router = APIRouter(prefix='/api/experiences', dependencies=[Depends(current_user)])
 
 @router.get('')
-def listing(kind:Literal['l','f','m','s','g','t'], page:int=Query(1,ge=1,le=100000), transport_type:str=Query('',max_length=100), db=Depends(db_dep)):
+def listing(kind:Literal['l','f','m','s','g','t','h'], page:int=Query(1,ge=1,le=100000), transport_type:str=Query('',max_length=100), db=Depends(db_dep)):
     q=select(Experience,ContentRecord).options(defer(ContentRecord.body),defer(ContentRecord.values)).join(ContentRecord,ContentRecord.id==Experience.record_id).where(Experience.active.is_(True),Experience.kind==kind,ContentRecord.id.in_(readable().with_only_columns(ContentRecord.id)))
     if transport_type:q=q.where(Experience.fields['transport_type'].as_string()==transport_type)
     total=db.scalar(select(func.count()).select_from(q.subquery()))
     # ISO calendar date projection is portable between PostgreSQL and SQLite.
-    day=func.coalesce(func.nullif(Experience.fields['date'].as_string(),''),func.nullif(func.substr(Experience.fields['departure_at'].as_string(),1,10),''),cast(ContentRecord.display_date,String))
+    day=func.coalesce(func.nullif(Experience.fields['check_in'].as_string(),''),func.nullif(Experience.fields['date'].as_string(),''),func.nullif(func.substr(Experience.fields['departure_at'].as_string(),1,10),''),cast(ContentRecord.display_date,String))
     rows=db.execute(q.order_by(day.desc(),Experience.record_id,Experience.position).offset((page-1)*24).limit(24))
     return {'items':[{'id':e.id,'kind':e.kind,'name':e.name,'fields':{k:v for k,v in e.fields.items() if k!='media_ids'},'media_ids':e.fields.get('media_ids',[]),'record_id':r.id,'record_title':r.title,'display_date':r.display_date.isoformat(),'anchor':'entry-'+e.id} for e,r in rows], 'total':total,'page':page,'page_size':24}
 

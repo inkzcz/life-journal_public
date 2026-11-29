@@ -123,6 +123,23 @@ def seed_protected_media_fixture(request,execute_sql,payload,media_items):
     return (shared, history_record, history_current, historic, trash_record, trashed, saved_appearance, typography, stale_record, stale_media)
 
 
+def assert_only_place_bindings_added(before,after):
+    # This is the drill's own top-level three-line fixture format, not a second
+    # application Markdown parser. The host need not install backend/native deps.
+    pattern=re.compile(r'(?m)^:::lj-entry-v1\r?\n([^\r\n]*)\r?\n:::(?=\r?$)')
+    old_matches=list(pattern.finditer(before));new_matches=list(pattern.finditer(after))
+    assert len(old_matches)==len(new_matches)
+    for old_match,new_match in zip(old_matches,new_matches):
+        old=json.loads(old_match[1]);new=json.loads(new_match[1]);expected=dict(new);fields=dict(new['fields'])
+        if old['kind'] in ('l','f','h') and not old['fields'].get('place_id'):
+            assert fields.pop('place_id',None)
+        expected['fields']=fields;assert expected==old
+    def skeleton(body,matches):
+        for match in reversed(matches):body=body[:match.start(1)]+'<CARD-JSON>'+body[match.end(1):]
+        return body
+    assert skeleton(before,old_matches)==skeleton(after,new_matches)
+
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--image-tag',required=True)
@@ -241,7 +258,7 @@ def main():
         assert request('/api/blog/typography')==typography
         assert stale_count(project,env)=='1'
         defaults=request('/api/blog/card-image-defaults')
-        assert defaults=={'values':{'l':'full','f':'full','m':'full','s':'full','g':'full','t':'hidden'},'revision':0}
+        assert defaults=={'values':{'l':'full','f':'full','m':'full','s':'full','g':'full','t':'hidden','h':'full'},'revision':0}
         assert all('image_display' not in item['fields'] for item in cards)
         # Restore an old revision only in this disposable fixture and check its image.
         recovered=request('/api/admin/recovery/history/'+history_record['id']+'/'+str(history_record['revision'])+'/restore',{'expected_revision':history_current['revision'],'confirmation':'恢复为新草稿','scope':'content'})
@@ -252,13 +269,17 @@ def main():
             update={k:v for k,v in payload.items() if k!='type_id'}
             update['expected_revision']=upgraded['revision'];update['article']={'travel_enabled':enabled}
             upgraded=request('/api/admin/content/records/'+original['id'],update,method='PUT')
-            for key in ('body','values','life','connections'):assert upgraded[key]==original[key],key
+            assert_only_place_bindings_added(original['body'],upgraded['body'])
+            for key in ('values','life'):assert upgraded[key]==original[key],key
+            # Automatic place bindings add derived place connections only; media
+            # and record links remain byte/identity equivalent.
+            for key in ('media','links','incoming'):assert upgraded['connections'][key]==original['connections'][key],key
             assert upgraded['article']['travel_enabled'] is enabled
         compose(project,env,'restart');compose(project,env,'up','-d','--pull','never','--wait','--wait-timeout','240')
         request=api(project,env);request('/api/auth/login',{'username':'synthetic-install','password':password})
-        assert request('/api/admin/content/records/'+original['id'])['body']==original['body']
+        assert request('/api/admin/content/records/'+original['id'])['body']==upgraded['body']
         after=compose(project,env,'exec','-T','db','psql','-U','lj_validation','-d','lj_validation','-Atc','SELECT version_num FROM alembic_version').strip()
-        assert after==before
+        assert before=='0021_anniversary_calendar' and after=='0022_lodging_cards'
         upgraded_backup=json.loads(compose(project,env,'exec','--user','10001:10001','-T','maintenance','python','-m','app.backup','create').strip().splitlines()[-1])
         compose(project,env,'exec','--user','10001:10001','-T','maintenance','python','-m','app.backup','verify','--id',upgraded_backup['id'])
         restore_base=private/'restore';restore_base.mkdir()
@@ -278,7 +299,7 @@ def main():
         compose(restore_project,restore_env,'up','-d','--pull','never','--wait','--wait-timeout','240',override=restore_override)
         restored_request=api(restore_project,restore_env)
         restored_request('/api/auth/login',{'username':'synthetic-install','password':password})
-        assert restored_request('/api/admin/content/records/'+original['id'])['body']==original['body']
+        assert restored_request('/api/admin/content/records/'+original['id'])['body']==upgraded['body']
         assert restored_request('/api/admin/content/records/'+shared['id'])==shared
         assert restored_request('/api/admin/recovery/history/'+history_record['id']+'/'+str(history_record['revision']))==historic
         assert restored_request('/api/admin/recovery/trash/'+trash_record['id'])==trashed
@@ -290,7 +311,7 @@ def main():
         assert stale_count(restore_project,restore_env)=='1'
     finally:
         stop_projects(started)
-    report={'image_tag':args.image_tag,'source_commit':source_commit,'synthetic_same_schema_upgrade':'passed','from_version':'5.1.12','to_version':'5.1.13',
+    report={'image_tag':args.image_tag,'source_commit':source_commit,'synthetic_schema_upgrade':'passed','from_version':'5.1.12','to_version':'5.1.13',
         'old_business_tar_sha256':OLD_TAR_SHA256,'schema_before':before,'schema_after':after,
         'old_image_config_digest':expected,'old_image_store_id':old_image_id,
         'old_ai_configuration_and_secret_references':'preserved','old_backup_created_and_verified':True,'existing_article_fields_cards_media_itinerary':'preserved',

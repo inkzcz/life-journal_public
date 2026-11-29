@@ -23,7 +23,7 @@ export function suggestionMatch(context:string){
 // Only a complete command at a text boundary is offered as a new card.
 // Existing place tokens, links, code and email addresses keep their meaning.
 export function cardCommandMatch(context:string){
- const m=/(?:^|[\s，。！？；：、（）])(@([lfmsgt]?))$/u.exec(context)
+ const m=/(?:^|[\s，。！？；：、（）])(@([lfmsgth]?))$/u.exec(context)
  if(!m||/(?:https?:\/\/|www\.|mailto:)[^\s]*$/i.test(context))return null
  const prefix=context.slice(0,context.length-m[1]!.length)
  let codeDelimiter=0;for(const run of prefix.matchAll(/(?<!\\)`+/g)){if(!codeDelimiter)codeDelimiter=run[0].length;else if(codeDelimiter===run[0].length)codeDelimiter=0}

@@ -93,8 +93,9 @@ def private_file(id:UUID,variant:str,db=Depends(db_dep),user=Depends(current_use
                         filename=m.id+'.'+extension if variant=='original' else None)
 
 @admin.get('/places')
-def list_places(page:int=Query(1,ge=1),page_size:int=Query(24,ge=1,le=100),q:str=Query('',max_length=200),db=Depends(db_dep)):
+def list_places(page:int=Query(1,ge=1),page_size:int=Query(24,ge=1,le=100),q:str=Query('',max_length=200),category:str=Query('',max_length=80),db=Depends(db_dep)):
     query=select(Place)
+    if category:query=query.where(Place.category==category)
     if q:query=query.where(or_(*[c.ilike(search(q),escape='\\') for c in [Place.name,Place.city,Place.address,Place.category]]))
     return page_result(db,query,page,page_size,place_data,[Place.updated_at.desc(),Place.id])
 
@@ -105,12 +106,12 @@ def create_place(data:PlaceIn,db=Depends(db_dep)):
 @admin.get('/places/{id}')
 def read_place(id:UUID,db=Depends(db_dep)):
     p=place(db,id)
-    from ..services.places import usages
+    from ..services.places import usages,experience_history
     from ..services.resource_usage import usage_summary
     from ..archive_models import PlaceAlias
     alias=db.get(PlaceAlias,p.id)
     refs=usages(db,p.id)
-    return {**place_data(p),'references':list({u['id']:u for u in refs}.values()),'usages':refs,'usage_counts':usage_summary(refs),'merged_into':alias.target_id if alias else None}
+    return {**place_data(p),'references':list({u['id']:u for u in refs}.values()),'usages':refs,'usage_counts':usage_summary(refs),'merged_into':alias.target_id if alias else None,'experience_history':experience_history(db,p.id)}
 
 @admin.put('/places/{id}')
 def edit_place(id:UUID,data:PlaceEdit,db=Depends(db_dep)):

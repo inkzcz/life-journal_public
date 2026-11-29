@@ -9,18 +9,21 @@ from app.services.experiences import serialize,entries
 
 def setup(client,kind='m'):
     t=write(client,'/types',{'slug':'synthetic-'+uuid.uuid4().hex[:12],'name':'合成文章','fields':[]}).json()
-    e={'id':str(uuid.uuid4()),'kind':kind,'name':'合成卡片','fields':{'description':'保留换行\n原文','historical_extra':'保留的扩展字段'},'media_ids':[]}
+    e={'id':str(uuid.uuid4()),'kind':kind,'name':'合成卡片-'+uuid.uuid4().hex[:10],'fields':{'description':'保留换行\n原文','historical_extra':'保留的扩展字段'},'media_ids':[]}
     if kind=='t':e['fields'].update(transport_type='高铁',departure='重庆',destination='成都',departure_at='2026-11-13T15:43+08:00',arrival_at='2026-11-13T17:36+08:00',departure_zone='Asia/Shanghai',arrival_zone='Asia/Shanghai')
     a=write(client,'/records',(record_payload(t,article={'travel_enabled':False})|{'body_format':2,'body':'前文\n\n'+serialize(e)+'\n\n后文'})).json()
     b=write(client,'/records',(record_payload(t,article={'travel_enabled':True})|{'body_format':2,'body':'目标原文\n'})).json()
-    return a,b,e
+    canonical=entries(a['body'])[0]
+    assert canonical['id']==e['id'] and canonical['media_ids']==e['media_ids']
+    assert all(canonical['fields'].get(k)==v for k,v in e['fields'].items())
+    return a,b,canonical
 
 
 def operation(a,b,e,kind='copy'):
     return {'operation':kind,'target_id':b['id'],'entry_id':e['id'],'request_id':str(uuid.uuid4()),'source_revision':a['revision'],'target_revision':b['revision']}
 
 
-@pytest.mark.parametrize('kind',list('lfmsgt'))
+@pytest.mark.parametrize('kind',list('lfmsgth'))
 @pytest.mark.parametrize('mode',['copy','move'])
 def test_copy_move_preserve_payload_and_original_text_with_idempotent_replay(client,kind,mode):
     a,b,e=setup(client,kind);data=operation(a,b,e,mode)

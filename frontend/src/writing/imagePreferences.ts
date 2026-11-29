@@ -5,7 +5,7 @@ export const imageDisplays=['full','thumbnail','hidden'] as const
 export type ImageDisplay=typeof imageDisplays[number]
 export const imageDisplayNames:Record<ImageDisplay,string>={full:'完整展示',thumbnail:'仅展示缩略图',hidden:'隐藏图片，仅保留查看入口'}
 export type CardImageDefaults=Record<EntryKind,ImageDisplay>
-export function defaultCardImages():CardImageDefaults{return {l:'full',f:'full',m:'full',s:'full',g:'full',t:'hidden'}}
+export function defaultCardImages():CardImageDefaults{return {l:'full',f:'full',m:'full',s:'full',g:'full',t:'hidden',h:'full'}}
 export const cardImageDefaults=ref<{values:CardImageDefaults;revision:number}>({values:defaultCardImages(),revision:0})
 let pending:Promise<boolean>|undefined
 export function imageDisplay(entry:Entry):ImageDisplay{return imageDisplays.includes(entry.fields.image_display as ImageDisplay)?entry.fields.image_display as ImageDisplay:'full'}

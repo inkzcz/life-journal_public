@@ -1,0 +1,70 @@
+"""Transactional, source-authored place identity for location, meal and stay cards.
+
+Called only while the article holds the existing archive writer lock. No GET or
+cancelled dialog creates a place, and shared place facts/history are never edited.
+"""
+import json
+import uuid
+from fastapi import HTTPException
+from sqlalchemy import select
+from ..archive_models import Place,PlaceAlias,ResourceReferenceAudit
+from ..content_models import RecordRevision
+from .places import canonical,norm
+from .experiences import entries,parser
+KINDS={'l':('地点',{'','地点','地区','城市','region','city'}),'f':('餐厅',{'餐厅','美食','restaurant','food'}),'h':('住宿',{'住宿','酒店','民宿','公寓','青旅','其他','hotel','lodging'})}
+
+
+def resolve(db,record):
+    if record.body_format!=2 or record.deleted_at:return
+    relevant=[v for v in entries(record.body,published=record.status=='published') if v['kind'] in KINDS]
+    if not relevant:return
+    prior=db.scalar(select(RecordRevision).where(RecordRevision.record_id==record.id,RecordRevision.number==record.revision-1))
+    old={e['id']:e for e in entries(prior.snapshot.get('body',''))} if prior and prior.snapshot.get('body_format')==2 else {}
+    aliases=set(db.scalars(select(PlaceAlias.source_id)));catalog={}
+    for place in db.scalars(select(Place)):
+        if place.id not in aliases:catalog.setdefault(norm(place.name),[]).append(place)
+    deleted=[r.value for r in db.scalars(select(ResourceReferenceAudit).where(ResourceReferenceAudit.key.like('dp:%')))];changes={}
+    for value in relevant:
+        fields=dict(value['fields']);previous=old.get(value['id']);pid=fields.get('place_id');decision=fields.get('place_resolution','')
+        def conflict(message):
+            candidates=[{key:getattr(p,key) for key in ('id','name','city','region','address','category','active')} for p in catalog.get(norm(value['name']),[])]
+            raise HTTPException(422,{'message':message+'；当前草稿保留，请选择具体地点或明确创建新身份','code':'card-place-identity','entry_id':value['id'],'candidates':candidates[:50]})
+        if any(len(fields.get(key,''))>limit for key,limit in [('country',100),('city',100),('region',100),('address',500),('place_category',100)]):conflict('地点基础信息超过长度限制')
+        if not pid and previous and previous['fields'].get('place_id') and decision!='new':
+            unchanged=value['name']==previous['name'] and all(fields.get(k,'')==previous['fields'].get(k,'') for k in ('city','region','address'))
+            if not unchanged and decision!='selected':conflict('旧卡片身份信息改变，需要明确选择地点')
+            if unchanged:pid=previous['fields']['place_id']
+        if pid:
+            place=db.get(Place,canonical(db,pid))
+            if not place:conflict('关联地点不存在，不会自动复活')
+            if decision=='selected' and (norm(value['name'])!=norm(place.name) or any(fields.get(k) and norm(fields[k])!=norm(getattr(place,k)) for k in ('city','region','address'))):conflict('选择地点后身份信息再次改变，需要重新选择')
+            old_id=previous['fields'].get('place_id') if previous else None
+            if not place.active and (not old_id or canonical(db,old_id)!=place.id):conflict('不能新增停用地点关联')
+            if previous and old_id and canonical(db,old_id)==place.id and decision!='selected':
+                if value['name']!=previous['name'] and norm(value['name'])!=norm(place.name):conflict('名称改变，需要重新确认地点身份')
+                for key in ('city','region','address'):
+                    if fields.get(key,'')!=previous['fields'].get(key,'') and fields.get(key) and norm(fields[key])!=norm(getattr(place,key)):conflict('地址或地区改变，需要重新确认地点身份')
+        else:
+            category,allowed=KINDS[value['kind']];named=[p for p in catalog.get(norm(value['name']),[]) if value['kind']=='l' or norm(p.category) in allowed|{'','地点'}]
+            facts={key:norm(fields.get(key,'')) for key in ('city','region','address') if fields.get(key,'').strip()}
+            possible=[p for p in named if all(norm(getattr(p,k))==v for k,v in facts.items())]
+            if decision!='new':
+                if any(row.get('name')==norm(value['name']) and (not facts.get('city') or not row.get('city') or facts['city']==row['city']) for row in deleted):conflict('同名地点已删除，不会自动复活')
+                if named and not facts:conflict('仅凭名称无法安全匹配地点')
+                if len(possible)>1:conflict('存在同名地点或门店')
+                if possible and not possible[0].active:conflict('匹配地点已停用')
+                if possible and possible[0].address and not facts.get('address'):conflict('门店地址未明确，需要补充或选择地点')
+                if named and not possible and (not facts.get('city') or any(not p.city or norm(p.city)==facts['city'] for p in named)):conflict('同名地点地址冲突')
+            place=possible[0] if possible and decision!='new' else None
+            if place is None:
+                place=Place(id=str(uuid.uuid4()),name=value['name'],category=fields.get('lodging_type','酒店') if value['kind']=='h' else category,country=fields.get('country',''),city=fields.get('city',''),region=fields.get('region',''),address=fields.get('address',''),notes='',active=True,revision=1)
+                db.add(place);db.flush();catalog.setdefault(norm(place.name),[]).append(place)
+        fields['place_id']=place.id;fields.pop('place_resolution',None)
+        if fields!=value['fields']:changes[value['id']]={**value,'fields':fields}
+    if changes:
+        lines=record.body.splitlines(keepends=True)
+        for token in parser().parse(record.body):
+            if token.type!='life_entry' or token.meta['id'] not in changes:continue
+            at=token.map[0]+1;line=lines[at];pad=line[:len(line)-len(line.lstrip())];end='\r\n' if line.endswith('\r\n') else '\n' if line.endswith('\n') else ''
+            lines[at]=pad+json.dumps(changes[token.meta['id']],ensure_ascii=False,separators=(',',':'))+end
+        record.body=''.join(lines);db.flush()

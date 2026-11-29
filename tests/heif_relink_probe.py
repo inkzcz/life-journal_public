@@ -19,7 +19,7 @@ def command(args,**kwargs):
 def main():
     if os.getenv('RUN_LJ_HEIF_RELINK')!='1' or os.getuid()!=0:raise RuntimeError('Explicit disposable source-only test required')
     config=json.loads(Path('/input/heif-sources.json').read_text())
-    command(['apt-get','update']);command(['apt-get','install','-y','--no-install-recommends','g++','cmake','pkg-config'])
+    command(['apt-get','update']);command(['apt-get','install','-y','--no-install-recommends','g++','make','cmake','pkg-config'])
     work=Path('/tmp/heif-relink');work.mkdir();prefix=work/'replacement';prefix.mkdir()
     env=dict(os.environ,PKG_CONFIG_PATH=str(prefix/'lib/pkgconfig'),CMAKE_PREFIX_PATH=str(prefix))
     replacements=[]

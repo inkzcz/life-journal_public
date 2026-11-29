@@ -66,7 +66,7 @@ def main():
             abort(){clearTimeout(this.timer);this.onabort?.()}
           };
           const photos=['11111111-1111-4111-8111-111111111111','22222222-2222-4222-8222-222222222222'];
-          function entry(kind){const value=blankEntry(kind);value.name=kind==='t'?'G8533':entryNames[kind]+' · 合成生活片段';value.fields.review='合成第一行\\n合成第二行';value.media_ids=[...photos];if(kind==='t')Object.assign(value.fields,{departure:'重庆',destination:'成都',departure_station:'沙坪坝',departure_at:'2026-11-13T15:43+08:00',arrival_at:'2026-11-13T17:36+08:00'});return value}
+          function entry(kind){const value=blankEntry(kind);value.name=kind==='t'?'G8533':entryNames[kind]+' · 合成生活片段';value.fields.review='合成第一行\\n合成第二行';value.media_ids=[...photos];if(kind==='h')Object.assign(value.fields,{city:'合成城市',address:'合成街1号',check_in:'2026-12-30',check_out:'2027-01-02',room_type:'合成双床房',rating:'4.5',rating_scale:'5'});if(kind==='t')Object.assign(value.fields,{departure:'重庆',destination:'成都',departure_station:'沙坪坝',departure_at:'2026-11-13T15:43+08:00',arrival_at:'2026-11-13T17:36+08:00'});return value}
           const s=reactive({view:'form',draft:entry('m'),showForm:true,record:'synthetic-card-article',bubbled:0,mode:'full',noImages:false});window.__cards=s;
           s.draft.media_ids=[];window.__setCard=kind=>{s.draft=entry(kind);s.draft.media_ids=[];s.showForm=true;s.view='form'};
           document.getElementById('app').__vue_app__?.unmount();document.getElementById('app').innerHTML='';
@@ -81,7 +81,7 @@ def main():
         def paste(count=1,text=''):
             page.locator('.entry-form input').first.focus()
             return page.evaluate('''async({count,text})=>{const transfer=new DataTransfer();for(let i=0;i<count;i++)transfer.items.add(new File([window.__cardBlob],'synthetic-'+i+'.png',{type:'image/png'}));if(text)transfer.setData('text/plain',text);const event=new ClipboardEvent('paste',{bubbles:true,cancelable:true,clipboardData:transfer});document.activeElement.dispatchEvent(event);return {prevented:event.defaultPrevented}}''',{'count':count,'text':text})
-        for kind in ('l','f','m','s','g','t'):
+        for kind in ('l','f','m','s','g','t','h'):
             page.evaluate('(kind)=>window.__setCard(kind)',kind)
             before=page.evaluate('window.__uploadRequests.length');paste()
             page.wait_for_function('window.__cards.draft.media_ids.length===1')
@@ -109,7 +109,7 @@ def main():
         checks.append('cancelled/unmounted card never receives late upload or modifies article')
         page.evaluate('window.__cards.view="matrix";window.__cards.mode="hidden";window.__imageFetches=[]')
         page.locator('.entry-view-images').first.wait_for();page.wait_for_timeout(150)
-        assert page.locator('.life-entry-card').count()==6
+        assert page.locator('.life-entry-card').count()==7
         assert page.locator('.life-entry-card img').count()==0
         assert page.evaluate('window.__imageFetches.length')==0
         page.locator('.entry-view-images').last.click();page.locator('dialog[open] img').wait_for()
@@ -117,7 +117,7 @@ def main():
         page.locator('dialog[open]').get_by_role('button',name='下一张',exact=True).click()
         page.wait_for_function('window.__imageFetches.length===2')
         page.locator('dialog[open]').get_by_role('button',name='关闭图片',exact=True).click()
-        checks.append('six hidden cards load no images until explicit lightbox; ordered two-photo lightbox')
+        checks.append('seven hidden cards load no images until explicit lightbox; ordered two-photo lightbox')
         for width in (1440,320):
             page.set_viewport_size({'width':width,'height':1100})
             for theme in ('light','dark','custom'):
@@ -127,9 +127,9 @@ def main():
                     assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),(width,theme,mode)
                     for card in page.locator('.life-entry-card').all():assert card.evaluate('el=>el.scrollWidth<=el.clientWidth+1'),(width,theme,mode)
                     if mode=='hidden':assert page.locator('.life-entry-card img').count()==0
-                    if mode=='thumbnail':assert page.locator('.inline-media-thumbnail figure').count()==12
-                    if mode=='legacy':assert page.locator('[data-image-display="full"]').count()==6
-                    checks.append(f'{width}px {theme} {mode}: six real card layouts, no overflow')
+                    if mode=='thumbnail':assert page.locator('.inline-media-thumbnail figure').count()==14
+                    if mode=='legacy':assert page.locator('[data-image-display="full"]').count()==7
+                    checks.append(f'{width}px {theme} {mode}: seven real card layouts, no overflow')
                     if (width,theme,mode)==(1440,'light','thumbnail'):page.screenshot(path=str(args.output/'05-08-image-modes-1440.png'),full_page=True)
                     if (width,theme,mode)==(320,'dark','hidden'):page.screenshot(path=str(args.output/'08-hidden-cards-320-dark.png'),full_page=True)
         page.evaluate('window.__cards.noImages=true;window.__cards.mode="hidden"')
@@ -144,7 +144,7 @@ def main():
         page.get_by_role('button',name='保存卡片图片默认值',exact=True).click()
         page.wait_for_function('window.__defaultWrites.length===1')
         page.screenshot(path=str(args.output/'09-image-defaults-1440.png'),full_page=True)
-        checks.append('six independent SiteConfig defaults: transport hidden initially, explicit CAS save')
+        checks.append('seven independent SiteConfig defaults: transport hidden initially, explicit CAS save')
         assert not page.evaluate('window.__unexpectedCardApi'),page.evaluate('window.__unexpectedCardApi')
         assert not blocked,blocked
         assert not errors,errors

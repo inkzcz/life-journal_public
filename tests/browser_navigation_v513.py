@@ -11,10 +11,10 @@ from urllib.parse import urlsplit
 
 def fixture(chars, count):
     chunks, hidden_ids = [], []
-    kinds = 'lfmsgt'
+    kinds = 'lfmsgth'
     paragraph = ('成都 合成旅行段落；只使用虚构测试内容。英文 SEARCH 同段成都。' * 40)
     for i in range(count):
-        kind = kinds[i % 6]
+        kind = kinds[i % len(kinds)]
         image_id = f'41000000-0000-4000-8000-{i+1:012x}'
         fields = {'description': '合成卡片备注 成都 SEARCH', 'review': '合成评价，不含真实生活信息'}
         media_id = image_id

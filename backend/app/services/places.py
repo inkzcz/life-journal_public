@@ -146,3 +146,36 @@ def unbound_marker_references(db,p):
         s=revision.snapshot
         if mentions(s.get('body',''),{b['source_key']:b['place_id'] for b in s.get('marked_places',[])}):result.append({'id':revision.record_id,'title':s.get('title','历史文章'),'revision':revision.number,'kind':'历史原文标记'})
     return result
+
+
+def experience_history(db,id):
+    """Current source cards only; stale indexes, trash and revisions never count."""
+    from datetime import date
+    from decimal import Decimal,DecimalException
+    from ..experience_models import Experience
+    from .experiences import entries
+    groups={'l':'visits','f':'meals','h':'stays'};result={g:[] for g in groups.values()};scores={};total_nights=0
+    ids=set(db.scalars(select(RecordMarkedPlace.record_id).where(RecordMarkedPlace.place_id==id)))
+    for row in db.scalars(select(Experience).where(Experience.active.is_(True))):
+        if row.kind in groups and row.fields.get('place_id') and canonical(db,row.fields['place_id'])==id:ids.add(row.record_id)
+    for rid in sorted(ids):
+        record=db.get(ContentRecord,rid)
+        if not record or record.deleted_at or record.body_format!=2:continue
+        bindings={b.source_key:b.place_id for b in db.scalars(select(RecordMarkedPlace).where(RecordMarkedPlace.record_id==rid))}
+        try:source=entries(record.body)
+        except HTTPException:continue
+        for entry in source:
+            kind=entry['kind'];fields=entry['fields'];pid=fields.get('place_id') or bindings.get('entry:'+entry['id'])
+            if kind not in groups or not pid or canonical(db,pid)!=id:continue
+            row={'entry_id':entry['id'],'record_id':rid,'article_title':record.title,'name':entry['name'],'fields':fields,'article_date':record.display_date.isoformat(),'status':record.status}
+            if kind=='h':
+                start=date.fromisoformat(fields['check_in']) if fields.get('check_in') else None;end=date.fromisoformat(fields['check_out']) if fields.get('check_out') else None
+                row['nights']=(end-start).days if start and end and end>=start else None
+                if row['nights'] is not None:total_nights+=row['nights']
+                try:
+                    rating=Decimal(fields.get('rating',''));scale=Decimal(fields.get('rating_scale',''))
+                    if rating.is_finite() and scale.is_finite() and 0<scale<=10000 and 0<=rating<=scale:scores.setdefault(str(scale.normalize()),[]).append(rating)
+                except DecimalException:pass
+            result[groups[kind]].append(row)
+    for rows in result.values():rows.sort(key=lambda r:(r['fields'].get('check_in') or r['fields'].get('date') or r['article_date'],r['record_id'],r['entry_id']),reverse=True)
+    return {**result,'stay_count':len(result['stays']),'total_nights':total_nights,'rating_groups':[{'scale':scale,'count':len(values),'average':str((sum(values)/len(values)).quantize(Decimal('.01')))} for scale,values in sorted(scores.items())]}

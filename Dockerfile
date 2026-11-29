@@ -52,7 +52,7 @@ RUN --mount=type=secret,id=build_ca \
       printf 'Acquire::https::CaInfo "/run/secrets/build_ca";\n' > /etc/apt/apt.conf.d/99build-ca; fi; \
     apt-get update; \
     libpq_version="$(dpkg-query -W -f='${Version}' libpq5)"; \
-    apt-get install -y --no-install-recommends gcc g++ cmake pkg-config libc6-dev "libpq-dev=$libpq_version"; \
+    apt-get install -y --no-install-recommends gcc g++ make cmake pkg-config libc6-dev "libpq-dev=$libpq_version"; \
     python /tmp/heif-tools/build_heif_native.py --sources /tmp/heif-tools/heif-sources.json --work /tmp/heif-native-build --prefix /opt/heif; \
     export CC=gcc CXX=g++ LIBHEIF_ROOT=/opt/heif PKG_CONFIG_PATH=/opt/heif/lib/pkgconfig LD_LIBRARY_PATH=/opt/heif/lib; \
     pip install --no-cache-dir --no-binary=psycopg-c,pillow-heif --report=/python-install-report.json -c constraints-release.txt -r requirements.txt; \

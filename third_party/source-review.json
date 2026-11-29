@@ -336,7 +336,7 @@
         "P017",
         "V513001"
       ],
-      "sha256_canonical": "0e26358b6272c6ce2780cb7dec6ad11c840ae37d8546212b59cba549ec81607e"
+      "sha256_canonical": "d62d2a04bd4096589795b7716b9ac1b49c9cfb517fb62f9a7242a8db77b9c08e"
     },
     {
       "path": ".github/workflows/release.yml",
@@ -411,7 +411,7 @@
         "P004",
         "V513001"
       ],
-      "sha256_canonical": "6bd61e9be331bb766e0ed314716bbf0ee3e03e2daac5aac5b09e95ac062134ba"
+      "sha256_canonical": "f9394aecd94f81a9220cfad6d53371d30c868d184cc80f536e4d0e10a1a782d2"
     },
     {
       "path": "LICENSE",
@@ -717,6 +717,14 @@
       "sha256_canonical": "16f0a49c97bdf5793c303450c21626dcaa5663d4303f04a30e8113b68b9b142b"
     },
     {
+      "path": "backend/alembic/versions/0022_lodging_cards.py",
+      "classification": "owner-declared-project-material",
+      "evidence": [
+        "V513001"
+      ],
+      "sha256_canonical": "921d02c26d7a7fe7fc6612f2ba986938e46568f170b822b46567217da9942159"
+    },
+    {
       "path": "backend/app/__init__.py",
       "classification": "owner-declared-project-material",
       "evidence": [
@@ -768,9 +776,10 @@
       "path": "backend/app/auto_migrate.py",
       "classification": "owner-declared-project-material",
       "evidence": [
-        "J001"
+        "J001",
+        "V513001"
       ],
-      "sha256_canonical": "283fb3822d7043ef426f5519bf742790684c6d1786b2d2e2ecef5d072ccf531e"
+      "sha256_canonical": "d4bd4da59c080eff56961fa12f06b414aa357a7e68e986c2891894fb608b8cf5"
     },
     {
       "path": "backend/app/backup.py",
@@ -797,7 +806,7 @@
         "P017",
         "V513001"
       ],
-      "sha256_canonical": "86edc8b80ab61cb787e7a28daa123895a4d05320b98720cda860e3dbf13f7812"
+      "sha256_canonical": "b0fd6372af8511fa54971c4c291fe2137ce2193728c4f26b0e2338f433ed8917"
     },
     {
       "path": "backend/app/build_info.py",
@@ -1083,9 +1092,10 @@
       "path": "backend/app/experience_models.py",
       "classification": "owner-declared-project-material",
       "evidence": [
-        "J001"
+        "J001",
+        "V513001"
       ],
-      "sha256_canonical": "7bea4d24bc6f68e9d408c2183a61514cabb726a9aebe96cc56d203284de283db"
+      "sha256_canonical": "1136f9c3d93f65c4e1f994158c8717ccaca51dfebd65b6cf40a390bbe8a9c979"
     },
     {
       "path": "backend/app/legacy_schema.py",
@@ -1163,9 +1173,10 @@
       "path": "backend/app/migrations.py",
       "classification": "owner-declared-project-material",
       "evidence": [
-        "J001"
+        "J001",
+        "V513001"
       ],
-      "sha256_canonical": "fbaebe090a465cc2c329b780df457024c0a779d012d81008eb80e6b1c925e672"
+      "sha256_canonical": "09e76b024684a000effad7e8dced30afd0db467a0ae31716102dbde8ca72967d"
     },
     {
       "path": "backend/app/models.py",
@@ -1236,7 +1247,7 @@
         "P017",
         "V513001"
       ],
-      "sha256_canonical": "bfa27396f6f1f4a3fd3390884f82c0f10b9b90fb89f77c606905bcfa2f95f1f5"
+      "sha256_canonical": "f4fad547da4f3a10c5b29f0a2c41331b01e2dc2a7e3ac90c69079cde4ddd523c"
     },
     {
       "path": "backend/app/routers/auth.py",
@@ -1291,9 +1302,10 @@
       "classification": "owner-declared-project-material",
       "evidence": [
         "J001",
-        "P008"
+        "P008",
+        "V513001"
       ],
-      "sha256_canonical": "ad36c3696abe3c67b8b728c17a2fa782cd6e60ce98f85071225f15793363c5e5"
+      "sha256_canonical": "a5cc5cb4b3e17aac8c3e3ae6b8e77392680b58e25f819dad6549c1539b9382cb"
     },
     {
       "path": "backend/app/routers/folders.py",
@@ -1349,9 +1361,10 @@
       "path": "backend/app/routers/photo_albums.py",
       "classification": "owner-declared-project-material",
       "evidence": [
-        "J001"
+        "J001",
+        "V513001"
       ],
-      "sha256_canonical": "c1773c2edb6a2b4fd79677c80820a33ebb45167ba2c09f9f13416da542eefe82"
+      "sha256_canonical": "6a828cfaecf4e769fa7c2156937a2148993f88e5dfcad0d21a96e50374e92b5a"
     },
     {
       "path": "backend/app/routers/places.py",
@@ -1438,6 +1451,14 @@
       "sha256_canonical": "7726437a6e1e8735e3a0090c046faa3718425fe389900226e2172370bcf3e0ec"
     },
     {
+      "path": "backend/app/services/card_places.py",
+      "classification": "owner-declared-project-material",
+      "evidence": [
+        "V513001"
+      ],
+      "sha256_canonical": "54c9b48415a39822f0d1fe5c5220381436bef43d03800aa18f81507256f2a17e"
+    },
+    {
       "path": "backend/app/services/content.py",
       "classification": "owner-declared-project-material",
       "evidence": [
@@ -1462,9 +1483,10 @@
         "J001",
         "P008",
         "P009",
-        "P017"
+        "P017",
+        "V513001"
       ],
-      "sha256_canonical": "2c468d29a6ec1034f9667e59c18f309923327705374674557889fd16834557cc"
+      "sha256_canonical": "b17eb531d1c054c52946f426277d83a11590e4d242b683764df338ab9e2db656"
     },
     {
       "path": "backend/app/services/folders.py",
@@ -1478,9 +1500,10 @@
       "path": "backend/app/services/food.py",
       "classification": "owner-declared-project-material",
       "evidence": [
-        "J001"
+        "J001",
+        "V513001"
       ],
-      "sha256_canonical": "017ded33715ae73a194e82983531613ec2b75249f2e483ae5022c455c0142ac3"
+      "sha256_canonical": "799f77e05121a6a35e6b177f290895bd47de9db925a0fee8606580ab6bccd8e2"
     },
     {
       "path": "backend/app/services/image_colour.py",
@@ -1535,9 +1558,10 @@
       "path": "backend/app/services/index_lifecycle.py",
       "classification": "project-original-source",
       "evidence": [
-        "P017"
+        "P017",
+        "V513001"
       ],
-      "sha256_canonical": "0896ef40b9a1d8253f05eba2cdb677f31b97eb68a6b553361f5781feb6d37c3e"
+      "sha256_canonical": "4aa848db7bb78d0be49e0626d54ab4511899dab70b594448046e238b40b3d332"
     },
     {
       "path": "backend/app/services/itinerary.py",
@@ -1592,9 +1616,10 @@
       "path": "backend/app/services/marked_places.py",
       "classification": "owner-declared-project-material",
       "evidence": [
-        "J001"
+        "J001",
+        "V513001"
       ],
-      "sha256_canonical": "9f34404bd398bbbde8569369bade25788749a7661632d9e9c383c578abd0c804"
+      "sha256_canonical": "37722552aea7a5cef86dc2c4c012e045cc11cc94c443ac6d39398b00428ab95a"
     },
     {
       "path": "backend/app/services/media_recovery.py",
@@ -1625,9 +1650,10 @@
       "classification": "owner-declared-project-material",
       "evidence": [
         "J001",
-        "P017"
+        "P017",
+        "V513001"
       ],
-      "sha256_canonical": "83624a68be0cc7314b703ac536dc76a98100e78a37b8f37c7f4141da67281828"
+      "sha256_canonical": "0b41abcbbecd3db3f53dc1deb76d1f26dd8f18c6862016da1ec5fd9a5cf8ec8a"
     },
     {
       "path": "backend/app/services/record_mode.py",
@@ -1901,7 +1927,15 @@
       "evidence": [
         "V513001"
       ],
-      "sha256_canonical": "f09c0e106da6374f050131b673d921da8fe96597a6f6e6a52fcd6c49e8ff4743"
+      "sha256_canonical": "0e6a43a70de3169eba81622082fd9c1578a02ee9fa30df3a8b24078e9658c4b5"
+    },
+    {
+      "path": "docs/development/v5.1.13/lodging-migration-qualification.json",
+      "classification": "owner-declared-project-material",
+      "evidence": [
+        "V513001"
+      ],
+      "sha256_canonical": "b42c8cd6387af566fddf9dc6c9e696abba5611947ac8203fb6204b19858c061b"
     },
     {
       "path": "docs/editor-v5.1.13.md",
@@ -1973,6 +2007,14 @@
         "P001"
       ],
       "sha256_canonical": "cfd5d7b4634e8c87d08005975543b80f316a5e96b098fde7e5a6866a6949c63f"
+    },
+    {
+      "path": "docs/lodging-cards.md",
+      "classification": "owner-declared-project-material",
+      "evidence": [
+        "V513001"
+      ],
+      "sha256_canonical": "c44581385bd2d51eb901e9a3656636bc5d583adcca148fbcffb157a76389af03"
     },
     {
       "path": "docs/open-source.md",
@@ -2081,7 +2123,7 @@
         "P017",
         "V513001"
       ],
-      "sha256_canonical": "6f6b1d3007490816bf218c1fa39ac1d8b04113e60cac33619a41978f4604508b"
+      "sha256_canonical": "5f79aed0491e94dbb91e1156f51c2eaec5020e7a75831c68e9d66ca1da708320"
     },
     {
       "path": "docs/v5.1.10-validation.md",
@@ -2434,6 +2476,14 @@
       "sha256_canonical": "499bd780afe5f7b5cfb887247c82f6defeb30df807b44c58dcb34c106cde0b86"
     },
     {
+      "path": "frontend/src/admin/PlaceExperiences.vue",
+      "classification": "owner-declared-project-material",
+      "evidence": [
+        "V513001"
+      ],
+      "sha256_canonical": "28df65e0b127aa72022a55bf9ba8d3f410594f2310cb0af56d0c6f1cf776b76c"
+    },
+    {
       "path": "frontend/src/admin/PlaceForm.vue",
       "classification": "owner-declared-project-material",
       "evidence": [
@@ -2465,7 +2515,7 @@
         "P017",
         "V513001"
       ],
-      "sha256_canonical": "80f2248168e728c6cfdfbdc547c5913c687199242b9b2cf1e4bdf3984cc021cf"
+      "sha256_canonical": "380fa0ff53f3d404551f94be7ba719f4aa12319f3d231db6527b4b035208840e"
     },
     {
       "path": "frontend/src/admin/ResourceReferences.test.ts",
@@ -2496,9 +2546,10 @@
       "classification": "owner-declared-project-material",
       "evidence": [
         "J001",
-        "P017"
+        "P017",
+        "V513001"
       ],
-      "sha256_canonical": "098de2739329a3c48f9a3dd412e23c81e6d30e11cd502f2b49e4fee93e7553bf"
+      "sha256_canonical": "86d56dbe2ce67c81675752795311f0c4199553ea73c6ec0f51aca0b7d8ae4db2"
     },
     {
       "path": "frontend/src/admin/mediaRequests.ts",
@@ -2734,9 +2785,10 @@
       "path": "frontend/src/blog/router.ts",
       "classification": "owner-declared-project-material",
       "evidence": [
-        "J001"
+        "J001",
+        "V513001"
       ],
-      "sha256_canonical": "a7e244fe6b2302d25ebe7bc97140f6d08cceec4553d64d1bf8de468f33ffe396"
+      "sha256_canonical": "d424134304f3c2b1b201ef1d51ba11d81f8e0574e8b25abc4e42f67b867edf11"
     },
     {
       "path": "frontend/src/blog/siteText.ts",
@@ -3325,9 +3377,10 @@
       "path": "frontend/src/reading/entrySummary.ts",
       "classification": "project-original-source",
       "evidence": [
-        "P017"
+        "P017",
+        "V513001"
       ],
-      "sha256_canonical": "eb08f1480184c9dcc8f34748c6a3179092dffa8da656c13f91986478be987faf"
+      "sha256_canonical": "68d4a76742987cc4f73dd674e0543e44ef096c3ca85ab216c17ab0fd453a0b18"
     },
     {
       "path": "frontend/src/reading/markdown.ts",
@@ -3717,7 +3770,7 @@
       "evidence": [
         "V513001"
       ],
-      "sha256_canonical": "34e91ec55e79e2537254166f6994a0e39de48bf5df30c483cdc74f3c0d9e11a2"
+      "sha256_canonical": "34226ca8a4b719f606fd787233d51cd7763f680a77f236b48cc42f6e8fb1d072"
     },
     {
       "path": "frontend/src/writing/CardImagePaste.test.ts",
@@ -3731,9 +3784,10 @@
       "path": "frontend/src/writing/CardInsertion.test.ts",
       "classification": "project-original-source",
       "evidence": [
-        "P017"
+        "P017",
+        "V513001"
       ],
-      "sha256_canonical": "7210b1e6a10e5604090e2c51183c7cac59e5877f3e53c8f5c66ae4df9eadfb26"
+      "sha256_canonical": "f5bc4b82938a97c302efdc97f790093504b35a71105e4b0a264a1a7e754789fa"
     },
     {
       "path": "frontend/src/writing/DraftsPage.vue",
@@ -3809,7 +3863,7 @@
         "P010",
         "V513001"
       ],
-      "sha256_canonical": "9010426d86be8645fc33579bf35b535c57a820aa936bb98a27ae265e3a59259a"
+      "sha256_canonical": "4d994ebd1aa2c94bc8b43fb83827a0faf3628b237ae889a10f24fda5027c94f6"
     },
     {
       "path": "frontend/src/writing/EntryDraftGuard.test.ts",
@@ -3840,7 +3894,7 @@
         "P017",
         "V513001"
       ],
-      "sha256_canonical": "e48b2acab8d21049dd0a01cec618ec4a478f462f406d86bce37192aad726d198"
+      "sha256_canonical": "52ce7f55f4c1a8b253cf043319b41ac73f9c3ba33f69e1db0c1346db67d4e8f3"
     },
     {
       "path": "frontend/src/writing/EntryNode.vue",
@@ -3890,6 +3944,14 @@
         "J005"
       ],
       "sha256_canonical": "69f6debf33c574b0a2e907945edbfcca89feceff7d09019e2db5c6f089101e0d"
+    },
+    {
+      "path": "frontend/src/writing/Lodging.test.ts",
+      "classification": "owner-declared-project-material",
+      "evidence": [
+        "V513001"
+      ],
+      "sha256_canonical": "e72f6f5f607922d75dd676fb4241824331f5662ef81b307557ef3d8eee64c557"
     },
     {
       "path": "frontend/src/writing/MarkdownWorkflow.test.ts",
@@ -4078,6 +4140,14 @@
       "sha256_canonical": "e698f366f2157a1d0527bae3429f960e34cd8274ee7e71006e09b320bedb282d"
     },
     {
+      "path": "frontend/src/writing/cards/LodgingCard.vue",
+      "classification": "owner-declared-project-material",
+      "evidence": [
+        "V513001"
+      ],
+      "sha256_canonical": "e5621cabc8f42b83307d64509fe06f7cfc6d39e738fd68e1239669887b1546df"
+    },
+    {
       "path": "frontend/src/writing/cards/MovieCard.vue",
       "classification": "project-original-source",
       "evidence": [
@@ -4115,16 +4185,17 @@
         "P017",
         "V513001"
       ],
-      "sha256_canonical": "02b2c34447eb02f677ddd77c5ed416b106745af5d3ef36c5c399a95db0f9798c"
+      "sha256_canonical": "9ac3984f06b0661e7a9cd09aaf459362b3873ce94806f0a4c6110fc60f59bef6"
     },
     {
       "path": "frontend/src/writing/caret.ts",
       "classification": "project-api-or-standard-algorithm-adapter",
       "evidence": [
         "J004",
-        "P017"
+        "P017",
+        "V513001"
       ],
-      "sha256_canonical": "59754adaa3aa4fd1574ba596835c203cf0230c6aa6061975ef8f70ff74ab501c"
+      "sha256_canonical": "2d532e599ebc76b0f8b9b133ac14f5cb99aa072b1b496c4c686dc39a14c3c7e1"
     },
     {
       "path": "frontend/src/writing/draftMedia.test.ts",
@@ -4167,7 +4238,7 @@
         "P017",
         "V513001"
       ],
-      "sha256_canonical": "3e3843d109bf67b259d7eabbd3096188821af1b9184a335a4b2a40b3b9e43318"
+      "sha256_canonical": "2e41469cc77eadf9dbec36c64715963d4e0a0eada6f55f723b34d300ee84512f"
     },
     {
       "path": "frontend/src/writing/entryDocument.test.ts",
@@ -4236,7 +4307,15 @@
       "evidence": [
         "V513001"
       ],
-      "sha256_canonical": "fcbc45f8952512417fdcf349beccfa5b8e05a5f1684bd1f1c8bf156e18e3abb6"
+      "sha256_canonical": "247c6fff9ce3ccb9b48d714d2ca5ce63e859cf72dbc75e725aa2656365f1f9a3"
+    },
+    {
+      "path": "frontend/src/writing/lodging.ts",
+      "classification": "owner-declared-project-material",
+      "evidence": [
+        "V513001"
+      ],
+      "sha256_canonical": "2d84df2d114ced85639f2a1ac3c7eb183e9d348540a0738475cf19cbbe7272fb"
     },
     {
       "path": "frontend/src/writing/mediaInsertion.test.ts",
@@ -4467,7 +4546,7 @@
       "evidence": [
         "V513001"
       ],
-      "sha256_canonical": "1399666aa7cee12bb640fcbe83bf529569394648db0955ea9527cf105a2cdea9"
+      "sha256_canonical": "57f71813b5658dfd0c4a03f3acf99bf3575716967af136404036dce386574568"
     },
     {
       "path": "licensing/GPL-3.0.txt",
@@ -4661,7 +4740,7 @@
         "P017",
         "V513001"
       ],
-      "sha256_canonical": "308be1a6cc5f6acbba6941324064c4a29215632f5de3890d6dcec7312a5396e7"
+      "sha256_canonical": "bcad77de320fec4c2002a44b805e3fc017a92f55a92ba573c472192e6713a6f9"
     },
     {
       "path": "scripts/release-local.cmd",
@@ -4858,7 +4937,7 @@
       "evidence": [
         "V513001"
       ],
-      "sha256_canonical": "5077c21ed0f8106f2638bcfb3d57436c8c0722ed8338942987ae52658040ba0c"
+      "sha256_canonical": "776e3a0f524651f6529b87c6d082294f67fcf253c0bd50f1ed0dcc9723316301"
     },
     {
       "path": "tests/browser_editor_media_v513.py",
@@ -4874,7 +4953,7 @@
       "evidence": [
         "V513001"
       ],
-      "sha256_canonical": "ef7cfbf40c90e3a21661ad3df9ecb793f0ad76ec3869b074dc44d7ece81afd43"
+      "sha256_canonical": "3ecd58de97ab4b4d084584492b85f3ea0937619ff24553496738b80a01b8908e"
     },
     {
       "path": "tests/browser_v512.py",
@@ -4946,7 +5025,7 @@
         "P017",
         "V513001"
       ],
-      "sha256_canonical": "6d7ec10cfce520613a4925dea90ee2850452ccc6bc76b435c4e248a5b457a16b"
+      "sha256_canonical": "9b29773e9660a161bbed5a94c5acd0a6fed8a2405040503a23c2b69e1e950e54"
     },
     {
       "path": "tests/exchange_process_probe.py",
@@ -4970,7 +5049,7 @@
       "evidence": [
         "V513001"
       ],
-      "sha256_canonical": "af0686e61a476a5c0e246bee0ff7566ae6fae3d4de2fb631721938459a2a87d7"
+      "sha256_canonical": "17990f8b47f4051e21f6e8e13a884517237b9de76fa231acce0cc911a0cabdc9"
     },
     {
       "path": "tests/heif_samples.py",
@@ -5037,12 +5116,28 @@
       "sha256_canonical": "cc502110ee6c474c4c8d723fdfb9e8e0cbe264a063d068429fd8b821355395f1"
     },
     {
+      "path": "tests/lodging_migration_fixture.py",
+      "classification": "owner-declared-project-material",
+      "evidence": [
+        "V513001"
+      ],
+      "sha256_canonical": "0d34e14f39fefc0aa899e880749c1353e947ed8fe8b54acf7da61e710178c8de"
+    },
+    {
       "path": "tests/pillow_relink_probe.py",
       "classification": "project-original-formal-release-engineering",
       "evidence": [
         "P004"
       ],
       "sha256_canonical": "1b1b5ba443392deb01cd8e3db11eb730a7a16039e8ca444d4bec0909f569c519"
+    },
+    {
+      "path": "tests/qualify_lodging_migration.py",
+      "classification": "owner-declared-project-material",
+      "evidence": [
+        "V513001"
+      ],
+      "sha256_canonical": "29d77315115d292a8691fd18c3a1b4dff42161110d4ce032d2e17821da16bdab"
     },
     {
       "path": "tests/synthetic_upgrade_probe.py",
@@ -5173,7 +5268,7 @@
       "evidence": [
         "V513001"
       ],
-      "sha256_canonical": "7b2cd68c07d5cf5b69cd49a56229d068f7e0106a7a77b376a1844956a7b93a50"
+      "sha256_canonical": "87781c85b9e8cad745afbb7d93ee978c9519f5b285d56390149a25011268c0a6"
     },
     {
       "path": "tests/test_command_errors.py",
@@ -5278,9 +5373,10 @@
       "classification": "project-original-source",
       "evidence": [
         "P008",
-        "P009"
+        "P009",
+        "V513001"
       ],
-      "sha256_canonical": "34036b9c639d0a344e59832f807d196a598059797bb4200b15159adccb6096d2"
+      "sha256_canonical": "2083298351c77e28d326a508c0f3c49409b23833292ccb6a02cd09ea1b3334d3"
     },
     {
       "path": "tests/test_exchange_assemble.py",
@@ -5496,6 +5592,14 @@
       "sha256_canonical": "9ca1242d33efdeb35bb57d4b58ac9a5ecaa9de5132993865ac31e778122cd0c2"
     },
     {
+      "path": "tests/test_lodging_places.py",
+      "classification": "owner-declared-project-material",
+      "evidence": [
+        "V513001"
+      ],
+      "sha256_canonical": "ce1704608fc021fc2c6cf414f8e7e6aab2eda66ad03ff88f3770f61dfdc7017f"
+    },
+    {
       "path": "tests/test_mark_consistency.py",
       "classification": "project-synthetic-tests-or-examples",
       "evidence": [
@@ -5539,9 +5643,10 @@
       "path": "tests/test_migrations.py",
       "classification": "project-synthetic-tests-or-examples",
       "evidence": [
-        "J005"
+        "J005",
+        "V513001"
       ],
-      "sha256_canonical": "f6a55074b5582a105a13bb26d41b39724efeecb452d17aba9fd544c8c8efa755"
+      "sha256_canonical": "bd5b3b3e4cf33c19abcfecba9d3ee93631dfdc2974068b42d50f706df629c77e"
     },
     {
       "path": "tests/test_nas_internal_network.py",
@@ -5617,7 +5722,7 @@
         "P017",
         "V513001"
       ],
-      "sha256_canonical": "6b895606bc71054faa70ed9c5ba03157d33eb5b7d02907251be5ba086ed99fb6"
+      "sha256_canonical": "172ff45fc82030408f03b1e0fd7ef3564499a9952800b1eb5380d94acfc7f953"
     },
     {
       "path": "tests/test_product_version.py",
@@ -5837,7 +5942,7 @@
       "evidence": [
         "V513001"
       ],
-      "sha256_canonical": "cbabfa5f8f96f6eb745acb1c353cf2cc3f668c34c04242e9eed501a34440fa9b"
+      "sha256_canonical": "cce13166e5d190e010ac5931d61798f42cd090c947afce96bbf5266b226039bb"
     },
     {
       "path": "tests/test_v5_business.py",

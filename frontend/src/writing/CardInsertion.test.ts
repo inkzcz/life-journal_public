@@ -28,7 +28,7 @@ async function save(name='合成卡片'){
 }
 it.each(['me@m','a@f','https://example.test/@m','@mail','` @m','`` @m','`` 有 ` 内嵌 @m','<span data-x @m','[标签 @m','[标签](https://test/ @m','\\@m','**正文 @m','*正文 @m','@l[名称]','@f 名称'])('keeps non-command text inert: %s',text=>expect(cardCommandMatch(text)).toBeNull())
 it.each(['@m','文字 @f','**已结束** @g','* 已有列表 @s','``已结束`` @t'])('offers a complete command outside closed markup: %s',text=>expect(cardCommandMatch(text)).not.toBeNull())
-it.each(['l','f','m','s','g','t'])('confirms @%s explicitly, cancels without mutating adjacent source, and replaces only the command on save',async kind=>{
+it.each(['l','f','m','s','g','t','h'])('confirms @%s explicitly, cancels without mutating adjacent source, and replaces only the command on save',async kind=>{
  const raw='前文 @'+kind+' 后文',at=raw.indexOf(' 后文'),{body,component}=await mount(raw),el=await sourceAt(at)
  expect(body.value).toBe(raw);expect(root!.querySelectorAll('[role=option]')).toHaveLength(2)
  el.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true,cancelable:true}));await settle()

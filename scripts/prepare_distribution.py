@@ -171,18 +171,20 @@ def require_release_authorization(authority,version):
 
 def require_upgrade_receipt(report,version,revision):
     current=release_version(version);previous={'v5.1.10':'5.1.9','v5.1.11':'5.1.10','v5.1.12':'5.1.11','v5.1.13':'5.1.12'}.get(current)
-    if previous is None:raise ValueError('Unknown same-schema upgrade route')
-    if (report.get('synthetic_same_schema_upgrade')!='passed'
+    if previous is None:raise ValueError('Unknown reviewed upgrade route')
+    status='synthetic_schema_upgrade' if current=='v5.1.13' else 'synthetic_same_schema_upgrade'
+    target_schema='0022_lodging_cards' if current=='v5.1.13' else '0021_anniversary_calendar'
+    if (report.get(status)!='passed'
             or report.get('from_version')!=previous or report.get('to_version')!=current[1:]
             or report.get('image_tag')!=version or report.get('source_commit')!=revision
             or report.get('schema_before')!='0021_anniversary_calendar'
-            or report.get('schema_after')!='0021_anniversary_calendar'
+            or report.get('schema_after')!=target_schema
             or report.get('old_backup_created_and_verified') is not True
             or report.get('existing_article_fields_cards_media_itinerary')!='preserved'
             or report.get('new_default_type_and_travel_toggles')!='passed'
             or report.get('candidate_restart_persistence')!='passed'
             or report.get('production_or_nas_accessed') is not False):
-        raise ValueError('Exact same-schema upgrade receipt missing or failed')
+        raise ValueError('Exact reviewed upgrade receipt missing or failed')
     if current=='v5.1.11' and (report.get('old_business_tar_sha256')!='ac766b4619db3bb5883de1bf18289993c07d3c452cbfea2ea175af16fbabef7a' or report.get('legacy_get_notification_configuration_and_logs')!='preserved' or report.get('six_historical_card_kinds')!='preserved' or report.get('old_template_binding_and_explicit_daily_mode')!='preserved'):
         raise ValueError('Historical v5.1.10 cards/notification receipt missing')
     if current=='v5.1.12' and (report.get('old_business_tar_sha256')!='fcf1971553ba1cc4ef9056ac41b73d907a22772446031e3ce1aed93f4677fae0' or any(report.get(key)!='preserved' for key in ('legacy_get_notification_configuration_and_logs','six_historical_card_kinds','old_template_binding_and_explicit_daily_mode','old_ai_configuration_and_secret_references'))):

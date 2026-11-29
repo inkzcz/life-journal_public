@@ -4,7 +4,7 @@ from test_api import csrf,SessionLocal
 from sqlalchemy import select
 from app.blog_models import SiteConfig
 
-DEFAULTS={'l':'full','f':'full','m':'full','s':'full','g':'full','t':'hidden'}
+DEFAULTS={'l':'full','f':'full','m':'full','s':'full','g':'full','t':'hidden','h':'full'}
 
 def test_card_defaults_are_per_kind_and_versioned_without_touching_typography(client):
     before=client.get('/api/blog/card-image-defaults')
