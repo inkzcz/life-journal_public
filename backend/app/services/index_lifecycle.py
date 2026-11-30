@@ -157,7 +157,7 @@ def cleanup_candidates(db, records=None):
     return sorted(candidates, key=lambda x: tuple(x.values()))
 
 
-def food_detach_candidates(db, records=None, snapshot=None):
+def food_detach_candidates(db, records=None, snapshot=None, *, rows=None):
     from .experiences import entries
     from .places import canonical
     candidates=[]
@@ -172,30 +172,48 @@ def food_detach_candidates(db, records=None, snapshot=None):
             if identity in seen:raise HTTPException(409,'地点别名循环，停止操作')
             seen.add(identity);identity=aliases[identity]
         return identity
-    proven_sources={}
-    current_sources={}
-    for row in db.scalars(select(FoodOccurrence).where(FoodOccurrence.active.is_(False),FoodOccurrence.place_id.is_not(None))):
+    from collections import Counter
+    from .markdown_marks import parse
+    from .marked_places import key as mark_key
+    def legacy_sources(body,bindings):
+        counts=Counter();legacy_counts=Counter();result=[]
+        for mark in parse(body).marks:
+            if mark['kind']!='f' or mark.get('unlinked'):continue
+            stable=mark.get('place_id') or hashlib.sha256((mark['name']+'|'+mark['region']).encode()).hexdigest()
+            legacy=mark.get('place_id') or hashlib.sha256((mark['name']+'|'+mark['legacy_region']).encode()).hexdigest()
+            counts[stable]+=1;legacy_counts[legacy]+=1
+            pid=mark.get('place_id') or bindings.get(mark_key(mark,mark['region']))
+            result.append((mark,'mark:'+stable+':'+str(counts[stable]),'mark:'+legacy+':'+str(legacy_counts[legacy]),pid))
+        return result
+    proven_sources={};current_sources={}
+    for row in (rows if rows is not None else db.scalars(select(FoodOccurrence).where(FoodOccurrence.active.is_(False),FoodOccurrence.place_id.is_not(None)))):
+        if row.active or row.place_id is None:continue
         record=records.get(row.record_id) if records is not None else db.get(ContentRecord,row.record_id)
-        if not record or record.deleted_at or not row.source_key.startswith('entry:'):
-            continue
-        entry_id=row.source_key[6:]
+        if not record or record.deleted_at or not row.source_key.startswith(('entry:','mark:')):continue
         if record.id not in current_sources:
-            try:current_sources[record.id]={e['id'] for e in (entries(record.body) if record.body_format==2 else [])}
+            try:
+                current_sources[record.id]={'entry:'+e['id'] for e in (entries(record.body) if record.body_format==2 else [])}
+                for mark,stable,old,pid in legacy_sources(record.body,{}):current_sources[record.id].update((stable,old))
             except HTTPException:current_sources[record.id]=None
         current=current_sources[record.id]
-        if current is None or entry_id in current:continue
+        if current is None or row.source_key in current:continue
         if record.id not in proven_sources:
             proven_sources[record.id]=set()
             for revision in revisions[record.id]:
                 saved=revision['snapshot']
-                if not isinstance(saved,dict) or saved.get('body_format',1)!=2:continue
-                try:historical=entries(saved.get('body',''))
-                except HTTPException:continue
+                if not isinstance(saved,dict):continue
+                try:
+                    historical=entries(saved.get('body','')) if saved.get('body_format',1)==2 else []
+                    bindings={ref['source_key']:ref['place_id'] for ref in saved.get('marked_places',[])}
+                    raw=legacy_sources(saved.get('body',''),bindings)
+                except (HTTPException,KeyError,TypeError):continue
                 for entry in historical:
                     pid=entry['fields'].get('place_id')
-                    if entry['kind']=='f' and pid in place_ids:
-                        proven_sources[record.id].add((entry['id'],resolve(pid)))
-        if (entry_id,row.place_id) in proven_sources[record.id]:candidates.append({'id':row.id,'record_id':row.record_id,'place_id':row.place_id,'expected_revision':row.revision})
+                    if entry['kind']=='f' and pid in place_ids:proven_sources[record.id].add(('entry:'+entry['id'],resolve(pid)))
+                for mark,stable,old,pid in raw:
+                    if pid in place_ids:
+                        proven_sources[record.id].update(((stable,resolve(pid)),(old,resolve(pid))))
+        if (row.source_key,row.place_id) in proven_sources[record.id]:candidates.append({'id':row.id,'record_id':row.record_id,'place_id':row.place_id,'expected_revision':row.revision})
     return sorted(candidates,key=lambda x:x['id'])
 
 
@@ -206,6 +224,7 @@ def sync_record(db, record):
         # An existing resource can have inherited an old name after a rename.
         bindings=dict(db.execute(select(RecordMarkedPlace.source_key,RecordMarkedPlace.place_id).where(RecordMarkedPlace.record_id==record.id)).all())
         for mark in marked_places.document(db,record).marks:
+            if mark.get('unlinked'):continue
             if not mark.get('place_id') and not bindings.get(marked_places.key(mark,mark['region'])):
                 raise HTTPException(409,{'code':'missing_legacy_place_binding','message':'旧版标记缺少稳定地点绑定；请明确选择原地点 UUID 后再重建，不能按当前同名地点推断身份'})
         places_before=set(db.scalars(select(Place.id)))

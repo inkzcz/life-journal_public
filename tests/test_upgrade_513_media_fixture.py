@@ -49,7 +49,7 @@ def test_actual_upgrade_seed_preserves_current_history_trash_and_stale_media_cat
         key=lambda value:uuid.UUID(value).hex if engine.dialect.name=='sqlite' else value
         assert db.scalar(text(query),{'record':key(stale_record),'media':key(stale_media)})==1
     restored=request('/api/admin/recovery/history/'+historical['id']+'/'+str(historical['revision'])+'/restore',
-        {'expected_revision':current['revision'],'confirmation':'恢复为新草稿','scope':'content'})
+        {'expected_revision':current['revision'],'confirmation':True,'scope':'content'})
     assert restored['body']==historical['body'] and restored['status']=='draft'
     assert request('/api/admin/blog/appearance')==appearance
     assert request('/api/blog/typography')==typography

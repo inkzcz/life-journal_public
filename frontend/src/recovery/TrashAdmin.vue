@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {confirmAction,promptAction} from '../ui/confirm'
+import {confirmAction} from '../ui/confirm'
 import { ref,computed,onMounted } from 'vue'
 import { request } from '../api'
 import SnapshotView from './SnapshotView.vue'
@@ -13,7 +13,7 @@ const pages=computed(()=>Math.max(1,Math.ceil(data.value.total/20)))
 async function run(fn:()=>Promise<void>){if(busy.value)return;busy.value=true;error.value='';try{await fn()}catch(e){error.value=String(e)}finally{busy.value=false}}
 async function load(){const params=new URLSearchParams({page:String(page.value),q:q.value});if(type.value)params.set('type_id',type.value);data.value=await request('/admin/recovery/trash?'+params);selected.value=[];media.value=await request('/admin/recovery/media')}
 async function inspect(id:string){detail.value=await request('/admin/recovery/trash/'+id)}
-async function act(action:'restore'|'purge',single?:any){const rows=single?[single]:data.value.items.filter((r:any)=>selected.value.includes(r.id));if(!rows.length)return;if(!await confirmAction(action==='restore'?'恢复所选记录及保留的关联？':'永久删除所选文章、历史和专属关联，无法通过回收站恢复。共享媒体原图、地点和模板保留。确定吗？'))return;if(action==='purge'&&await promptAction('不可撤销。请输入“永久删除”再次确认。')!=='永久删除')return;void run(async()=>{const r=await request('/admin/recovery/trash/'+action,{method:'POST',body:JSON.stringify({items:rows.map((r:any)=>({id:r.id,expected_revision:r.revision})),confirmation:action==='restore'?'恢复':'永久删除'})});results.value=r.items.map((item:any)=>({...item,title:rows.find((row:any)=>row.id===item.id)?.title||item.id}));detail.value=null;await load()})}
+async function act(action:'restore'|'purge',single?:any){const rows=single?[single]:data.value.items.filter((r:any)=>selected.value.includes(r.id));if(!rows.length)return;if(!await confirmAction(action==='restore'?'恢复所选记录及保留的关联？':'永久删除所选文章、历史和专属关联，无法通过回收站恢复。共享媒体原图、地点和模板保留。确定吗？'))return;void run(async()=>{const r=await request('/admin/recovery/trash/'+action,{method:'POST',body:JSON.stringify({items:rows.map((r:any)=>({id:r.id,expected_revision:r.revision})),confirmation:true})});results.value=r.items.map((item:any)=>({...item,title:rows.find((row:any)=>row.id===item.id)?.title||item.id}));detail.value=null;await load()})}
 async function restoreMedia(m:any){if(!await confirmAction('恢复此媒体索引？不会修改原图文件。'))return;void run(async()=>{await request('/admin/recovery/media/'+m.id+'/restore',{method:'POST',body:JSON.stringify({expected_revision:m.revision})});await load()})}
 onMounted(()=>void run(async()=>{const settings=await request('/admin/maintenance/settings').catch(()=>null);if(settings?.timezone){try{new Intl.DateTimeFormat('zh-CN',{timeZone:settings.timezone});timezone.value=settings.timezone}catch{/* explicit UTC fallback */}}types.value=await request('/admin/content/types');await load()}))
 </script>

@@ -1,0 +1,26 @@
+{
+  "format": "life-journal-migration-qualification-v1",
+  "source_schema": "0022_lodging_cards",
+  "target_schema": "0023_resource_lifecycle",
+  "postgresql_major": 17,
+  "migration_sha256": "c76bd066caf4cc00f6d1a4d90ae5d80ad0588f41cc90177abb6559bac895bc9b",
+  "actual_pg_dump_and_independent_restore": "passed",
+  "post_upgrade_dump_and_second_independent_restore": "passed",
+  "all_preexisting_columns_and_sequences_preserved": "passed",
+  "new_columns_defaults_verified": true,
+  "old_names_not_split": true,
+  "source_read_only_role_denied_update": true,
+  "source_fingerprint_unchanged": true,
+  "media_copy_checksums": "passed",
+  "schema_verification": "passed",
+  "production_or_nas_accessed": false,
+  "source_dump_sha256": "641129d3bef96d63c3d20a9c230f6cfed561296571e421c7f75c81d7bda08ce9",
+  "target_dump_sha256": "5b3b546da71f1ec8c2beb7f1b693f76119a972e1552f36dddc2f58750a00ce45",
+  "old_table_count": 60,
+  "scope": "Actual PostgreSQL17 tools via docker exec; complete synthetic DB dumps and media copies. Application backup CLI, automatic initdb rehearsal, API read and Docker upgrade remain separate required tests.",
+  "populated_foreign_key_migration_tests": {
+    "sqlite_and_pg17": "previous dedicated migration suite; rerun after registration",
+    "foreign_keys_disabled": false,
+    "downgrade_refused": true
+  }
+}

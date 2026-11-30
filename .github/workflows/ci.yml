@@ -30,7 +30,7 @@ env:
 jobs:
   source-and-tests:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 60
     services:
       postgres:
         image: postgres:17-alpine
@@ -106,6 +106,9 @@ jobs:
           python tests/browser_card_images_v513.py --chromium /usr/bin/google-chrome --output "$RUNNER_TEMP/v513-cards-browser"
           python tests/browser_editor_media_v513.py --chromium /usr/bin/google-chrome --output "$RUNNER_TEMP/v513-media-browser"
           python tests/browser_navigation_v513.py --chromium /usr/bin/google-chrome --output "$RUNNER_TEMP/v513-navigation-browser"
+          python tests/browser_card_save_v514.py --chromium /usr/bin/google-chrome --output "$RUNNER_TEMP/v514-card-save-browser"
+          python tests/browser_confirmation_v514.py --chromium /usr/bin/google-chrome --output "$RUNNER_TEMP/v514-confirm-browser"
+          python tests/run_resource_browser_v514.py --chromium /usr/bin/google-chrome --output "$RUNNER_TEMP/v514-resource-browser"
       - name: Small synthetic visual review evidence, PR only
         if: github.event_name == 'pull_request' && github.repository == 'inkzcz/life-journal_public'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
@@ -162,11 +165,40 @@ jobs:
             ${{ runner.temp }}/v513-navigation-browser/27-markdown-navigation-1440.png
             ${{ runner.temp }}/v513-navigation-browser/31-long-travel-50000-200-1440.png
             ${{ runner.temp }}/v513-navigation-browser/performance.json
+            ${{ runner.temp }}/v514-card-save-browser/article-bottom-times-1440.png
+            ${{ runner.temp }}/v514-card-save-browser/article-bottom-times-320.png
+            ${{ runner.temp }}/v514-card-save-browser/article-publish-times-1440.png
+            ${{ runner.temp }}/v514-card-save-browser/card-identity-conflict-1440.png
+            ${{ runner.temp }}/v514-card-save-browser/card-save-hidden-1440.png
+            ${{ runner.temp }}/v514-card-save-browser/card-save-stable-1440.png
+            ${{ runner.temp }}/v514-card-save-browser/card-save-stable-320.png
+            ${{ runner.temp }}/v514-card-save-browser/card-save-stable-390.png
+            ${{ runner.temp }}/v514-card-save-browser/card-save-thumbnail-1440.png
+            ${{ runner.temp }}/v514-card-save-browser/browser-results.json
+            ${{ runner.temp }}/v514-confirm-browser/confirmation-1440.png
+            ${{ runner.temp }}/v514-confirm-browser/confirmation-320.png
+            ${{ runner.temp }}/v514-confirm-browser/browser-results.json
+            ${{ runner.temp }}/v514-resource-browser/food-branch-aggregation-390.png
+            ${{ runner.temp }}/v514-resource-browser/food-name-aggregation-390.png
+            ${{ runner.temp }}/v514-resource-browser/history-missing-resource-choices-1440.png
+            ${{ runner.temp }}/v514-resource-browser/history-missing-resource-choices-390.png
+            ${{ runner.temp }}/v514-resource-browser/lodging-name-aggregation-1440.png
+            ${{ runner.temp }}/v514-resource-browser/lodging-name-aggregation-390.png
+            ${{ runner.temp }}/v514-resource-browser/resource-history-only-delete-1440.png
+            ${{ runner.temp }}/v514-resource-browser/resource-structural-dependencies-1440.png
+            ${{ runner.temp }}/v514-resource-browser/resource-structural-dependencies-390.png
+            ${{ runner.temp }}/v514-resource-browser/place-branch-form-l-1440.png
+            ${{ runner.temp }}/v514-resource-browser/place-branch-form-l-390.png
+            ${{ runner.temp }}/v514-resource-browser/place-branch-form-f-1440.png
+            ${{ runner.temp }}/v514-resource-browser/place-branch-form-f-390.png
+            ${{ runner.temp }}/v514-resource-browser/place-branch-form-h-1440.png
+            ${{ runner.temp }}/v514-resource-browser/place-branch-form-h-390.png
+            ${{ runner.temp }}/v514-resource-browser/browser-results.json
       - name: Four-container Compose contract with synthetic configuration only
         run: docker compose --env-file .env.example config --quiet
         env:
           POSTGRES_PASSWORD: synthetic-ci-test-only
-          IMAGE_TAG: v5.1.13-candidate.ci
+          IMAGE_TAG: v5.1.14-candidate.ci
           POSTGRES_IMAGE: postgres:17-alpine
       - name: Tests must leave tracked source and example directories unchanged
         run: |
@@ -221,7 +253,7 @@ jobs:
           tag="v${product_version}-candidate.${revision:0:7}"
           if [ -n "$RELEASE_VERSION" ]; then
             test "$RELEASE_VERSION" = "v$product_version"
-            test "$RELEASE_VERSION" = v5.1.13
+            test "$RELEASE_VERSION" = v5.1.14
             test "$(git cat-file -t "$ANNOTATED_TAG_SHA")" = tag
             test "$(git rev-parse "$ANNOTATED_TAG_SHA^{commit}")" = "$SOURCE_REVISION"
             app_root="$RUNNER_TEMP/approved-tag-source"
@@ -249,12 +281,12 @@ jobs:
         run: docker pull postgres:17-alpine
       - name: Isolated installation, restart, backup, restore and synthetic upgrade
         run: python tests/docker_installation.py --image-tag "$IMAGE_TAG" --output "$RUNNER_TEMP/installation-report.json"
-      - name: Released v5.1.12 to v5.1.13, qualified 0021 to 0022 migration and isolated restore
-        if: env.IMAGE_TAG == 'v5.1.13' || startsWith(env.IMAGE_TAG, 'v5.1.13-candidate.')
+      - name: Released v5.1.13 to v5.1.14, qualified 0022 to 0023 migration and isolated restore
+        if: env.IMAGE_TAG == 'v5.1.14' || startsWith(env.IMAGE_TAG, 'v5.1.14-candidate.')
         run: |
           mkdir "$RUNNER_TEMP/previous-release"
-          curl --fail --location --silent --show-error --retry 3 --connect-timeout 20 --max-time 180 --proto '=https' --proto-redir '=https' https://github.com/inkzcz/life-journal_public/releases/download/v5.1.12/life-journal-app-v5.1.12-amd64.tar -o "$RUNNER_TEMP/previous-release/life-journal-app-v5.1.12-amd64.tar"
-          python tests/docker_same_schema_upgrade.py --image-tag "$IMAGE_TAG" --previous-tar "$RUNNER_TEMP/previous-release/life-journal-app-v5.1.12-amd64.tar" --output "$RUNNER_TEMP/same-schema-upgrade.json"
+          curl --fail --location --silent --show-error --retry 3 --connect-timeout 20 --max-time 180 --proto '=https' --proto-redir '=https' https://github.com/inkzcz/life-journal_public/releases/download/v5.1.13/life-journal-app-v5.1.13-amd64.tar -o "$RUNNER_TEMP/previous-release/life-journal-app-v5.1.13-amd64.tar"
+          python tests/docker_same_schema_upgrade.py --image-tag "$IMAGE_TAG" --previous-tar "$RUNNER_TEMP/previous-release/life-journal-app-v5.1.13-amd64.tar" --output "$RUNNER_TEMP/same-schema-upgrade.json"
       - name: Exact corresponding source, patches and preferred browser source
         env:
           GH_TOKEN: ${{ github.token }}
@@ -271,21 +303,21 @@ jobs:
         run: |
           mode=()
           upgrade=()
-          if [[ "$IMAGE_TAG" == v5.1.13 || "$IMAGE_TAG" == v5.1.13-candidate.* ]]; then
+          if [[ "$IMAGE_TAG" == v5.1.14 || "$IMAGE_TAG" == v5.1.14-candidate.* ]]; then
             upgrade=(--upgrade "$RUNNER_TEMP/same-schema-upgrade.json")
           fi
           delivery_ready=false
           if [[ -z "$RELEASE_VERSION" ]]; then
             mode=(--validate-only)
           else
-            test "$IMAGE_TAG" = v5.1.13
+            test "$IMAGE_TAG" = v5.1.14
             delivery_ready=true
           fi
           python scripts/prepare_distribution.py --root "$APP_ROOT" --orchestration-root . --bundle "$RUNNER_TEMP/delivery/$IMAGE_TAG" --evidence "$RUNNER_TEMP/binary-evidence" --sources "$RUNNER_TEMP/exact-sources" --installation "$RUNNER_TEMP/installation-report.json" --pillow "$RUNNER_TEMP/pillow-relink.json" --heif "$RUNNER_TEMP/heif-relink.json" --layers "$RUNNER_TEMP/layer-report.json" --debian "$RUNNER_TEMP/debian-probe.json" --output "$RUNNER_TEMP/release-assets" "${mode[@]}" "${upgrade[@]}"
           echo "delivery_ready=$delivery_ready" >> "$GITHUB_OUTPUT"
       - name: Preserve only complete, explicitly named candidate delivery assets
         id: delivery-upload
-        if: steps.package.outputs.delivery_ready == 'true' && github.repository == 'inkzcz/life-journal_public' && github.workflow == 'Formal versioned delivery' && inputs.release_version == 'v5.1.13' && inputs.source_revision != '' && inputs.annotated_tag_sha != ''
+        if: steps.package.outputs.delivery_ready == 'true' && github.repository == 'inkzcz/life-journal_public' && github.workflow == 'Formal versioned delivery' && inputs.release_version == 'v5.1.14' && inputs.source_revision != '' && inputs.annotated_tag_sha != ''
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: ${{ steps.identity.outputs.artifact_name }}

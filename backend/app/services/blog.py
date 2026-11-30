@@ -87,7 +87,7 @@ def detail(db,r):
     from .experiences import options
     from ..experience_models import Experience
     experiences=[{'id':e.id,'name':e.name,'kind':e.kind,'active':e.active,'fields':e.fields} for e in db.scalars(select(Experience).where(Experience.record_id==r.id))]
-    return {**summary(db,r),'article':options(db,r),'experiences':experiences,'tags':record_tags(db,[r.id]).get(r.id,[]),'life':life_data(db,r.id),'template':template,'body':r.body,'body_format':r.body_format,'schema_version':r.schema_version,'fields':fields,'values':{f['id']:r.values[f['id']] for f in fields if f['id'] in r.values},'media':media,'links':links,'places':places,'sections':sections_data(db,sections)}
+    return {**summary(db,r),'created_at':r.created_at.isoformat(),'updated_at':r.updated_at.isoformat(),'article':options(db,r),'experiences':experiences,'tags':record_tags(db,[r.id]).get(r.id,[]),'life':life_data(db,r.id),'template':template,'body':r.body,'body_format':r.body_format,'schema_version':r.schema_version,'fields':fields,'values':{f['id']:r.values[f['id']] for f in fields if f['id'] in r.values},'media':media,'links':links,'places':places,'sections':sections_data(db,sections)}
 
 def navigation(db,private=True):
     rows=list(db.scalars(select(NavigationItem).order_by(NavigationItem.position)))

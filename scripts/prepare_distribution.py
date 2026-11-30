@@ -170,14 +170,15 @@ def require_release_authorization(authority,version):
 
 
 def require_upgrade_receipt(report,version,revision):
-    current=release_version(version);previous={'v5.1.10':'5.1.9','v5.1.11':'5.1.10','v5.1.12':'5.1.11','v5.1.13':'5.1.12'}.get(current)
+    current=release_version(version);previous={'v5.1.10':'5.1.9','v5.1.11':'5.1.10','v5.1.12':'5.1.11','v5.1.13':'5.1.12','v5.1.14':'5.1.13'}.get(current)
     if previous is None:raise ValueError('Unknown reviewed upgrade route')
-    status='synthetic_schema_upgrade' if current=='v5.1.13' else 'synthetic_same_schema_upgrade'
-    target_schema='0022_lodging_cards' if current=='v5.1.13' else '0021_anniversary_calendar'
+    status='synthetic_schema_upgrade' if current in ('v5.1.13','v5.1.14') else 'synthetic_same_schema_upgrade'
+    target_schema={'v5.1.13':'0022_lodging_cards','v5.1.14':'0023_resource_lifecycle'}.get(current,'0021_anniversary_calendar')
+    source_schema='0022_lodging_cards' if current=='v5.1.14' else '0021_anniversary_calendar'
     if (report.get(status)!='passed'
             or report.get('from_version')!=previous or report.get('to_version')!=current[1:]
             or report.get('image_tag')!=version or report.get('source_commit')!=revision
-            or report.get('schema_before')!='0021_anniversary_calendar'
+            or report.get('schema_before')!=source_schema
             or report.get('schema_after')!=target_schema
             or report.get('old_backup_created_and_verified') is not True
             or report.get('existing_article_fields_cards_media_itinerary')!='preserved'
@@ -189,13 +190,15 @@ def require_upgrade_receipt(report,version,revision):
         raise ValueError('Historical v5.1.10 cards/notification receipt missing')
     if current=='v5.1.12' and (report.get('old_business_tar_sha256')!='fcf1971553ba1cc4ef9056ac41b73d907a22772446031e3ce1aed93f4677fae0' or any(report.get(key)!='preserved' for key in ('legacy_get_notification_configuration_and_logs','six_historical_card_kinds','old_template_binding_and_explicit_daily_mode','old_ai_configuration_and_secret_references'))):
         raise ValueError('Historical v5.1.11 cards/notification/AI receipt missing')
-    if current=='v5.1.13':
+    if current=='v5.1.14' and report.get('seven_historical_card_kinds')!='preserved':
+        raise ValueError('All seven released v5.1.13 card kinds must survive upgrade')
+    if current in ('v5.1.13','v5.1.14'):
         preserved=('legacy_get_notification_configuration_and_logs','six_historical_card_kinds',
             'old_template_binding_and_explicit_daily_mode','old_ai_configuration_and_secret_references',
             'old_multi_image_and_shared_media','old_revision_and_trash_media','old_stale_index_identity',
             'old_site_settings_and_custom_theme','old_long_article','legacy_missing_image_display')
         passed=('new_card_image_defaults','old_history_restore','upgraded_backup_and_independent_restore','new_lodging_heif_place_restart_and_restore')
-        if (report.get('old_business_tar_sha256')!='f7d7b4614eaac88321ffb1c69eb034b45e68782efcee0acc68fc19c8fffe3c7e'
+        if (report.get('old_business_tar_sha256')!={'v5.1.13':'f7d7b4614eaac88321ffb1c69eb034b45e68782efcee0acc68fc19c8fffe3c7e','v5.1.14':'9dc412d52bfafeb982eee6427350eee84e2207bf27757f4c9ab019dc3812917a'}[current]
                 or any(report.get(key)!='preserved' for key in preserved)
                 or any(report.get(key)!='passed' for key in passed)):
             raise ValueError('Historical v5.1.12 image/media/history/settings and independent restore receipt missing')
@@ -243,7 +246,7 @@ def package(args):
     installation,pillow,layers,debian=map(read,[args.installation,args.pillow,args.layers,args.debian])
     require_receipts(installation,pillow,layers,debian)
     upgrade=getattr(args,'upgrade',None)
-    if version in ('v5.1.10','v5.1.11','v5.1.12','v5.1.13') or version.startswith(('v5.1.10-candidate.','v5.1.11-candidate.','v5.1.12-candidate.','v5.1.13-candidate.')):
+    if version in ('v5.1.10','v5.1.11','v5.1.12','v5.1.13','v5.1.14') or version.startswith(('v5.1.10-candidate.','v5.1.11-candidate.','v5.1.12-candidate.','v5.1.13-candidate.','v5.1.14-candidate.')):
         if not upgrade:raise ValueError('Same-schema upgrade receipt required')
         require_upgrade_receipt(read(upgrade),version,revision)
     if installation.get('image_tag')!=version or debian.get('image_tag')!=version:

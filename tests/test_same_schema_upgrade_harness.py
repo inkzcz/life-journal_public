@@ -85,3 +85,20 @@ def test_existing_conflict_is_rejected_before_any_import(oci_archive):
     with pytest.raises(ValueError,match='conflicts with archive'):
         drill.load_previous_image(archive,commands)
     assert commands.loads==0
+
+
+def test_history_read_dto_preserves_every_existing_field_and_checks_new_recovery_preflight():
+    before={'snapshot':{'body':'合成原历史'},'number':1,'scope':{'content':True}}
+    after={**before,'missing_resources':{'content':[],'full':[]}}
+    drill.assert_history_preserved(before,after)
+    drill.assert_history_preserved(after,after)
+    for wrong in ({**after,'snapshot':{'body':'unexpected rewrite'}},{**after,'extra_unreviewed':True},{**after,'missing_resources':{'content':[{'kind':'media'}],'full':[]}}):
+        with pytest.raises(AssertionError):drill.assert_history_preserved(before,wrong)
+
+
+def test_old_connections_allow_only_nullable_branch_projection_and_no_identity_or_media_change():
+    before={'places':[{'id':'synthetic-place','name':'合成旧店名','city':'合成城'}],'media':[{'id':'synthetic-media'}],'links':[],'incoming':[]}
+    after={**before,'places':[{**before['places'][0],'branch_name':None}]}
+    drill.assert_connections_preserved(before,after)
+    for patch in ({'places':[{**after['places'][0],'name':'changed'}]},{'places':[{**after['places'][0],'branch_name':'inferred'}]},{'places':[]},{'media':[]},{'unexpected':True}):
+        with pytest.raises(AssertionError):drill.assert_connections_preserved(before,{**after,**patch})

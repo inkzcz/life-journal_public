@@ -39,6 +39,8 @@ def warnings(db,r):
     count=db.scalar(select(func.count()).select_from(RecordLink).join(ContentRecord,RecordLink.target_id==ContentRecord.id).where(RecordLink.source_id==r.id,ContentRecord.deleted_at.is_not(None)))
     if count:messages.append(f'{count} 个关联记录仍在回收站，关系保留但前台隐藏')
     if db.scalar(select(func.count()).select_from(NavigationItem).where(NavigationItem.record_id==r.id)):messages.append('站点导航仍引用此记录；须先移除对应导航才能永久删除')
+    from .resource_registry import config_references
+    if config_references(db,'record',r.id):messages.append('站点布局仍保留此文章或配置无法解析，须先明确解除依赖才能永久删除')
     return messages
 
 
@@ -114,6 +116,9 @@ def purge(db,r,expected):
     check_revision(r,expected)
     if db.scalar(select(NavigationItem.id).where(NavigationItem.record_id==r.id).limit(1)):
         raise HTTPException(409,'站点导航仍引用此记录，请先移除对应导航后再清理')
+    from .resource_registry import config_references
+    if config_references(db,'record',r.id):
+        raise HTTPException(409,'站点布局仍引用此记录或配置无法解析，请先核验并解除依赖后再清理')
     from ..v5_models import RecordMediaFolder,FoodOccurrence
     db.execute(delete(RecordMediaFolder).where(RecordMediaFolder.record_id==r.id))
     db.execute(delete(FoodOccurrence).where(FoodOccurrence.record_id==r.id))
@@ -169,7 +174,8 @@ def revision_data(row):
 
 def restore_history(db,r,row,data,actor):
     check_revision(r,data.expected_revision)
-    s=deepcopy(row.snapshot)
+    from .history_resources import resolve as resolve_resources
+    s,recovery_notes=resolve_resources(db,row.snapshot,data.scope,data.resources)
     if s.get('type_id')!=r.type_id:raise HTTPException(422,'历史类型不匹配，停止恢复')
     if data.scope=='full' and not revision_data(row)['can_restore_full']:
         raise HTTPException(422,'此早期版本未保存全部结构化资源，只能恢复正文和动态字段')
@@ -232,5 +238,5 @@ def restore_history(db,r,row,data,actor):
     revision_snapshot(db,r,actor)
     from ..tag_models import Tag
     deleted_tags=[t.name for t in db.scalars(select(Tag).where(Tag.id.in_(s.get('tag_ids',[])),Tag.deleted_at.is_not(None)))]
-    notes=warnings(db,r)+(['历史标签已全局删除，未自动复活：'+ '、'.join(deleted_tags)] if deleted_tags else [])
+    notes=recovery_notes+warnings(db,r)+(['历史标签已全局删除，未自动复活：'+ '、'.join(deleted_tags)] if deleted_tags else [])
     return {**record_data(db,r),'recovery_warnings':notes}

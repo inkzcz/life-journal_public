@@ -592,8 +592,9 @@ def test_lodging_constraint_upgrade_preserves_existing_sources_media_and_both_de
         command.upgrade(config(connection),'0021_anniversary_calendar')
         identities=seed(connection)
     before=rows(bind)
+    released_columns={name:[c['name'] for c in inspect(bind).get_columns(name)] for name in before}
     upgrade(bind)
-    assert rows(bind)==before
+    assert rows(bind,columns=released_columns)==before
     require_current_schema(bind)
     check=next(c for c in inspect(bind).get_check_constraints('experiences') if c['name']=='ck_experience_kind')
     assert "'h'" in check['sqltext']

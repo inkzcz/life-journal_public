@@ -78,7 +78,7 @@ class NavItem(StrictModel):
     kind:Literal['home','section','record','page']
     section_id:UUID|None=None
     record_id:UUID|None=None
-    page:Literal['journals','sections','stories','about','food','movies','shows','gifts','transport','photos','calendar','trips','places']|None=None
+    page:Literal['journals','sections','stories','about','food','movies','shows','gifts','transport','lodging','photos','calendar','trips','places']|None=None
     active:bool=True
     @model_validator(mode='after')
     def target(self):

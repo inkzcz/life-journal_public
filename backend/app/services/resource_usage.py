@@ -33,8 +33,8 @@ def snapshot_media_ids(snapshot):
 
 CATEGORIES = ('current', 'history', 'inactive', 'trash', 'system')
 
-def reference(record, kind, *, active=True, history=False, **extra):
-    category = 'history' if history else ('trash' if record and record.deleted_at else ('current' if active else 'inactive'))
+def reference(record, kind, *, active=True, history=False, stale=False, **extra):
+    category = 'system' if record is None else ('history' if history else ('trash' if record.deleted_at else ('current' if active else 'inactive' if stale else 'system')))
     return {'id': record.id if record else extra.pop('record_id', ''),
             'title': record.title if record else '来源文章不存在',
             'deleted': bool(record and record.deleted_at), 'active': bool(active and not history and record and not record.deleted_at),
@@ -61,7 +61,7 @@ def media_usage(db,id):
         for r in db.scalars(query).unique():results.append(reference(r,kind))
     add(select(ContentRecord).join(RecordMedia,RecordMedia.record_id==ContentRecord.id).where(RecordMedia.media_id==id),'画廊/封面')
     for record in db.scalars(select(ContentRecord).join(RecordBodyMedia,RecordBodyMedia.record_id==ContentRecord.id).where(RecordBodyMedia.media_id==id)):
-        results.append(reference(record,'正文',active=id in source_ids(record)))
+        results.append(reference(record,'正文',active=id in source_ids(record),stale=id not in source_ids(record)))
     for a, ref in db.execute(select(TripActivity,ActivityMedia).join(ActivityMedia,ActivityMedia.activity_id==TripActivity.id).where(ActivityMedia.media_id==id)):
         results.append(reference(db.get(ContentRecord,a.record_id),'行程',active=a.active and ref.active,source_id=a.id))
     for p in db.scalars(select(PhotoAnnotation).where(PhotoAnnotation.media_id==id)):
@@ -69,11 +69,12 @@ def media_usage(db,id):
     for ref,e in db.execute(select(ExperienceMedia,Experience).join(Experience,(Experience.record_id==ExperienceMedia.record_id)&(Experience.id==ExperienceMedia.entry_id)).where(ExperienceMedia.media_id==id)):
         record=db.get(ContentRecord,ref.record_id)
         from .experiences import entries
+        source_known=True
         try:
             present=any(item['id']==e.id and id in item['media_ids'] for item in entries(record.body)) if record and record.body_format==2 else False
         except HTTPException:
-            present=False
-        results.append(reference(record,'卡片图片',active=ref.active and e.active and present,source_id=e.id))
+            present=False;source_known=False
+        results.append(reference(record,'卡片图片',active=present,stale=source_known and not present,source_id=e.id))
     for ref in db.scalars(select(RevisionMediaRef).where(RevisionMediaRef.media_id==id)):
         results.append(reference(db.get(ContentRecord,ref.record_id),'历史修订',history=True,revision=ref.number))
     # Protection never depends exclusively on the correctness of derived edges.
@@ -95,11 +96,15 @@ def media_usage(db,id):
     from ..album_models import Album, AlbumPhoto
     for album in db.scalars(select(Album).outerjoin(AlbumPhoto,AlbumPhoto.album_id==Album.id).where((AlbumPhoto.media_id==id)|(Album.cover_id==id)).distinct()):
         results.append({'id':album.id,'title':album.name,'kind':'手工相册','category':'system','active':False})
+    from .resource_registry import config_references
+    results.extend(config_references(db,'media',id))
     return results
 
-def assert_media_unused(db,id):
+def assert_media_unused(db,id,*,allow_history=False):
+    from .resource_lifecycle import require_deletable
     usage=media_usage(db,id)
-    if usage:raise HTTPException(409,{'message':'图片仍被当前或历史内容引用，不能删除','references':usage})
+    require_deletable(usage,allow_history=allow_history)
+    return usage
 
 def require_audit(db):
     row=db.get(ResourceReferenceAudit,'media')

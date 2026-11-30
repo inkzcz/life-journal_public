@@ -6,7 +6,7 @@ A='/api/admin/archive'
 def folder(c,name='合成目录',parent=None):
     r=c.post(A+'/folders',headers=csrf(c),json={'name':name+uuid.uuid4().hex[:6],'parent_id':parent});assert r.status_code==200,r.text;return r.json()
 def batch(c,assets,action,**kw):
-    return c.post(A+'/media-batch',headers=csrf(c),json={'items':[{'id':a['id'],'expected_revision':a['revision']} for a in assets],'action':action,'confirmation':'执行批量操作',**kw})
+    return c.post(A+'/media-batch',headers=csrf(c),json={'items':[{'id':a['id'],'expected_revision':a['revision']} for a in assets],'action':action,'confirmation':True,**kw})
 def test_tree_cycles_conflicts_depth_and_safe_delete(client):
     f=folder(client);g=folder(client,parent=f['id'])
     assert client.put(A+'/folders/'+f['id'],headers=csrf(client),json={'name':f['name'],'parent_id':g['id'],'expected_revision':1}).status_code==422

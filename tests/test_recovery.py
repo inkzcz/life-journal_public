@@ -18,7 +18,7 @@ def post(c,path,data):return c.post(A+path,headers=csrf(c),json=data)
 def deleted(c,r):
     assert write(c,'/records/'+r['id'],{'expected_revision':r['revision']},'delete').status_code==200
     return c.get(A+'/trash/'+r['id']).json()
-def action(c,rows,kind):return post(c,'/trash/'+kind,{'items':[{'id':r['id'],'expected_revision':r['revision']} for r in rows],'confirmation':'恢复' if kind=='restore' else '永久删除'})
+def action(c,rows,kind):return post(c,'/trash/'+kind,{'items':[{'id':r['id'],'expected_revision':r['revision']} for r in rows],'confirmation':True})
 
 def test_trash_restores_structure_and_history_without_copying_shared_media(client):
     t=make_type(client);m=upload(client).json();r1,r2=create_record(client,t),create_record(client,t)
@@ -43,7 +43,7 @@ def test_batch_confirmations_revision_conflicts_and_navigation_guard(client):
     t=make_type(client);a,b=[deleted(client,create_record(client,t)) for _ in range(2)]
     bad={**a,'revision':a['revision']-1}
     result=action(client,[bad,b],'restore').json()['items'];assert result[0]['status']==409 and result[1]['state']=='restored'
-    assert post(client,'/trash/purge',{'items':[{'id':a['id'],'expected_revision':a['revision']}],'confirmation':'恢复'}).status_code==422
+    assert post(client,'/trash/purge',{'items':[{'id':a['id'],'expected_revision':a['revision']}],'confirmation':False}).status_code==422
     assert action(client,[a],'restore').json()['items'][0]['state']=='restored'
     a=client.get('/api/admin/content/records/'+a['id']).json()
     assert config_put(client,'navigation',items=[{'id':str(uuid.uuid4()),'kind':'record','name':'旧导航','record_id':a['id']}]).status_code==200
@@ -70,19 +70,19 @@ def test_history_old_schema_new_revision_and_structure_boundary(client):
     spec=type_payload(t);spec['fields'][0]['name']='改名';spec['fields'][0]['active']=False
     assert write(client,'/types/'+t['id'],spec,'put').status_code==200
     version=client.get(A+'/history/'+r['id']+'/1').json();assert version['snapshot']['values'][fid]=='原值' and version['can_restore_full']
-    restored=post(client,'/history/'+r['id']+'/1/restore',{'expected_revision':changed['revision'],'scope':'full','confirmation':'恢复为新草稿'})
+    restored=post(client,'/history/'+r['id']+'/1/restore',{'expected_revision':changed['revision'],'scope':'full','confirmation':True})
     assert restored.status_code==200,restored.text
     restored=restored.json();assert restored['revision']==3 and restored['values'][fid]=='原值' and restored['status']=='draft' and restored['schema_version']==1
     assert client.get(A+'/history/'+r['id']+'/2').json()['snapshot']['title']=='新标题'
-    assert post(client,'/history/'+r['id']+'/1/restore',{'expected_revision':2,'scope':'content','confirmation':'恢复为新草稿'}).status_code==409
+    assert post(client,'/history/'+r['id']+'/1/restore',{'expected_revision':2,'scope':'content','confirmation':True}).status_code==409
     # Simulate a genuine early snapshot; do not claim resource history existed.
     with SessionLocal() as db:
         row=db.get(RecordRevision,(r['id'],1));s=dict(row.snapshot)
         for key in ['connections','life','template']:s.pop(key,None)
         row.snapshot=s;db.commit()
     assert client.get(A+'/history/'+r['id']+'/1').json()['can_restore_full'] is False
-    assert post(client,'/history/'+r['id']+'/1/restore',{'expected_revision':3,'scope':'full','confirmation':'恢复为新草稿'}).status_code==422
-    assert post(client,'/history/'+r['id']+'/1/restore',{'expected_revision':3,'scope':'content','confirmation':'恢复为新草稿'}).status_code==200
+    assert post(client,'/history/'+r['id']+'/1/restore',{'expected_revision':3,'scope':'full','confirmation':True}).status_code==422
+    assert post(client,'/history/'+r['id']+'/1/restore',{'expected_revision':3,'scope':'content','confirmation':True}).status_code==200
 
 
 def test_history_missing_shared_link_refuses_full_not_silent_loss(client):
@@ -90,10 +90,10 @@ def test_history_missing_shared_link_refuses_full_not_silent_loss(client):
     r=connect(client,r,links=[{'id':target['id'],'label':'旧关联'}]).json();number=r['revision']
     d=deleted(client,target);assert action(client,[d],'purge').json()['items'][0]['state']=='purged'
     r=client.get('/api/admin/content/records/'+r['id']).json()
-    response=post(client,f'/history/{r["id"]}/{number}/restore',{'expected_revision':r['revision'],'scope':'full','confirmation':'恢复为新草稿'})
+    response=post(client,f'/history/{r["id"]}/{number}/restore',{'expected_revision':r['revision'],'scope':'full','confirmation':True})
     assert response.status_code==422
     assert client.get('/api/admin/content/records/'+r['id']).json()==r
-    assert post(client,f'/history/{r["id"]}/{number}/restore',{'expected_revision':r['revision'],'scope':'content','confirmation':'恢复为新草稿'}).status_code==200
+    assert post(client,f'/history/{r["id"]}/{number}/restore',{'expected_revision':r['revision'],'scope':'content','confirmation':True}).status_code==200
 
 
 def test_security_and_unconfigured_backup_status(client):
@@ -105,10 +105,10 @@ def test_security_and_unconfigured_backup_status(client):
         db.execute(delete(SiteConfig).where(SiteConfig.key=='maintenance_status'));db.commit()
     assert client.get('/api/admin/maintenance/status').json()['online'] is False
     assert client.get('/api/admin/maintenance/status').json()['configured'] is False
-    assert client.post('/api/admin/maintenance/jobs',headers=csrf(client),json={'kind':'backup','confirmation':'执行备份'}).status_code==503
+    assert client.post('/api/admin/maintenance/jobs',headers=csrf(client),json={'kind':'backup','confirmation':True}).status_code==503
     with SessionLocal() as db:
         db.add(SiteConfig(id=str(uuid.uuid4()),key='maintenance_status',value={'heartbeat':db_now(db).isoformat(),'configured':False},revision=1));db.commit()
-    blocked=client.post('/api/admin/maintenance/jobs',headers=csrf(client),json={'kind':'backup','confirmation':'执行备份'})
+    blocked=client.post('/api/admin/maintenance/jobs',headers=csrf(client),json={'kind':'backup','confirmation':True})
     assert blocked.status_code==409 and '目录' in blocked.json()['detail']
     with reader_client(client.app) as reader:
         for path in [A+'/trash',A+'/media','/api/admin/maintenance/settings','/api/admin/maintenance/backups']:
@@ -160,7 +160,7 @@ def test_history_restores_inactive_template_pinned_version(client):
     payload=edit(t);payload['fields'][0]['field']['name']='新名称';t2=save(client,payload,t['id']).json()
     changed=write(client,'/records/'+r['id'],update_payload(r,schema_version=t2['schema_version'],template={'id':t2['id'],'version':t2['version']},title='新版记录'),'put').json()
     assert save(client,edit(t2,active=False),t2['id']).status_code==200
-    response=post(client,f'/history/{r["id"]}/1/restore',{'expected_revision':changed['revision'],'scope':'full','confirmation':'恢复为新草稿'})
+    response=post(client,f'/history/{r["id"]}/1/restore',{'expected_revision':changed['revision'],'scope':'full','confirmation':True})
     assert response.status_code==200,response.text
     assert response.json()['template']['version']==1 and response.json()['schema_version']==1
     assert response.json()['values'][fid]==r['values'][fid] and response.json()['recovery_warnings']
@@ -174,7 +174,7 @@ def test_backup_settings_remain_available_to_admin_with_blog_disabled():
     with TestClient(app,base_url='https://testserver') as off:
         login(off)
         assert off.get('/api/admin/maintenance/settings').status_code==200
-        assert off.post('/api/admin/maintenance/jobs',headers=csrf(off),json={'kind':'cleanup','confirmation':'永久清理','expected_settings_revision':0}).status_code==409
+        assert off.post('/api/admin/maintenance/jobs',headers=csrf(off),json={'kind':'cleanup','confirmation':True,'expected_settings_revision':0}).status_code==409
         assert off.get('/api/admin/recovery/trash').status_code==200
 
 
@@ -196,7 +196,7 @@ def test_first_start_requires_explicit_policy_confirmation_and_rechecks_queued_j
         assert db.get(ContentRecord,r['id']) is not None
         assert not db.scalar(select(func.count()).select_from(MaintenanceJob).where(MaintenanceJob.kind=='cleanup'))
     cfg=client.get('/api/admin/maintenance/settings').json();assert cfg['retention_days']==30 and cfg['cleanup_confirmed'] is False
-    blocked=client.post('/api/admin/maintenance/jobs',headers=csrf(client),json={'kind':'cleanup','confirmation':'永久清理','expected_settings_revision':cfg['revision']})
+    blocked=client.post('/api/admin/maintenance/jobs',headers=csrf(client),json={'kind':'cleanup','confirmation':True,'expected_settings_revision':cfg['revision']})
     assert blocked.status_code==409 and '确认清理策略' in blocked.json()['detail']
     payload={k:v for k,v in cfg.items() if k!='revision'};payload.update(cleanup_confirmed=True,cleanup_reviewed=True,expected_revision=cfg['revision'])
     assert client.put('/api/admin/maintenance/settings',headers=csrf(client),json=payload).status_code==200

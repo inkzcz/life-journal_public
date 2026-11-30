@@ -78,6 +78,16 @@ APPROVED[('0021_anniversary_calendar','0022_lodging_cards')]=dict(_LODGING_EDGE)
 for _source in ('0016_markdown_travel','0017_v5_organization','0018_content_exchange'):
     APPROVED[(_source,'0022_lodging_cards')]={**APPROVED[(_source,'0021_anniversary_calendar')],**_LODGING_EDGE}
 
+
+# Actual PG17 source-read-only dump, independent restore/trial, second upgraded
+# backup+restore, old-column/sequence/media checks; see the sanitized receipt in
+# docs/development/v5.1.14/resource-migration-qualification.json. Runtime still
+# performs its own complete backup and isolated initdb restore before source DDL.
+_RESOURCE_EDGE={'0023_resource_lifecycle.py':'c76bd066caf4cc00f6d1a4d90ae5d80ad0588f41cc90177abb6559bac895bc9b'}
+APPROVED[('0022_lodging_cards','0023_resource_lifecycle')]=dict(_RESOURCE_EDGE)
+for _source in ('0016_markdown_travel','0017_v5_organization','0018_content_exchange','0021_anniversary_calendar'):
+    APPROVED[(_source,'0023_resource_lifecycle')]={**APPROVED[(_source,'0022_lodging_cards')],**_RESOURCE_EDGE}
+
 class GateError(RuntimeError):
     """Only fixed, public diagnostic messages; no driver exception interpolation."""
 

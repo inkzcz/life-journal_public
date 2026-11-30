@@ -82,3 +82,9 @@ it.each(['modern','editorial','soft','glass'])('renders anniversary home content
   app!.unmount();app=undefined;root.innerHTML=''
  }
 })
+
+it('keeps the lodging reader accessible from default navigation and allows its explicit site page target',async()=>{
+ expect(navPath({kind:'page',page:'lodging'} as any,[])).toBe('/experiences/h')
+ await mount(BlogView,{embedded:false,target:'/'})
+ expect(root.querySelector('a[href="/experiences/h"]')?.textContent).toContain('住宿记录')
+})

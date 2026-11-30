@@ -10,7 +10,7 @@ def trash(c,m):
     r=c.request('DELETE',A+'/media/'+m['id'],headers=csrf(c),json={'expected_revision':m['revision']});assert r.status_code==200,r.text
     return c.get(A+'/media-trash/'+m['id']).json()
 def action(c,rows,mode,key=None):
-    r=c.post(A+'/media-trash/actions',headers=csrf(c),json={'action':mode,'request_key':key or str(uuid.uuid4()),'confirmation':'永久删除图片' if mode=='purge' else '恢复图片','confirm_count':len(rows),'items':[{'id':m['id'],'expected_revision':m['revision']} for m in rows]});assert r.status_code==200,r.text;return r.json()['items']
+    r=c.post(A+'/media-trash/actions',headers=csrf(c),json={'action':mode,'request_key':key or str(uuid.uuid4()),'confirmation':True,'confirm_count':len(rows),'items':[{'id':m['id'],'expected_revision':m['revision']} for m in rows]});assert r.status_code==200,r.text;return r.json()['items']
 
 def test_restore_then_purge_idempotency_and_files(client):
     m=upload(client).json();m=trash(client,m)
@@ -49,7 +49,7 @@ service.checkpoint=lambda stage:os.kill(os.getpid(),signal.SIGKILL) if stage==ar
 with TestClient(app,base_url='https://testserver') as c:
  h={'x-csrf-token':c.get('/api/auth/csrf').json()['csrf_token']}
  assert c.post('/api/auth/login',headers=h,json={'username':'test-admin','password':args['password']}).status_code==200
- c.post('/api/admin/archive/media-trash/actions',headers=h,json={'action':'purge','request_key':args['key'],'confirmation':'永久删除图片','confirm_count':1,'items':[{'id':args['id'],'expected_revision':args['revision']}]})
+ c.post('/api/admin/archive/media-trash/actions',headers=h,json={'action':'purge','request_key':args['key'],'confirmation':True,'confirm_count':1,'items':[{'id':args['id'],'expected_revision':args['revision']}]})
 '''
     env={**os.environ,'PYTHONPATH':str(__import__('pathlib').Path(__file__).parents[1]/'backend')}
     r=subprocess.run([sys.executable,'-c',code],env=env,input=json.dumps({'password':PASSWORD,'stage':stage,'id':m['id'],'revision':m['revision'],'key':key}),capture_output=True,text=True,timeout=30)
@@ -58,13 +58,13 @@ with TestClient(app,base_url='https://testserver') as c:
     from app.services.media_recovery import validate_backup_media
     with SessionLocal() as db:validate_backup_media(db,client.app.state.settings.media_dir)
     if stage in ['prepared','after_rename','isolated']:
-        response=client.post(A+'/media-purge-operations/'+opid,headers=csrf(client),json={'action':'cancel','confirmation':'取消删除'});assert response.status_code==200,response.text
+        response=client.post(A+'/media-purge-operations/'+opid,headers=csrf(client),json={'action':'cancel','confirmation':True});assert response.status_code==200,response.text
         assert (client.app.state.settings.media_dir/'library-v1'/m['id']/'original').is_file()
         refreshed=client.get(A+'/media-trash/'+m['id']).json();assert not refreshed['purge_operation_id']
         assert action(client,[refreshed],'restore')[0]['state']=='restored'
     else:
-        assert client.post(A+'/media-purge-operations/'+opid,headers=csrf(client),json={'action':'cancel','confirmation':'取消删除'}).status_code==409
-        response=client.post(A+'/media-purge-operations/'+opid,headers=csrf(client),json={'action':'retry','confirmation':'继续永久删除'});assert response.status_code==200,response.text
+        assert client.post(A+'/media-purge-operations/'+opid,headers=csrf(client),json={'action':'cancel','confirmation':True}).status_code==409
+        response=client.post(A+'/media-purge-operations/'+opid,headers=csrf(client),json={'action':'retry','confirmation':True});assert response.status_code==200,response.text
         assert response.json()['state']=='completed'
 
 def test_real_process_mutex_and_backup_barrier(client):
@@ -164,4 +164,4 @@ with SessionLocal() as db:
         if p.poll() is None:p.kill()
         p.wait(timeout=5)
     op=next(o for o in client.get(A+'/media-purge-operations').json() if o['media_id']==m['id'])
-    r=client.post(A+'/media-purge-operations/'+op['id'],headers=csrf(client),json={'action':'cancel','confirmation':'取消删除'});assert r.status_code==200,r.text
+    r=client.post(A+'/media-purge-operations/'+op['id'],headers=csrf(client),json={'action':'cancel','confirmation':True});assert r.status_code==200,r.text

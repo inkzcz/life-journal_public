@@ -12,7 +12,7 @@ it('supports current-page select all, Shift range and explicit atomic batch payl
  root=document.createElement('div');document.body.append(root);app=createApp(ResourceManager,{mode:'media'});app.mount(root);await flush()
  const checks=root.querySelectorAll<HTMLInputElement>('.media-grid input[type=checkbox]');checks[0]!.click();checks[2]!.dispatchEvent(new MouseEvent('click',{bubbles:true,shiftKey:true}));await nextTick();expect(root.textContent).toContain('已选 3 张')
  Array.from(root.querySelectorAll('button')).find(b=>b.textContent?.trim()==='批量移动')!.click();await flush()
- const call=api.request.mock.calls.find(([p])=>p==='/admin/archive/media-batch')!;expect(JSON.parse(String(call[1]?.body))).toMatchObject({action:'move',folder_id:null,confirmation:'执行批量操作',items:rows.map(r=>({id:r.id,expected_revision:1}))});expect(root.textContent).toContain('已选 0 张')
+ const call=api.request.mock.calls.find(([p])=>p==='/admin/archive/media-batch')!;expect(JSON.parse(String(call[1]?.body))).toMatchObject({action:'move',folder_id:null,confirmation:true,items:rows.map(r=>({id:r.id,expected_revision:1}))});expect(root.textContent).toContain('已选 0 张')
 })
 it('clears the selected folder identity after rename so new-folder mode is not misleading',async()=>{
  const FolderManager=(await import('./FolderManager.vue')).default

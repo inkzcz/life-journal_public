@@ -17,7 +17,7 @@ URL='/api/admin/archive/places/maintenance/'
 def inspect(c):
     response=c.get(URL+'index-preview');assert response.status_code==200,response.text;return response.json()
 def apply(c,plan,action='rebuild'):
-    return c.post(URL+'index-apply',headers=csrf(c),json={'digest':plan['digest'],'action':action,'confirmation':'确认索引维护'})
+    return c.post(URL+'index-apply',headers=csrf(c),json={'digest':plan['digest'],'action':action,'confirmation':True})
 def record(c,e):
     return write(c,'/records',{**record_payload(make_type(c)),'body_format':2,'body':serialize(e)}).json()
 
@@ -78,7 +78,7 @@ def test_trash_not_current_and_maintenance_requires_csrf(client):
     detail=client.get('/api/admin/archive/places/'+p['id']).json()
     assert detail['usage_counts']['current']==0 and detail['usage_counts']['trash']==1
     plan=inspect(client)
-    assert client.post(URL+'index-apply',json={'digest':plan['digest'],'action':'cleanup','confirmation':'确认索引维护'}).status_code==403
+    assert client.post(URL+'index-apply',json={'digest':plan['digest'],'action':'cleanup','confirmation':True}).status_code==403
 
 
 def test_history_protection_survives_missing_derived_refs_and_rebuild_adds_them(client):
@@ -130,6 +130,8 @@ def test_unprovable_inactive_food_binding_stays_protected(client):
     plan=inspect(client)
     assert identity in {item['id'] for item in plan['blocked_food']}
     assert identity not in {item['id'] for item in plan['food_detach']}
+    detail=client.get('/api/admin/archive/places/'+p['id']).json()
+    assert any(ref.get('source_id')==identity and ref['category']=='system' for ref in detail['usages'])
     response=apply(client,plan,'cleanup');assert response.status_code==200,response.text
     with SessionLocal() as db:
         row=db.get(FoodOccurrence,identity)

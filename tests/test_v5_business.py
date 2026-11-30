@@ -22,9 +22,9 @@ def test_archive_preview_transaction_revision_and_replay(client):
     plan=client.post(A+'/rules/'+rule['id']+'/preview',headers=csrf(client),json={'items':[{'id':x['id'],'expected_revision':x['revision']} for x in [a,b]]})
     assert plan.status_code==200,plan.text
     assert plan.json()['items'][0]['path']==['拍摄日期未知','JPEG']
-    result=client.post(A+'/plans/'+plan.json()['id']+'/execute',headers=csrf(client),json={'confirmation':'确认逻辑归档'})
+    result=client.post(A+'/plans/'+plan.json()['id']+'/execute',headers=csrf(client),json={'confirmation':True})
     assert result.status_code==200,result.text
-    again=client.post(A+'/plans/'+plan.json()['id']+'/execute',headers=csrf(client),json={'confirmation':'确认逻辑归档'})
+    again=client.post(A+'/plans/'+plan.json()['id']+'/execute',headers=csrf(client),json={'confirmation':True})
     assert again.json()['replayed'] is True
     with SessionLocal() as db:
         assert db.get(MediaAsset,a['id']).sha256==a['sha256']
@@ -34,7 +34,7 @@ def test_rule_default_off_and_upload_does_not_silently_move_existing_media(clien
     rule=client.post(A+'/rules',headers=csrf(client),json={'name':'上传年'}).json();assert not rule['enabled']
     a=upload(client).json();assert a['folder_id'] is None
     plan=client.post(A+'/rules/'+rule['id']+'/preview',headers=csrf(client),json={'items':[{'id':a['id'],'expected_revision':a['revision']}]}).json()
-    assert client.post(A+'/plans/'+plan['id']+'/execute',headers=csrf(client),json={'confirmation':'确认逻辑归档'}).status_code==409
+    assert client.post(A+'/plans/'+plan['id']+'/execute',headers=csrf(client),json={'confirmation':True}).status_code==409
     rule=client.put(A+'/rules/'+rule['id'],headers=csrf(client),json={**{k:v for k,v in rule.items() if k not in ['id','revision']},'expected_revision':rule['revision'],'enabled':True}).json()
     b=upload(client).json();assert b['folder_id']
     assert client.get('/api/admin/archive/media/'+a['id']).json()['folder_id'] is None
@@ -63,7 +63,7 @@ def test_food_nested_descriptions_repeated_meals_drafts_and_city_override(client
 
 def test_per_item_media_actions_report_blocked_without_deleting_other_files(client):
     a=upload(client).json();b=upload(client).json()
-    result=client.post(A+'/media-actions',headers=csrf(client),json={'confirmation':'逐项处理图片','action':'trash','items':[{'id':a['id'],'expected_revision':a['revision']},{'id':b['id'],'expected_revision':99}]})
+    result=client.post(A+'/media-actions',headers=csrf(client),json={'confirmation':True,'action':'trash','items':[{'id':a['id'],'expected_revision':a['revision']},{'id':b['id'],'expected_revision':99}]})
     assert result.status_code==200,result.text
     assert [x['state'] for x in result.json()['items']]==['completed','blocked']
     assert client.get('/api/admin/archive/media/'+b['id']).status_code==200
@@ -74,8 +74,8 @@ def test_archive_stale_plan_is_atomic_and_rule_change_invalidates(client):
     def preview():return client.post(A+'/rules/'+rule['id']+'/preview',headers=csrf(client),json={'items':[{'id':x['id'],'expected_revision':x['revision']} for x in [a,b]]}).json()
     p=preview()
     # Another operation modifies one member: no other member may be moved.
-    client.post(A+'/media-actions',headers=csrf(client),json={'confirmation':'逐项处理图片','action':'unfile','items':[{'id':b['id'],'expected_revision':b['revision']}]})
-    result=client.post(A+'/plans/'+p['id']+'/execute',headers=csrf(client),json={'confirmation':'确认逻辑归档'})
+    client.post(A+'/media-actions',headers=csrf(client),json={'confirmation':True,'action':'unfile','items':[{'id':b['id'],'expected_revision':b['revision']}]})
+    result=client.post(A+'/plans/'+p['id']+'/execute',headers=csrf(client),json={'confirmation':True})
     assert result.status_code==409
     assert client.get('/api/admin/archive/media/'+a['id']).json()['folder_id']==a['folder_id']
     with SessionLocal() as db:
@@ -87,7 +87,10 @@ def test_global_tag_delete_keeps_article_and_blocks_stale_resurrection(client):
     tag=client.post('/api/admin/tags',headers=csrf(client),json={'name':name}).json()
     t=make_type(client);r=write(client,'/records',payload(t,tag_ids=[tag['id']])).json()
     usage=client.get('/api/admin/tags/'+tag['id']+'/usage').json();assert usage['count']==1
-    result=client.post('/api/admin/tags/'+tag['id']+'/delete-everywhere',headers=csrf(client),json={'name':name,'confirmation_token':usage['confirmation_token']})
+    assert usage['usage_counts']['history'] and usage['can_delete_everywhere']
+    denied=client.post('/api/admin/tags/'+tag['id']+'/delete-everywhere',headers=csrf(client),json={'name':name,'confirmation_token':usage['confirmation_token']});assert denied.status_code==409
+    assert client.get('/api/admin/content/records/'+r['id']).json()['tags']==r['tags']
+    result=client.post('/api/admin/tags/'+tag['id']+'/delete-everywhere',headers=csrf(client),json={'name':name,'confirmation_token':usage['confirmation_token'],'allow_history':True})
     assert result.status_code==200,result.text
     kept=client.get('/api/admin/content/records/'+r['id']).json();assert kept['title']==r['title'] and kept['tags']==[]
     assert kept['revision']>r['revision']
@@ -137,7 +140,7 @@ def test_concurrent_archive_replay_moves_each_media_only_once(client):
     rule=client.post(A+'/rules',headers=csrf(client),json={'name':'PG并发确认','enabled':True}).json()
     plan=client.post(A+'/rules/'+rule['id']+'/preview',headers=csrf(client),json={'items':[{'id':media['id'],'expected_revision':media['revision']}]}).json()
     headers=csrf(client)
-    def run():return client.post(A+'/plans/'+plan['id']+'/execute',headers=headers,json={'confirmation':'确认逻辑归档'})
+    def run():return client.post(A+'/plans/'+plan['id']+'/execute',headers=headers,json={'confirmation':True})
     with ThreadPoolExecutor(max_workers=2) as pool:
         futures=[pool.submit(run) for _ in range(2)];results=[f.result(timeout=20) for f in futures]
     assert [r.status_code for r in results]==[200,200]

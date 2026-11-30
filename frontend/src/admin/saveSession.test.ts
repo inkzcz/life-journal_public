@@ -62,3 +62,11 @@ it('distinguishes a missing creation prerequisite from a missing saved record',a
  expect(session.state.revision).toBe(1);expect(text).toBe('new unsaved body');expect(id).toBeUndefined()
  session.stop()
 })
+
+it('retains structured identity diagnostics and current draft, then clears them for explicit retry',async()=>{
+ const detail={code:'card-place-identity',entry_id:'10000000-0000-4000-8000-000000000001',entry_name:'合成住宿'}
+ const persist=vi.fn().mockRejectedValueOnce(Object.assign(new Error('需要选择具体地点'),{status:422,detail})).mockImplementation(async(snapshot,revision)=>({snapshot,revision:revision+1}))
+ const {session}=setup(persist);text='still-local-draft';expect(await session.save('manual')).toBe(false)
+ expect(session.state.detail).toEqual(detail);expect(session.state.paused).toBe(true);expect(text).toBe('still-local-draft');expect(session.state.revision).toBe(1)
+ expect(await session.save('manual')).toBe(true);expect(session.state.detail).toBeNull();expect(session.state.revision).toBe(2)
+})

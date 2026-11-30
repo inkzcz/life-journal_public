@@ -27,7 +27,11 @@ def seed(connection):
     return {'record_id':rid,'entry_id':eid,'media_id':mid,'body':body}
 
 
-def rows(bind):
-    model=MetaData();model.reflect(bind=bind)
+def rows(bind,*,columns=None):
+    model=MetaData();model.reflect(bind=bind);result={}
     with bind.connect() as connection:
-        return {table.name:[list(row) for row in connection.execute(select(table).order_by(*table.primary_key.columns))] for table in model.sorted_tables if table.name!='alembic_version'}
+        for table in model.sorted_tables:
+            if table.name=='alembic_version':continue
+            selected=[table.c[name] for name in columns[table.name]] if columns is not None else list(table.c)
+            result[table.name]=[list(row) for row in connection.execute(select(*selected).order_by(*table.primary_key.columns))]
+    return result

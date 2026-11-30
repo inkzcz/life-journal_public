@@ -1,9 +1,17 @@
-from typing import Literal
+from typing import Literal,Annotated
 from datetime import date
 from uuid import UUID
 from decimal import Decimal
-from pydantic import Field, field_validator, model_validator
+from pydantic import Field, field_validator, model_validator,StrictBool,AfterValidator
 from pydantic import BaseModel, ConfigDict
+
+def confirmed(value):
+    if value is not True:raise ValueError('请点击确认操作')
+    return value
+
+# Required explicit click acknowledgement, never a typed phrase or truthy string.
+# CSRF, permissions, revision, reference and operation-specific guards still apply.
+Confirmed=Annotated[StrictBool,AfterValidator(confirmed)]
 
 class StrictModel(BaseModel):
     model_config=ConfigDict(extra='forbid')
@@ -16,6 +24,10 @@ class AssetEdit(StrictModel):
     alt:str=Field(default='',max_length=1000)
 
 class PlaceIn(StrictModel):
+    branch_name:str|None=Field(default=None,max_length=200)
+    @field_validator('branch_name')
+    @classmethod
+    def clean_branch(cls,value):return value.strip() or None if value is not None else None
     name:str=Field(min_length=1,max_length=200)
     country:str=Field(default='',max_length=100)
     region:str=Field(default='',max_length=100)
@@ -83,8 +95,14 @@ class MediaBatch(StrictModel):
     action:Literal['move','category','trash']
     folder_id:UUID|None=None
     category:str=Field(default='',max_length=100)
-    confirmation:Literal['执行批量操作']
+    confirmation:Confirmed
     @model_validator(mode='after')
     def unique(self):
         if len({i.id for i in self.items})!=len(self.items):raise ValueError('图片重复')
         return self
+
+
+class ResourceDelete(StrictModel):
+    expected_revision:int=Field(ge=1)
+    allow_history:StrictBool=False
+    cleanup_stale:StrictBool=False

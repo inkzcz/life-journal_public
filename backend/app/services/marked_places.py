@@ -34,6 +34,7 @@ def sync(db,record,*,resolve_cards=True):
     resolved={};bindings={};cache={};catalog=None;aliases=None;deleted_names=None
     associated=set(db.scalars(select(RecordPlace.place_id).where(RecordPlace.record_id==record.id)))
     for mark in document(db,record).marks:
+        if mark.get('unlinked'):continue
         region_key=mark['region']
         identity=key(mark,region_key)
         p=cache.get(identity)
@@ -62,10 +63,11 @@ def sync(db,record,*,resolve_cards=True):
             db.add(RecordPlace(record_id=record.id,place_id=p.id,markdown_owned=True));associated.add(p.id);db.flush()
     from .experiences import entries
     for entry in entries(record.body) if record.body_format==2 else []:
+        if entry['fields'].get('place_unlinked')=='true' and not entry['fields'].get('place_id'):continue
         pid=entry['fields'].get('place_id') or previous.get('entry:'+entry['id'])
         if pid:
             pid=canonical(db,pid);p=db.get(Place,pid)
-            if not p or not p.active and previous.get('entry:'+entry['id'])!=pid:raise HTTPException(422,'卡片关联地点不存在或已停用')
+            if not p or p.deleted_at or not p.active and previous.get('entry:'+entry['id'])!=pid:raise HTTPException(422,'卡片关联地点不存在或已停用')
             bindings['entry:'+entry['id']]=pid
             if pid not in associated:
                 if len(associated)>=100:raise HTTPException(422,'单篇最多关联100个地点')
@@ -88,7 +90,8 @@ def sync_activities(db,record,plan,places):
     parsed=document(db,record)
     position=max([x.position for x in rows if not x.markdown_owned and x.active]+[-1])+1
     for item in extract(record.body,plan.start_date,plan.end_date)['items']:
-        found=[m for m in parsed.marks if m['line']==item['line']]
+        found=[m for m in parsed.marks if m['line']==item['line'] and not m.get('unlinked')]
+        if not found:continue
         if not found:continue
         pid=None
         for mark in found:

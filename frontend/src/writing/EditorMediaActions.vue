@@ -12,22 +12,23 @@ const props=defineProps<{
  saveArticle?:()=>Promise<boolean>
 }>()
 const emit=defineEmits<{(e:'pending',pending:boolean):void;(e:'deleted',id:string):void}>()
-const open=ref(false),menu=ref(false),busy=ref(false),detail=ref<EditorMediaDetail|null>(null),error=ref(''),notice=ref(''),confirmed=ref(false),dialog=ref<HTMLElement|null>(null)
+const open=ref(false),menu=ref(false),busy=ref(false),detail=ref<EditorMediaDetail|null>(null),error=ref(''),notice=ref(''),dialog=ref<HTMLElement|null>(null)
 let alive=true,generation=0,reviewedDraft='',previousFocus:HTMLElement|null=null,originalUrl='',mutationLocked=false
 let inspection:AbortController|undefined
 const protection=computed(()=>detail.value?mediaProtection(detail.value,props.recordId):null)
+const canDeleteHistory=computed(()=>!!detail.value&&protection.value?.historyOnly&&props.draftOccurrences<=1&&props.canRemoveReference()&&!busy.value&&!props.disabled)
 const canDelete=computed(()=>!!detail.value&&!protection.value?.protected&&props.draftOccurrences<=1&&props.canRemoveReference()&&!busy.value&&!props.disabled)
 function pending(value:boolean,lock=false){busy.value=value;if(value&&lock){mutationLocked=true;emit('pending',true)}else if(!value&&mutationLocked){mutationLocked=false;emit('pending',false)}}
 async function inspect(){
  if(busy.value||props.disabled)return
- menu.value=false;open.value=true;error.value='';notice.value='';detail.value=null;confirmed.value=false
+ menu.value=false;open.value=true;error.value='';notice.value='';detail.value=null
  previousFocus=document.activeElement instanceof HTMLElement?document.activeElement:null
  const key=++generation,id=props.mediaId;inspection?.abort();const controller=new AbortController();inspection=controller;pending(true)
  const timeout=setTimeout(()=>controller.abort(),15000)
- try{const result=await request('/admin/archive/media/'+encodeURIComponent(id),{signal:controller.signal});if(alive&&key===generation){detail.value=result;reviewedDraft=props.captureDraft();await nextTick();dialog.value?.focus()}}
+ try{const result=await request('/admin/archive/media/'+encodeURIComponent(id),{signal:controller.signal});if(alive&&key===generation){detail.value=result;reviewedDraft=props.captureDraft();await nextTick();dialog.value?.querySelector<HTMLButtonElement>('header button')?.focus()}}
  catch(e){if(alive&&key===generation)error.value=controller.signal.aborted?'引用检查已取消或超时，请重新检查。':String(e)}finally{clearTimeout(timeout);if(alive&&key===generation)pending(false)}
 }
-function close(){if(mutationLocked)return;generation++;inspection?.abort();busy.value=false;open.value=false;detail.value=null;confirmed.value=false;previousFocus?.focus()}
+function close(){if(mutationLocked)return;generation++;inspection?.abort();busy.value=false;open.value=false;detail.value=null;previousFocus?.focus()}
 function changed(){return reviewedDraft!==props.captureDraft()||!props.canRemoveReference()}
 function invalidate(id:string){window.dispatchEvent(new CustomEvent('media-library-changed',{detail:{id}}))}
 async function removeOnly(){
@@ -41,12 +42,12 @@ async function removeOnly(){
 async function restore(id:string){
  const trashed=await request('/admin/archive/media-trash/'+encodeURIComponent(id))
  if(trashed.purge_operation_id)throw new Error('图片已有其他删除操作，请核对媒体回收站日志。')
- const result=await request('/admin/archive/media-trash/actions',{method:'POST',body:JSON.stringify({action:'restore',request_key:newId(),confirmation:'恢复图片',confirm_count:1,items:[{id,expected_revision:trashed.revision}]})})
+ const result=await request('/admin/archive/media-trash/actions',{method:'POST',body:JSON.stringify({action:'restore',request_key:newId(),confirmation:true,confirm_count:1,items:[{id,expected_revision:trashed.revision}]})})
  if(!['restored','already_active'].includes(result.items?.[0]?.state))throw new Error('图片恢复未确认，请核对媒体回收站；本页草稿仍保留。')
  invalidate(id)
 }
-async function removeAsset(){
- if(!canDelete.value||!confirmed.value||!detail.value)return
+async function removeAsset(allowHistory=false){
+ if(!(allowHistory?canDeleteHistory.value:canDelete.value)||!detail.value)return
  const id=props.mediaId;error.value='';notice.value='';pending(true,true)
  let deleted=false,deleteAttempted=false
  try{
@@ -54,14 +55,14 @@ async function removeAsset(){
   // A preview never grants deletion permission. Refresh immediately and let
   // DELETE recheck every protecting source under the existing database lock.
   const fresh:EditorMediaDetail=await request('/admin/archive/media/'+encodeURIComponent(id))
-  if(mediaProtection(fresh,props.recordId).protected){detail.value=fresh;throw new Error('引用已变化，图片仍受保护，未执行删除。')}
+  if(mediaProtection(fresh,props.recordId).protected&&!(allowHistory&&mediaProtection(fresh,props.recordId).historyOnly)){detail.value=fresh;throw new Error('引用已变化，图片仍受保护，未执行删除。')}
   if(changed()||props.draftOccurrences>1)throw new Error('当前草稿引用已变化，未执行删除。')
   deleteAttempted=true
-  await request('/admin/archive/media/'+encodeURIComponent(id),{method:'DELETE',body:JSON.stringify({expected_revision:fresh.revision})})
+  await request('/admin/archive/media/'+encodeURIComponent(id),{method:'DELETE',body:JSON.stringify({expected_revision:fresh.revision,...(allowHistory?{allow_history:true}:{})})})
   deleted=true
   if(!alive||id!==props.mediaId||changed())throw new Error('编辑会话或草稿已变化，正在恢复图片。')
   if(!props.removeReference())throw new Error('图片引用提交失败')
-  detail.value=null;open.value=false;menu.value=false;confirmed.value=false
+  detail.value=null;open.value=false;menu.value=false
   notice.value='图片已移入媒体回收站，原始文件保留；当前草稿引用已移除，其他输入保持不变。'
   emit('deleted',id);invalidate(id);previousFocus?.focus()
  }catch(e){
@@ -74,7 +75,7 @@ async function removeAsset(){
     if(deleted){await restore(id);notice.value='图片已恢复为可用状态，草稿保留；请重新检查后操作。'}
    }catch(recovery){error.value='删除结果或恢复结果未确认：'+String(recovery)+' 请勿重复操作，先在媒体回收站核对。';return}
   }
-  error.value=String(e);confirmed.value=false
+  error.value=String(e)
  }finally{if(alive)pending(false)}
 }
 async function saveAndInspect(){
@@ -100,7 +101,7 @@ function keys(e:KeyboardEvent){
  if(e.shiftKey&&(document.activeElement===first||document.activeElement===dialog.value)){e.preventDefault();last.focus()}
  else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
 }
-watch(()=>props.mediaId,()=>{generation++;inspection?.abort();menu.value=false;open.value=false;detail.value=null;confirmed.value=false;if(!mutationLocked)busy.value=false})
+watch(()=>props.mediaId,()=>{generation++;inspection?.abort();menu.value=false;open.value=false;detail.value=null;if(!mutationLocked)busy.value=false})
 onUnmounted(()=>{alive=false;generation++;inspection?.abort();if(originalUrl)URL.revokeObjectURL(originalUrl);if(mutationLocked)emit('pending',false)})
 </script>
 <template><span class="editor-media-actions" @mousedown.stop @click.stop @keydown.stop>
@@ -113,11 +114,11 @@ onUnmounted(()=>{alive=false;generation++;inspection?.abort();if(originalUrl)URL
   <template v-if="detail&&protection"><PrivatePreview :id="mediaId" :alt="detail.alt||''" :eager="true"/><h4>{{detail.title||detail.filename}}</h4><p>{{detail.filename}} · {{detail.width}}×{{detail.height}} · {{Math.ceil(detail.size/1024)}} KB</p>
    <p>当前未保存草稿：{{draftOccurrences}} 处；当前已保存文章：{{protection.ownSaved}} 条关联；其他有效文章：{{protection.otherSaved}} 篇；历史版本：{{protection.counts.history}}；回收站：{{protection.counts.trash}}；失效索引：{{protection.counts.inactive}}；其他保护：{{protection.counts.system}}。</p>
    <details v-for="[category,label] in mediaReferenceGroups" :key="category"><summary>{{label}}（{{protection.counts[category]}}）</summary><p v-for="(row,i) in protection.rows.filter(r=>(r.category||'system')===category)" :key="category+i">{{row.title}} · {{row.kind}}{{row.revision?' · 修订 '+row.revision:''}}</p></details>
-   <p v-if="protection.protected" class="notice">图片仍被保存内容、历史、回收站或其他保留身份引用，不能从媒体库删除。隐藏图片也属于有效引用。可仅移除当前选中引用；其他文章和历史版本不会被修改。失效索引须经现有只读预览及明确安全维护后重新检查。</p>
+   <p v-if="protection.protected&&!protection.historyOnly" class="notice">图片仍被保存内容、历史、回收站或其他保留身份引用，不能从媒体库删除。隐藏图片也属于有效引用。可仅移除当前选中引用；其他文章和历史版本不会被修改。失效索引须经现有只读预览及明确安全维护后重新检查。</p>
    <p v-if="draftOccurrences>1" class="notice">当前草稿多处使用此图片，默认只移除选中位置；其他位置未解除前不能删除媒体资源。</p>
    <p>从当前内容移除只修改本页草稿。移入媒体回收站会停用图片并保留原始文件，属于软删除，不是永久删除。永久删除仅在现有媒体回收站的独立确认、引用审计和可恢复文件日志流程中执行。</p>
    <div class="actions"><button type="button" class="quiet" :disabled="busy||disabled||!canRemoveReference()" @click="removeOnly">仅移除当前引用（保留原图）</button><button v-if="saveArticle&&protection.ownSaved" type="button" class="quiet" :disabled="busy||disabled" @click="saveAndInspect">确认保存整篇文章并重新检查</button><button type="button" class="quiet" :disabled="busy||disabled" @click="inspect">重新检查引用</button></div>
-   <template v-if="!protection.protected&&draftOccurrences<=1"><label class="media-delete-confirm"><input v-model="confirmed" type="checkbox" :disabled="busy||disabled"/>确认移除当前草稿引用，并将图片移入媒体回收站（文件保留）</label><button type="button" class="danger" :disabled="!confirmed||!canDelete" @click="removeAsset">移入媒体回收站</button></template>
+   <template v-if="!protection.protected&&draftOccurrences<=1"><p>点击下方按钮即明确移除本页选中引用并将这张图片移入媒体回收站；磁盘文件保留。</p><button type="button" class="danger" :disabled="!canDelete" @click="removeAsset(false)">移入媒体回收站</button></template><template v-else-if="protection.historyOnly&&draftOccurrences<=1"><p>仅历史修订引用：点击下方按钮明确授权停用此图片并移除本页选中引用，原历史保留；以后恢复须跳过、替换或单独恢复图片。磁盘文件暂时保留。</p><button type="button" class="danger" :disabled="!canDeleteHistory" @click="removeAsset(true)">仅历史引用：移入媒体回收站</button></template>
   </template>
  </section></div></Teleport>
 </span></template>

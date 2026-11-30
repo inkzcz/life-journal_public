@@ -17,3 +17,14 @@ it('retains unsaved resource metadata when a conflict is returned',async()=>{app
 it('keeps media ordering, one cover and stable IDs when serializing connections',async()=>{const value=emptyConnections();value.media=[{id:'a',cover:true,caption:'甲',asset:{id:'a',title:'图甲',alt:''} as any},{id:'b',cover:false,caption:'乙',asset:{id:'b',title:'图乙',alt:''} as any}];app=createApp(ConnectionsEditor,{value,disabled:false});app.mount(root);await flush();button('图片下移').click();await nextTick();button('设为封面').click();await nextTick();const p=connectionsPayload(value);expect(p.media.map(m=>m.id)).toEqual(['b','a']);expect(p.media.filter(m=>m.cover)).toHaveLength(1);button('解除图片关联').click();await nextTick();expect(value.media).toHaveLength(1);expect(api.request.mock.calls.every(([,o])=>!o?.method||o.method==='GET')).toBe(true)})
 it('searches generic records and stages a directed relationship without writing immediately',async()=>{api.request.mockResolvedValue({items:[{id:'target',title:'任意类型记录',type_id:'type'}],total:1});const value=emptyConnections();app=createApp(ConnectionsEditor,{value,recordId:'source',disabled:false});app.mount(root);button('选择关联记录').click();await flush();button('任意类型记录添加关联').click();await nextTick();expect(connectionsPayload(value).links).toEqual([{id:'target',label:'相关内容'}]);expect(api.request).toHaveBeenCalledWith('/admin/content/records?q=&page=1&page_size=12')})
 it('loads only authenticated preview blobs and releases their object URLs',async()=>{app=createApp(PrivatePreview,{id:'image-id',alt:'私人图片'});app.mount(root);await flush();expect(api.request).toHaveBeenCalledWith('/library-media/image-id/thumbnail',{signal:expect.any(AbortSignal)});expect(root.querySelector('img')?.alt).toBe('私人图片');app.unmount();app=undefined;expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:synthetic')})
+
+it('renders the complete usage list instead of the legacy per-record summary',async()=>{
+ const place={id:'synthetic-place',name:'合成完整引用地点',city:'',country:'',region:'',address:'',category:'地点',notes:'',latitude:null,longitude:null,active:true,revision:1};
+ const current={id:'same-record',title:'合成同一来源文章',type_id:'type',deleted:false,kind:'正文卡片',category:'current'};
+ const history={...current,kind:'历史修订',category:'history',revision:1};
+ api.request.mockImplementation(async(path:string)=>path==='/admin/archive/places/synthetic-place'?{...place,references:[history],usages:[current,history]}:path.startsWith('/admin/archive/places?')?{items:[place],total:1}:{items:[],total:0});
+ app=createApp(ResourceManager,{mode:'places'});app.mount(root);await flush();
+ Array.from(root.querySelectorAll('button')).find(b=>b.textContent?.includes(place.name))!.click();await flush();
+ expect(root.textContent).toContain('当前有效引用：1');expect(root.textContent).toContain('历史版本引用：1');
+ expect(root.querySelector('a[href="/admin/history/same-record"]')?.textContent).toContain('修订1')
+})

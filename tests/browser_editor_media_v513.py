@@ -119,7 +119,8 @@ def main():
             return page.evaluate('({title:window.__mediaScene.title,notes:window.__mediaScene.notes,body:window.__mediaScene.body})')
 
         def delete():
-            page.get_by_role('checkbox', name='确认移除当前草稿引用，并将图片移入媒体回收站（文件保留）', exact=True).check()
+            assert page.locator('.editor-media-dialog input[type=checkbox]').count()==0
+            assert page.get_by_role('button',name='移入媒体回收站',exact=True).is_enabled()
             page.get_by_role('button', name='移入媒体回收站', exact=True).click()
 
         scenario('draft')

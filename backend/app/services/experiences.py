@@ -43,6 +43,8 @@ def validate(value, *, published=False):
     if fields.get('date'):date.fromisoformat(fields['date'])
     if fields.get('place_id'):uuid.UUID(fields['place_id'])
     if fields.get('place_request_id'):uuid.UUID(fields['place_request_id'])
+    if fields.get('place_unlinked') not in (None,'','true'):raise ValueError('解除地点关联意图无效')
+    if fields.get('place_unlinked')=='true' and fields.get('place_id'):raise ValueError('不能同时解除和保留地点关联')
     if value['kind'] == 'h':
         start=date.fromisoformat(fields['check_in']) if fields.get('check_in') else None
         end=date.fromisoformat(fields['check_out']) if fields.get('check_out') else None
@@ -135,7 +137,7 @@ def sync(db, record):
     if record.deleted_at:return
     for pos, value in enumerate(found):
         fields=dict(value['fields'])
-        if value['kind'] in {'l','f','h'} and not fields.get('place_id'):
+        if value['kind'] in {'l','f','h'} and not fields.get('place_id') and fields.get('place_unlinked')!='true':
             from ..archive_models import RecordMarkedPlace
             binding=db.get(RecordMarkedPlace,(record.id,'entry:'+value['id']))
             if binding:fields['place_id']=binding.place_id

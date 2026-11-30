@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {confirmAction,promptAction} from '../ui/confirm'
+import {confirmAction} from '../ui/confirm'
 import { ref,computed,onMounted,onUnmounted } from 'vue'
 import { onBeforeRouteLeave } from 'vue-router'
 import { request } from '../api'
@@ -11,7 +11,7 @@ async function refresh(){const [s,j,b]=await Promise.all([request('/admin/mainte
 async function load(){const s=await request('/admin/maintenance/settings');if(alive){settings.value=s;saved.value=JSON.stringify(s)}await refresh()}
 async function run(fn:()=>Promise<void>){if(busy.value)return;busy.value=true;error.value='';try{await fn()}catch(e){if(alive)error.value=String(e)}finally{if(alive)busy.value=false}}
 async function save(){const {revision,...value}=settings.value;settings.value=await request('/admin/maintenance/settings',{method:'PUT',body:JSON.stringify({...value,cleanup_reviewed:value.cleanup_confirmed,expected_revision:revision})});saved.value=JSON.stringify(settings.value);notice.value='维护设置已保存；下一次计划将在维护容器下次轮询更新';await refresh()}
-async function queue(kind:string,id?:string){const confirmation=kind==='backup'?'执行备份':kind==='verify'?'验证备份':'永久清理';if(!await confirmAction(kind==='cleanup'?'按当前保留期限永久删除已过期文章及其专属数据？媒体原图保留。此操作不可通过回收站恢复。':kind==='backup'?'立即生成完整备份？一致性复制期间会暂时冻结保存，读取仍可使用。':'验证此备份的文件完整性？这不会自动恢复数据库。'))return;if(kind==='cleanup'&&await promptAction('请输入“永久清理”再次确认。')!=='永久清理')return;void run(async()=>{await request('/admin/maintenance/jobs',{method:'POST',body:JSON.stringify({kind,confirmation,expected_settings_revision:settings.value.revision,...(id?{artifact_id:id}:{})})});notice.value='任务已排队，请等待执行结果；排队不代表备份成功';await refresh()})}
+async function queue(kind:string,id?:string){const confirmation=true;if(!await confirmAction(kind==='cleanup'?'按当前保留期限永久删除已过期文章及其专属数据？媒体原图保留。此操作不可通过回收站恢复。':kind==='backup'?'立即生成完整备份？一致性复制期间会暂时冻结保存，读取仍可使用。':'验证此备份的文件完整性？这不会自动恢复数据库。'))return;void run(async()=>{await request('/admin/maintenance/jobs',{method:'POST',body:JSON.stringify({kind,confirmation,expected_settings_revision:settings.value.revision,...(id?{artifact_id:id}:{})})});notice.value='任务已排队，请等待执行结果；排队不代表备份成功';await refresh()})}
 function beforeUnload(e:BeforeUnloadEvent){if(dirty.value){e.preventDefault();e.returnValue=''}}
 const stateLabel=(s:string)=>({queued:'等待执行',running:'执行中',succeeded:'执行完成',partial:'部分完成，请检查错误',failed:'失败'}[s]||s)
 onBeforeRouteLeave(async()=>await leave());onMounted(()=>{window.addEventListener('beforeunload',beforeUnload);void run(load);timer=setInterval(()=>{if(!busy.value)void refresh().catch(e=>{if(alive)error.value=String(e)})},10000)});onUnmounted(()=>{alive=false;clearInterval(timer);window.removeEventListener('beforeunload',beforeUnload)})

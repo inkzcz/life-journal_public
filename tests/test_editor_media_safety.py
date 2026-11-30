@@ -79,7 +79,7 @@ def test_unique_unsaved_media_soft_delete_retains_original_and_can_compensate(cl
     assert (folder / 'original').read_bytes() == original
     trashed = client.get(A + '/media-trash/' + media['id']).json()
     restored = client.post(A + '/media-trash/actions', headers=csrf(client), json={
-        'action': 'restore', 'request_key': str(uuid.uuid4()), 'confirmation': '恢复图片',
+        'action': 'restore', 'request_key': str(uuid.uuid4()), 'confirmation': True,
         'confirm_count': 1, 'items': [{'id': media['id'], 'expected_revision': trashed['revision']}]})
     assert restored.status_code == 200
     assert restored.json()['items'][0]['state'] == 'restored'
@@ -141,7 +141,7 @@ def test_physical_file_failure_is_reported_as_incomplete_and_can_resume(client, 
             raise OSError('synthetic unlink failure')
         return original_unlink(path, *args, **kwargs)
 
-    payload = {'action': 'purge', 'request_key': str(uuid.uuid4()), 'confirmation': '永久删除图片',
+    payload = {'action': 'purge', 'request_key': str(uuid.uuid4()), 'confirmation': True,
                'confirm_count': 1, 'items': [{'id': media['id'], 'expected_revision': trashed['revision']}]}
     with monkeypatch.context() as scoped:
         scoped.setattr(Path, 'unlink', fail_original)
@@ -154,7 +154,7 @@ def test_physical_file_failure_is_reported_as_incomplete_and_can_resume(client, 
         op = db.get(MediaPurgeOperation, operation_id)
         assert op.state == 'db_committed' and op.error_code == 'operation_interrupted'
     resumed = client.post(A + '/media-purge-operations/' + operation_id, headers=csrf(client),
-                          json={'action': 'retry', 'confirmation': '继续永久删除'})
+                          json={'action': 'retry', 'confirmation': True})
     assert resumed.status_code == 200 and resumed.json()['state'] == 'completed'
 
 

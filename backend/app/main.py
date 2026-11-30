@@ -31,9 +31,11 @@ def create_app(settings=None):
         finally:
             app.state.database_ready = False
 
+    from .routers import resource_registry
     from .version import __version__
     app = FastAPI(title='Life Journal', version=__version__, docs_url=None, redoc_url=None,
                   openapi_url=None, lifespan=lifespan)
+    app.include_router(resource_registry.router)
     from fastapi.exceptions import RequestValidationError
     from fastapi.responses import JSONResponse
     @app.exception_handler(RequestValidationError)

@@ -11,9 +11,9 @@ export function validEntry(v:any):v is Entry{return !!v&&typeof v==='object'&&!O
 export function serializeEntry(v:Entry){return `${entryMarker}\n${JSON.stringify(v)}\n:::`}
 export function readEntry(src:string){const match=/^:::lj-entry-v1\r?\n([^\r\n]*)\r?\n:::(?:\r?\n|$)/.exec(src);if(!match)return null;try{const attrs=JSON.parse(match[1]!);return validEntry(attrs)?{raw:match[0],attrs:attrs as Entry}:null}catch{return null}}
 export const entryFields:Record<EntryKind,[string,string,string?][]>= {
- h:[['lodging_type','住宿类型'],['city','城市'],['region','地区'],['address','详细地址'],['check_in','入住日期','date'],['check_out','退房日期','date'],['room_type','房型'],['rating','评分'],['rating_scale','评分满分'],['review','入住体验']],
- l:[['date','到访日期','date'],['region','地区'],['city','城市'],['address','地址'],['description','地点描述'],['review','个人感受']],
- f:[['date','用餐日期','date'],['city','城市'],['region','地区'],['address','详细地址'],['restaurant_location','餐厅地点'],['rating','评分'],['rating_scale','评分满分（明确量纲后填写）'],['price_per_person','人均价格'],['currency','币种'],['meal_period','用餐时段'],['review','美食评价']],
+ h:[['branch_name','分店名称'],['lodging_type','住宿类型'],['city','城市'],['region','地区'],['address','详细地址'],['check_in','入住日期','date'],['check_out','退房日期','date'],['room_type','房型'],['rating','评分'],['rating_scale','评分满分'],['review','入住体验']],
+ l:[['branch_name','分店名称'],['date','到访日期','date'],['region','地区'],['city','城市'],['address','地址'],['description','地点描述'],['review','个人感受']],
+ f:[['branch_name','分店名称'],['date','用餐日期','date'],['city','城市'],['region','地区'],['address','详细地址'],['restaurant_location','餐厅地点'],['rating','评分'],['rating_scale','评分满分（明确量纲后填写）'],['price_per_person','人均价格'],['currency','币种'],['meal_period','用餐时段'],['review','美食评价']],
  m:[['original_title','原文片名'],['release_year','上映年份'],['rating_scale','评分满分（历史评分不自动转换）'],['date','观影日期','date'],['time','观影时间','time'],['cinema','影院'],['screen','影厅 / 放映类型'],['seat','座位'],['rating','评分'],['review','评价']],
  s:[['show_type','演出类型'],['performer','艺人 / 演出者'],['date','演出日期','date'],['time','演出时间','time'],['venue','场馆'],['area','区域'],['seat','座位'],['ticket_tier','票档'],['end_time','结束时间','time'],['review','观演感受']],
  g:[['direction','送出 / 收到'],['person','相关人物'],['date','日期','date'],['occasion','场合'],['description','描述与回忆']],
